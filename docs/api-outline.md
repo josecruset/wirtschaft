@@ -1,0 +1,28 @@
+# REST API outline
+
+Base path: `/api/v1`. OpenAPI 3.1 contracts should be generated and tested as part of the implementation.
+
+| Area | Illustrative routes | Access |
+| --- | --- | --- |
+| Authentication | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/verify-email`, `/auth/reset-password` | Public or authenticated |
+| Account | `/users/me` | Authenticated |
+| Catalog | `/indicators`, `/regions`, `/sources`, `/datasets` | Public read |
+| Series | `/series`, `/series/{id}/observations` | Public read |
+| Analysis | `/analysis/compare`, `/analysis/transform`, `/analysis/correlations` | Public with request limits |
+| Formulas | `/formulas`, `/formulas/{id}/versions` | Owner write; selected public read |
+| Dashboards | `/dashboards`, `/dashboards/{id}`, `/dashboards/{id}/charts` | Owner write; explicitly public read |
+| Sharing | `/dashboards/{id}/shares`, `/shares/{token}` | Owner management; token-scoped read |
+| Import/admin | `/admin/imports`, `/admin/catalog` | Administrator |
+
+## Cross-cutting requirements
+- Query filtering by region/indicator/dataset/frequency/date range and optional data revision vintage.
+- Paginate catalog and observations; apply maximum series count and observation count per analysis request.
+- Typed and standardized errors (problem details), stable IDs, explicit UTC timestamps and clear units.
+- Cookie- or token-based sessions selected consistently; apply XSS/CSRF/CORS mitigations appropriate to chosen model, plus brute-force protection.
+- Confirm user ownership on *both* top-level dashboards and nested charts, formulas, their versions and input series.
+- Public/private flags and signed/token shares must never expose login tokens or data belonging to other users.
+- Do not make HICP vs CPI or M2 vs M3 appear directly equivalent. Responses must include comparison warnings when appropriate.
+- `GET /series/{id}/observations` must define how `latest`, `as_of` and exact revision semantics work.
+- Background import jobs must be idempotent and observable.
+
+The exact names and request/response schemas are delegated to Codex, subject to these constraints and tests.
