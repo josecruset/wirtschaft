@@ -13,7 +13,7 @@ A web-based economic, demographic and social time-series explorer for profession
 3. docs/architecture.md and db/schema.sql — architecture and draft 18-table relational model.
 4. docs/security-and-data-policy.md — identity, authorization, public/private and license safeguards.
 5. docs/source-ingestion.md — provenance-aware import process.
-6. docs/api-outline.md and openapi/openapi.yaml — route categories and initial machine-readable API skeleton.
+6. docs/api-outline.md and openapi/openapi.json — route categories and initial machine-readable API skeleton.
 7. docs/development-workflow.md and docs/implementation-plan.md — sequencing and acceptance tests.
 8. AGENTS.md — recurring Codex operating instructions.
 
