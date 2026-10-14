@@ -1,6 +1,6 @@
 # Architecture and data model
 
-**State:** proposed. Select application language/framework and deployment environment before starting implementation. The agreed baseline is PostgreSQL 15+ and a versioned REST API.
+**State:** proposed data architecture; application stack and containerized staging target approved 2026-10-14. Stack: NestJS/TypeScript API, React/Vite/TypeScript frontend, TypeScript worker, PostgreSQL 15+ and REST API v1. For host/container boundary, see `docs/deployment-staging.md`.
 
 ## Layers
 1. **Sources & ingestion:** scheduled data extract, validation, mapping, lineage, retry, and quality checks. Store raw metadata and original observations; preserve source-specific identifiers.
@@ -29,4 +29,4 @@ Stage 2: build public chart builder and authentication.
 Stage 3: user dashboard CRUD, privacy and share links.
 Stage 4: formulas, transforms, exports and advanced comparisons.
 
-No deployment, CI, framework or license has yet been selected or created.
+Framework and container deployment **approach** are approved, but no containers, CI, DNS, reverse proxy configuration or server deployment exist yet. Target is the SSH alias `staging`; hosting/domain beyond that, email provider and license remain open decisions.
