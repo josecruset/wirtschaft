@@ -60,7 +60,7 @@ export class ApiError extends Error {
 export async function requestJson<T>(
   path: string,
   signal?: AbortSignal,
-  body?: ComparisonRequest,
+  body?: object,
 ): Promise<T> {
   const response = await fetch("/api/v1" + path, {
     signal,

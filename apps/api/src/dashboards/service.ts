@@ -1,3 +1,6 @@
+import { exportRows, csv, xlsx } from "../formulas/export";
+import { replayEvidence, sharedFormulaResult } from "../formulas/manifest";
+import { FormulaService } from "../formulas/service";
 import { DashboardError } from "./error";
 import {
   NotFoundException,
@@ -7,7 +10,7 @@ import {
 import type { PoolClient } from "pg";
 import { digest, opaqueToken, validToken } from "../auth/crypto";
 import { AuthService, type AuthRequest } from "../auth/service";
-import { canonical, captureManifest, replayManifest } from "../manifests/model";
+import { canonical, captureManifest } from "../manifests/model";
 import { StatisticsService } from "../statistics/service";
 import { DashboardDatabase } from "./database";
 import { configuration, type Dashboard } from "./model";
@@ -17,6 +20,7 @@ export class DashboardService {
     private readonly auth: AuthService,
     private readonly statistics: StatisticsService,
     private readonly database?: DashboardDatabase,
+    private readonly formulas?: FormulaService,
   ) {}
   private db() {
     if (!this.database) throw new ServiceUnavailableException();
@@ -49,7 +53,7 @@ export class DashboardService {
       charts: d.charts.map((t) => {
         const result =
           t.state === "available" && t.payload && t.checksum
-            ? replayManifest(t.payload, t.checksum)
+            ? replayEvidence(t.payload, t.checksum)
             : null;
         const { payload: _payload, result: _result, ...safe } = t;
         void _payload;
@@ -59,7 +63,14 @@ export class DashboardService {
             ? { title: t.title, chartType: t.chartType, layout: t.layout }
             : safe),
           state: result ? "available" : "unavailable",
-          ...(result ? { result: JSON.parse(result) } : {}),
+          ...(result
+            ? {
+                result:
+                  shared && JSON.parse(result).kind === "derived"
+                    ? sharedFormulaResult(JSON.parse(result))
+                    : JSON.parse(result),
+              }
+            : {}),
         };
       }),
     };
@@ -125,15 +136,21 @@ export class DashboardService {
           const key = canonical(tile.request);
           let payload = capturedByRequest.get(key);
           if (!payload) {
-            const input = await this.statistics.comparisonInputs(
-              tile.request.series,
-              tile.request,
-            );
-            payload = captureManifest(
-              tile.request,
-              input.inputs,
-              input.snapshotAt,
-            ).text;
+            if ("kind" in tile.request) {
+              if (!this.formulas) throw new ServiceUnavailableException();
+              payload = (await this.formulas.capture(session, tile.request))
+                .text;
+            } else {
+              const input = await this.statistics.comparisonInputs(
+                tile.request.series,
+                tile.request,
+              );
+              payload = captureManifest(
+                tile.request,
+                input.inputs,
+                input.snapshotAt,
+              ).text;
+            }
             capturedByRequest.set(key, payload);
           }
           charts.push({ ...tile, payload });
@@ -149,6 +166,53 @@ export class DashboardService {
         ]),
       );
       return saved;
+    });
+  }
+  async export(
+    r: AuthRequest,
+    id: string,
+    revisionNo: number,
+    chartId: string,
+    format: "csv" | "xlsx",
+    offset: number,
+    limit: number,
+  ) {
+    const session = await this.auth.resourceSession(r, true),
+      db = this.db();
+    return db.transaction(async (c) => {
+      const args = [
+        digest(session.secret),
+        digest(session.csrf!),
+        "get",
+        id,
+        null,
+        { revisionNo },
+      ];
+      const d = this.checked(
+        await db.call<Dashboard & { error?: string }>(c, OP, args),
+      );
+      const tile = d.charts.find((t) => t.id === chartId);
+      if (
+        !tile ||
+        tile.state !== "available" ||
+        !tile.payload ||
+        !tile.checksum
+      )
+        throw new NotFoundException();
+      const result = replayEvidence(tile.payload, tile.checksum);
+      if (!result) throw new NotFoundException();
+      const rows = exportRows(JSON.parse(result), tile.payload, offset, limit);
+      const bytes = format === "csv" ? csv(rows) : xlsx(rows);
+      const again = this.checked(
+        await db.call<Dashboard & { error?: string }>(c, OP, [
+          ...args.slice(0, 5),
+          { revisionNo, payload: false },
+        ]),
+      );
+      if (again.charts.find((t) => t.id === chartId)?.state !== "available")
+        throw new NotFoundException();
+      await this.auth.resourceSession(r, true);
+      return bytes;
     });
   }
   async share(

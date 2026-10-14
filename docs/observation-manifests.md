@@ -1,5 +1,7 @@
 # Exact observation-selection manifests — issue #18
 
+Issue #10 extends this baseline with formula-execution manifests, private versioned formulas, reviewed result sharing and owner-only CSV/XLSX exports. See [formulas and exports](formulas-and-exports.md) for the current additive permissions and format changes.
+
 This implements a backend-only prerequisite for saved dashboards, not dashboard CRUD, formulas, sharing or an anonymous pinned-data endpoint. The public comparison API still performs one consistent REPEATABLE READ computation and remains anonymous/read-only. Its `snapshotAt` is an ingestion-time label, **not a persisted PostgreSQL snapshot or exact replay key**.
 
 ## Why timestamps are insufficient

@@ -63,22 +63,7 @@ export function canonical(value: unknown, depth = 0): string {
 }
 export const checksum = (text: string) =>
   createHash("sha256").update(text, "utf8").digest("hex");
-export function captureManifest(
-  request: ComparisonRequest,
-  inputs: ComparisonInput[],
-  selectionCutoff: string,
-) {
-  const parameters = parseComparison(request);
-  if (
-    inputs.length !== parameters.series.length ||
-    inputs.some(
-      (i, n) =>
-        i.series.id !== parameters.series[n]!.seriesId ||
-        i.observations.length > 2000,
-    ) ||
-    inputs.reduce((n, i) => n + i.observations.length, 0) > 8000
-  )
-    throw new BadRequestException();
+export function validateObservations(inputs: ComparisonInput[]) {
   canonical(inputs); // Enforce JSON-only values and depth before running the algorithm.
   for (const input of inputs) {
     const ids = new Set<string>(),
@@ -149,6 +134,24 @@ export function captureManifest(
       starts.add(observation.periodStart);
     }
   }
+}
+export function captureManifest(
+  request: ComparisonRequest,
+  inputs: ComparisonInput[],
+  selectionCutoff: string,
+) {
+  const parameters = parseComparison(request);
+  if (
+    inputs.length !== parameters.series.length ||
+    inputs.some(
+      (i, n) =>
+        i.series.id !== parameters.series[n]!.seriesId ||
+        i.observations.length > 2000,
+    ) ||
+    inputs.reduce((n, i) => n + i.observations.length, 0) > 8000
+  )
+    throw new BadRequestException();
+  validateObservations(inputs);
   const result = alignComparison(parameters, inputs, selectionCutoff);
   const manifest: Manifest = {
     formatVersion: 1,

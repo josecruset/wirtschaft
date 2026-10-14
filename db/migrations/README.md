@@ -11,3 +11,5 @@ Use immutable four-digit version prefixes and PostgreSQL dollar-quoted function 
 Migration 0005 supplies separate auth capabilities. Migration 0006 supplies immutable owner-bound observation manifests and private capabilities; its rollback refuses any nonempty evidence table. See [the manifest operation/retention guide](../../docs/observation-manifests.md). No existing migration is edited.
 
 Migration 0007 adds the separate dashboard capability role, soft deletion, bounded optimistic versions, immutable revision/manifest composite references and revocable reviewed-revision shares. Its rollback refuses any owned dashboard/share/evidence. See [saved dashboards](../../docs/saved-dashboards.md).
+
+Migration 0008 adds restricted formula capabilities, immutable version/dependency/manifest references, operator-reviewed source semantics with review fingerprints, formula-execution manifest format 2 and reviewed redacted result sharing. Version-1 comparison save/load stays isolated. Rollback refuses retained formula evidence or semantic reviews. See [formulas and exports](../../docs/formulas-and-exports.md); the draft schema remains unchanged.

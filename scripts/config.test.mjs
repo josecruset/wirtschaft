@@ -126,6 +126,19 @@ test("public API configuration never inherits migration credentials", () => {
     config.services.api.environment.DASHBOARD_DB_PASSWORD,
     undefined,
   );
+  assert.match(
+    config.services.api.environment.FORMULA_DATABASE_URL,
+    /wirtschaft_formula:formula-fixture-not-a-secret/,
+  );
+  assert.equal(
+    config.services.worker.environment.FORMULA_DATABASE_URL,
+    undefined,
+  );
+  assert.equal(
+    config.services.worker.environment.FORMULA_DB_PASSWORD,
+    undefined,
+  );
+  assert.equal(config.services.api.environment.FORMULA_DB_PASSWORD, undefined);
   assert.equal(config.services.api.environment.API_DB_PASSWORD, undefined);
   assert.equal(config.services.worker.environment.API_DB_PASSWORD, undefined);
 });

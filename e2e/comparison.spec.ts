@@ -33,6 +33,16 @@ test("anonymous published DE/ES journey: filters, line/table, provenance, compat
   ).toBeVisible();
   await expect(page.getByRole("table").getByText(/suppressed/)).toBeVisible();
   await expect(page.locator(".chart svg")).toBeVisible();
+  const correlation = page.getByRole("region", {
+    name: "Korrelation kompatibler Reihen",
+  });
+  await correlation
+    .getByRole("button", { name: "Korrelation berechnen", exact: true })
+    .click();
+  await expect(correlation.getByText(/Pearson:/)).toBeVisible();
+  await expect(
+    correlation.getByText(/Korrelation ist keine Kausalität/),
+  ).toBeVisible();
   await expect(
     page.getByText(/HICP index level, not annual inflation/).first(),
   ).toBeVisible();

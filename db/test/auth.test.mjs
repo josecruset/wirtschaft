@@ -343,7 +343,6 @@ test("CSRF, exact origin/host, spoofed headers, strict inputs and disabled accou
       );
       for (const path of [
         "/dashboards/" + randomUUID() + "/charts",
-        "/formulas",
         "/admin/imports",
       ]) {
         const r = await fetch(

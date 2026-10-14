@@ -1,3 +1,8 @@
+import { FormulaController } from "./formulas/controller";
+import { FormulaDatabase } from "./formulas/database";
+import { FormulaService } from "./formulas/service";
+import { formulaSchemas } from "./formulas/openapi";
+import { formulaLimits, FormulaCapacityError } from "./formulas/limits";
 import { DashboardError } from "./dashboards/error";
 import {
   DashboardController,
@@ -63,7 +68,15 @@ class ProblemFilter implements ExceptionFilter {
         } as Record<number, string>
       )[status] ?? "Request failed";
     if (status === 429)
-      host.switchToHttp().getResponse().setHeader("Retry-After", "300");
+      host
+        .switchToHttp()
+        .getResponse()
+        .setHeader(
+          "Retry-After",
+          exception instanceof FormulaCapacityError
+            ? String(exception.retryAfter)
+            : "300",
+        );
     host
       .switchToHttp()
       .getResponse()
@@ -89,6 +102,8 @@ export async function createApp(
     manifestDatabase?: ManifestDatabase;
     dashboardDatabase?: DashboardDatabase;
     dashboardRequestsPerMinute?: number;
+    formulaDatabase?: FormulaDatabase;
+    formulaRequestsPerMinute?: number;
   } = {},
 ) {
   const document = { render: (): unknown => undefined };
@@ -100,11 +115,29 @@ export async function createApp(
       StatisticsController,
       ComparisonController,
       OpenApiController,
+      FormulaController,
       DashboardController,
       DashboardReadController,
     ],
     providers: [
       StatisticsService,
+      {
+        provide: FormulaDatabase,
+        useFactory: () =>
+          options.formulaDatabase ??
+          (process.env.FORMULA_DATABASE_URL
+            ? new FormulaDatabase(process.env.FORMULA_DATABASE_URL)
+            : undefined),
+      },
+      {
+        provide: FormulaService,
+        inject: [AuthService, StatisticsService, FormulaDatabase],
+        useFactory: (
+          auth: AuthService,
+          stats: StatisticsService,
+          db?: FormulaDatabase,
+        ) => new FormulaService(auth, stats, db),
+      },
       {
         provide: DashboardDatabase,
         useFactory: () =>
@@ -115,12 +148,18 @@ export async function createApp(
       },
       {
         provide: DashboardService,
-        inject: [AuthService, StatisticsService, DashboardDatabase],
+        inject: [
+          AuthService,
+          StatisticsService,
+          DashboardDatabase,
+          FormulaService,
+        ],
         useFactory: (
           auth: AuthService,
           stats: StatisticsService,
           db?: DashboardDatabase,
-        ) => new DashboardService(auth, stats, db),
+          formulas?: FormulaService,
+        ) => new DashboardService(auth, stats, db, formulas),
       },
       {
         provide: ManifestDatabase,
@@ -165,6 +204,7 @@ export async function createApp(
   app.use(helmet());
   app.use(publicLimits(options.globalRequestsPerMinute));
   app.use(authLimits(options.authRequestsPerMinute));
+  app.use(formulaLimits(options.formulaRequestsPerMinute));
   app.use(dashboardLimits(options.dashboardRequestsPerMinute));
   app.useBodyParser("json", { limit: "16kb", strict: true, inflate: false });
   app.useGlobalFilters(new ProblemFilter());
@@ -176,7 +216,7 @@ export async function createApp(
 export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
   const config = new DocumentBuilder()
     .setTitle("Wirtschaft API")
-    .setVersion("0.4.0")
+    .setVersion("0.5.0")
     .addCookieAuth(
       "__Host-wirtschaft_session",
       {
@@ -291,5 +331,17 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
       then: { properties: { value: { type: "null" } } },
     },
   ];
+  Object.assign(schemas, structuredClone(formulaSchemas));
+  const ref = (name: string) => ({ $ref: "#/components/schemas/" + name });
+  for (const name of ["DashboardTileInputDto", "DashboardTileDto"])
+    (schemas[name]!.properties as Record<string, unknown>).request = {
+      oneOf: [ref("ComparisonRequestDto"), ref("FormulaRequest")],
+    };
+  (schemas.DashboardTileDto!.properties as Record<string, unknown>).result = {
+    oneOf: [ref("ComparisonResponseDto"), ref("FormulaResult")],
+  };
+  (schemas.SharedTileDto!.properties as Record<string, unknown>).result = {
+    oneOf: [ref("ComparisonResponseDto"), ref("SharedFormulaResult")],
+  };
   return document;
 }

@@ -30,3 +30,7 @@ Stage 3: user dashboard CRUD, privacy and share links.
 Stage 4: formulas, transforms, exports and advanced comparisons.
 
 Framework and container deployment **approach** are approved, but no containers, CI, DNS, reverse proxy configuration or server deployment exist yet. Target is the SSH alias `staging`; hosting/domain beyond that, email provider and license remain open decisions.
+
+## Implemented formula extension (issue #10)
+
+A separate formula capability LOGIN/pool and NOLOGIN executor own bounded version operations. The pure Decimal.js AST engine uses exact owned dependency versions and reviewed unit semantics. Manifest format 2 pins observations, definitions and execution profile; format 1 replay remains supported. Dashboard saves atomically retain evidence/version references. Sharing explicitly approves redacted results, while definitions remain private. Exports read authorized pinned revisions and emit bounded quoted CSV or text-only XLSX. See [the formula architecture and operational limits](formulas-and-exports.md) and migration 0008; the draft schema alone does not describe these runtime guarantees. No issue #17 alignment/scatter or deployment is included.

@@ -197,6 +197,9 @@ model dataset {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model formula {
+  version_no Int @default(1)
+  result_sharing Boolean @default(false)
+  deleted_at DateTime? @db.Timestamptz(6)
   id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   owner_user_id   String            @db.Uuid
   name            String
@@ -228,6 +231,7 @@ model formula_input {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model formula_version {
+  display_name String @default("")
   id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   formula_id            String                  @db.Uuid
   owner_user_id         String                  @db.Uuid
@@ -418,4 +422,22 @@ model dashboard_revision_manifest {
  chart_id String @db.Uuid
  manifest_id String @db.Uuid
  @@id([revision_id,chart_id])
+}
+
+model formula_dependency {
+ formula_version_id String @db.Uuid
+ owner_user_id String @db.Uuid
+ dependency_version_id String @db.Uuid
+ @@id([formula_version_id,dependency_version_id])
+}
+model formula_manifest_version {
+ manifest_id String @db.Uuid
+ owner_user_id String @db.Uuid
+ formula_version_id String @db.Uuid
+ @@id([manifest_id,formula_version_id])
+}
+model series_semantics {
+ source_fingerprint String @db.Char(64)
+ series_id String @id @db.Uuid
+ metadata Json
 }

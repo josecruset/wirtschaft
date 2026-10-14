@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { components } from "@wirtschaft/contracts";
 import { csrf } from "./Account";
-import { ComparisonChart } from "./ComparisonChart";
+import { ChartResult } from "./ChartResult";
+import type { FormulaRequest } from "./Formulas";
 import type { ChartConfiguration, ComparisonRequest } from "./comparison";
 type Dashboard = components["schemas"]["DashboardDto"];
 type Tile = components["schemas"]["DashboardTileInputDto"];
@@ -27,7 +28,14 @@ export async function dashboardRequest<T>(
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as {
       code?: string;
+      detail?: string;
     } | null;
+    if (response.status === 422 && problem?.detail)
+      throw new Error(problem.detail);
+    if (response.status === 400)
+      throw new Error(
+        "Eingaben prüfen: gültige Dezimalzahlen, verwendete Variablen und begrenzte Rechenschritte erforderlich.",
+      );
     if (problem?.code === "storage_limit")
       throw new Error(
         "Speicherlimit erreicht. Revisionsbelege bleiben erhalten; prüfen Sie die Speicheranzeige.",
@@ -124,7 +132,7 @@ export function SharedDashboard() {
               >
                 <h3>{t.title}</h3>
                 {t.state === "available" && t.result ? (
-                  <ComparisonChart
+                  <ChartResult
                     result={t.result}
                     chartType={t.chartType as "line" | "table"}
                   />
@@ -159,9 +167,11 @@ export function Dashboards({
   authenticated,
   candidate,
   onEdit,
+  formulaCandidate,
 }: {
   authenticated: boolean;
   candidate: ComparisonRequest | null;
+  formulaCandidate?: FormulaRequest | null;
   onEdit: (config: ChartConfiguration) => void;
 }) {
   const [list, setList] = useState<Listing | null>(null),
@@ -416,6 +426,31 @@ export function Dashboards({
               </button>
             </>
           )}
+          <button
+            disabled={
+              historical || busy || !formulaCandidate || doc.charts.length >= 8
+            }
+            onClick={() => {
+              if (!formulaCandidate) return;
+              setDoc({
+                ...doc,
+                charts: [
+                  ...doc.charts,
+                  {
+                    id: crypto.randomUUID(),
+                    title: "Formeldiagramm",
+                    chartType: "line",
+                    layout: { x: 0, y: doc.charts.length * 4, w: 12, h: 4 },
+                    request: formulaCandidate,
+                    state: "unavailable",
+                  },
+                ],
+              });
+              setReviewed(false);
+            }}
+          >
+            Berechnete Formel zum Dashboard hinzufügen
+          </button>
           <div className="dashboard-grid">
             {doc.charts.map((t, i) => (
               <article
@@ -475,14 +510,37 @@ export function Dashboards({
                   ))}
                 </div>
                 <button
-                  disabled={historical || busy}
+                  disabled={historical || busy || "kind" in t.request}
                   onClick={() => {
+                    if ("kind" in t.request) return;
                     onEdit({ ...t.request, chartType: t.chartType });
                     setReplaceId(t.id);
                   }}
                 >
                   Vergleich Diagramm {i + 1} bearbeiten
                 </button>
+                {"kind" in t.request && (
+                  <button
+                    disabled={historical || busy || !formulaCandidate}
+                    onClick={() => {
+                      if (!formulaCandidate) return;
+                      const changed = { ...t, request: formulaCandidate };
+                      delete changed.manifestId;
+                      delete changed.result;
+                      delete changed.checksum;
+                      changed.state = "unavailable";
+                      setDoc({
+                        ...doc,
+                        charts: doc.charts.map((old) =>
+                          old.id === t.id ? changed : old,
+                        ),
+                      });
+                      setReviewed(false);
+                    }}
+                  >
+                    Berechnete Formel in Diagramm {i + 1} übernehmen
+                  </button>
+                )}
                 <button
                   disabled={historical || busy}
                   onClick={() => {
@@ -496,7 +554,17 @@ export function Dashboards({
                   Diagramm {i + 1} entfernen
                 </button>
                 {t.state === "available" && t.result ? (
-                  <ComparisonChart result={t.result} chartType={t.chartType} />
+                  <ChartResult
+                    key={t.manifestId}
+                    result={t.result}
+                    chartType={t.chartType}
+                    exportTarget={{
+                      dashboardId: doc.id,
+                      revisionNo: doc.revisionNo,
+                      chartId: t.id,
+                      disabled: dirty || busy,
+                    }}
+                  />
                 ) : (
                   <p role="status">
                     Messwerte noch nicht gespeichert oder nicht verfügbar. Keine

@@ -11,6 +11,7 @@ import {
   Put,
   Req,
   Res,
+  StreamableFile,
   UnsupportedMediaTypeException,
 } from "@nestjs/common";
 import {
@@ -216,6 +217,104 @@ export class DashboardController {
     return this.service.owner(r, "get", uuid(id), null, {
       revisionNo: integer(Number(n), 1, 50),
     });
+  }
+  @Post(":id/exports")
+  @HttpCode(200)
+  @ApiCookieAuth("browserSession")
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiHeader({ name: "X-CSRF-Token", required: true })
+  @ApiOperation({
+    operationId: "export_dashboard_chart",
+    description:
+      "Owner-only exact pinned chart/revision export. Display rows use the explicitly selected offset/limit; evidence rows include all original observations (including lag/baseline), gaps, provenance, formula versions and algorithm. No latest fallback. Max 2 MiB, 18000 records, 32767 chars/cell. CSV spreadsheet triggers receive a documented literal apostrophe; import value columns as text. XLSX contains only explicit text cells, no executable formulas, macros or external relationships. Existing private quota, Origin and session CSRF apply.",
+  })
+  @ApiBody({
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["revisionNo", "chartId", "format", "offset", "limit"],
+      properties: {
+        revisionNo: { type: "integer", minimum: 1, maximum: 50 },
+        chartId: { type: "string", format: "uuid" },
+        format: { type: "string", enum: ["csv", "xlsx"] },
+        offset: { type: "integer", minimum: 0, maximum: 1999 },
+        limit: { type: "integer", minimum: 1, maximum: 2000 },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Download; no-store; attachment filename contains no user data",
+    content: {
+      "text/csv": { schema: { type: "string", format: "binary" } },
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+        schema: { type: "string", format: "binary" },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Missing/foreign/unavailable chart or revision",
+  })
+  @ApiResponse({ status: 413, description: "Export byte/cell budget exceeded" })
+  @applyDecorators(
+    ...[400, 401, 403, 415, 429, 500, 503].map((status) =>
+      ApiResponse({
+        status,
+        description:
+          "Sanitized problem; owner session, Origin, CSRF and private capacity required",
+        headers: {
+          "Cache-Control": { schema: { type: "string", enum: ["no-store"] } },
+          ...(status === 429
+            ? { "Retry-After": { schema: { type: "integer", minimum: 1 } } }
+            : {}),
+        },
+        content: {
+          "application/problem+json": {
+            schema: { $ref: getSchemaPath(ProblemResponse) },
+          },
+        },
+      }),
+    ),
+  )
+  async export(
+    @Param("id") id: string,
+    @Body() raw: unknown,
+    @Req() r: AuthRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.check(r, true);
+    const b = object(raw, [
+      "revisionNo",
+      "chartId",
+      "format",
+      "offset",
+      "limit",
+    ]);
+    if (b.format !== "csv" && b.format !== "xlsx") object(null, []);
+    const format = b.format as "csv" | "xlsx";
+    const bytes = await this.service.export(
+      r,
+      uuid(id),
+      integer(b.revisionNo, 1, 50),
+      uuid(String(b.chartId)),
+      format,
+      integer(b.offset, 0, 1999),
+      integer(b.limit, 1, 2000),
+    );
+    res.setHeader(
+      "Content-Type",
+      format === "csv"
+        ? "text/csv; charset=utf-8"
+        : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="wirtschaft-pinned.${format}"`,
+    );
+    res.setHeader("Cache-Control", "no-store");
+    return new StreamableFile(bytes);
   }
   @Post(":id/publication")
   @HttpCode(200)
