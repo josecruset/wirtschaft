@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma } from "@prisma/client";
 import { withDatabase, users, runtimeRole } from "./helpers.mjs";
-test("Prisma maps all 18 migrated domain tables/columns and enforces owner RLS inside transactions", async () => {
+test("Prisma maps all 21 migrated domain tables/columns and enforces owner RLS inside transactions", async () => {
   await withDatabase(async (context) => {
     const { client, schema, url } = context;
-    assert.equal(Prisma.dmmf.datamodel.models.length, 18);
+    assert.equal(Prisma.dmmf.datamodel.models.length, 21);
     for (const model of Prisma.dmmf.datamodel.models) {
       const columns = (
         await client.query(

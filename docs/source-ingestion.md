@@ -1,6 +1,6 @@
 # Data source acquisition and import strategy
 
-Status: specification only; sources/endpoints and redistribution terms must be verified before an implementation imports data.
+Status: issue #5 implements one reviewed Eurostat DE/ES HICP adapter. See [source/license verification, history limitations and execution](eurostat-hicp-import.md). The broader source list remains a specification; each additional source requires independent verification.
 
 ## Priorities
 1. Prove one source end-to-end with a harmonized consumer price index (HICP) for Germany and Spain, using official Eurostat datasets if current access and license allow it.
@@ -33,4 +33,4 @@ Publisher, dataset and source code, observation date span, release/vintage date,
 - Never silently convert percentages to fractions, index levels to rates or nominal to real quantities.
 
 ## Open decisions
-Source-specific HTTP endpoints, caching period, licensed redistribution terms, supported revisions and backfill size require review. No credentials or claims of live data ingestion are included in this document.
+The DE/ES HICP endpoint, attribution, limits and retained-snapshot revision strategy are documented in the implemented adapter guide. Additional endpoints, sources, schedules, archives and production retention still require review.

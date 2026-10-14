@@ -250,18 +250,19 @@ model indicator {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model observation {
-  id                  BigInt    @id @default(autoincrement())
-  series_id           String    @db.Uuid
-  period_start        DateTime  @db.Date
-  period_end          DateTime  @db.Date
-  revision_no         Int       @default(1)
-  value               Decimal?  @db.Decimal(30, 10)
+  id                  BigInt               @id @default(autoincrement())
+  series_id           String               @db.Uuid
+  period_start        DateTime             @db.Date
+  period_end          DateTime             @db.Date
+  revision_no         Int                  @default(1)
+  value               Decimal?             @db.Decimal(30, 10)
   source_vintage      String
   status_reason       String?
-  data_status         String    @default("final")
-  source_published_at DateTime? @db.Timestamptz(6)
-  imported_at         DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
-  series              series    @relation(fields: [series_id], references: [id], onUpdate: NoAction)
+  data_status         String               @default("final")
+  source_published_at DateTime?            @db.Timestamptz(6)
+  imported_at         DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  series              series               @relation(fields: [series_id], references: [id], onUpdate: NoAction)
+  observation_lineage observation_lineage?
 
   @@unique([series_id, period_start, revision_no])
   @@unique([series_id, period_start, source_vintage])
@@ -330,4 +331,61 @@ model series {
   @@unique([indicator_id, region_id, dataset_id, frequency, unit, seasonal_adjustment, methodology_variant])
   @@index([dataset_id], map: "series_dataset_idx")
   @@index([region_id, indicator_id], map: "series_region_indicator_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model import_job {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source_code       String
+  dataset_code      String
+  from_month        DateTime         @db.Date
+  to_month          DateTime         @db.Date
+  source_review     String
+  history_scope     String
+  publish_requested Boolean          @default(false)
+  state             String           @default("retrieving")
+  started_at        DateTime         @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  finished_at       DateTime?        @db.Timestamptz(6)
+  source_updated_at DateTime?        @db.Timestamptz(6)
+  metrics           Json             @default("{}")
+  error_code        String?
+  import_payload    import_payload[]
+
+  @@index([dataset_code, state, source_updated_at(sort: Desc)], map: "import_job_source_state_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model import_payload {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  job_id              String                @db.Uuid
+  request_url         String
+  region_code         String
+  retrieved_at        DateTime              @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  sha256              String                @db.Char(64)
+  raw_body            String
+  source_updated_at   DateTime?             @db.Timestamptz(6)
+  http_status         Int
+  attribution         String
+  license_url         String
+  metadata_url        String
+  import_job          import_job            @relation(fields: [job_id], references: [id], onUpdate: NoAction)
+  observation_lineage observation_lineage[]
+
+  @@unique([job_id, request_url])
+  @@index([job_id], map: "import_payload_job_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model observation_lineage {
+  observation_id BigInt         @id
+  payload_id     String         @db.Uuid
+  source_flags   String         @default("")
+  content_sha256 String         @db.Char(64)
+  observation    observation    @relation(fields: [observation_id], references: [id], onUpdate: NoAction)
+  import_payload import_payload @relation(fields: [payload_id], references: [id], onUpdate: NoAction)
+
+  @@index([payload_id], map: "observation_lineage_payload_idx")
 }

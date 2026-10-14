@@ -13,7 +13,9 @@ const server = createWorkerServer(async () => {
   await pool.query("SELECT 1");
 });
 server.listen(3002, "127.0.0.1", () =>
-  console.log("Worker ready in idle mode; no import jobs implemented"),
+  console.log(
+    "Worker ready in idle mode; imports run only via the explicit CLI",
+  ),
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {

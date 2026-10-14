@@ -14,14 +14,15 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm build && pnpm -r test && node --test scripts/*.test.mjs && node --test db/unit/*.test.mjs",
-    "test:db": "pnpm db:generate && node --test db/test/*.test.mjs",
+    "test:db": "pnpm db:generate && pnpm --filter @wirtschaft/worker build && node --test db/test/*.test.mjs",
     "openapi:generate": "pnpm --filter @wirtschaft/api openapi && pnpm --filter @wirtschaft/contracts generate",
     "openapi:check": "pnpm openapi:generate && node scripts/check-openapi.mjs",
     "db:migrate": "node db/migrate.mjs",
     "test:compose": "bash scripts/smoke-compose.sh",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:validate": "prisma validate --config db/prisma.config.ts",
-    "db:seed": "node db/seed.mjs"
+    "db:seed": "node db/seed.mjs",
+    "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
