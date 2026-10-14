@@ -1,0 +1,12 @@
+DROP POLICY observation_import_append ON observation;
+DROP POLICY observation_import_read ON observation;
+DROP POLICY series_import ON series;
+DROP POLICY region_import ON region;
+DROP POLICY indicator_import ON indicator;
+DROP POLICY dataset_import ON dataset;
+DROP POLICY data_source_import ON data_source;
+DROP TABLE observation_lineage;
+DROP TABLE import_payload;
+DROP TABLE import_job;
+DROP FUNCTION protect_import_job();
+DROP FUNCTION is_import_operator();

@@ -68,8 +68,16 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           [schema],
         )
       ).rows.map((row) => row.tablename);
-      assert.equal(actual.length, 18);
-      assert.deepEqual(actual, expected);
+      assert.equal(actual.length, 21);
+      assert.deepEqual(
+        actual,
+        [
+          ...expected,
+          "import_job",
+          "import_payload",
+          "observation_lineage",
+        ].sort(),
+      );
       const snapshot = async () =>
         (
           await client.query(
@@ -82,6 +90,10 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
       await assert.rejects(
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
+      );
+      assert.equal(
+        await rollback(url, "0003_import_lineage.sql"),
+        "0003_import_lineage.sql",
       );
       assert.equal(
         await rollback(url, "0002_integrity.sql"),
@@ -101,7 +113,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 2);
+      assert.equal(await migrate(url), 3);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },
@@ -220,7 +232,7 @@ test("missing, suppressed and retracted values are explicit nulls; zero is measu
     });
     await rejected(client.query("UPDATE observation SET value=9"));
     await rejected(client.query("DELETE FROM observation"));
-    await rejected(client.query("TRUNCATE observation"));
+    await rejected(client.query("TRUNCATE observation CASCADE"));
     await rejected(
       client.query("DELETE FROM series WHERE id=$1", [ids.series]),
       "23503",

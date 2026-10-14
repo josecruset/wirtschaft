@@ -12,6 +12,7 @@ export default ts.config(
   ...ts.configs.recommended,
   {
     files: ["**/*.cjs"],
+    languageOptions: { globals: { module: "readonly" } },
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   {
@@ -31,6 +32,7 @@ export default ts.config(
         Buffer: "readonly",
         URL: "readonly",
         fetch: "readonly",
+        Response: "readonly",
         setTimeout: "readonly",
         clearTimeout: "readonly",
         setInterval: "readonly",
