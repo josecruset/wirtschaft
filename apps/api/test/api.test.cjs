@@ -52,6 +52,15 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
           "/api/v1/auth/request-password-reset",
           "/api/v1/auth/reset-password",
           "/api/v1/users/me",
+          "/api/v1/dashboards",
+          "/api/v1/dashboards/{id}",
+          "/api/v1/dashboards/{id}/revisions",
+          "/api/v1/dashboards/{id}/revisions/{revisionNo}",
+          "/api/v1/dashboards/{id}/shares",
+          "/api/v1/dashboards/{id}/shares/{shareId}",
+          "/api/v1/dashboards/{id}/publication",
+          "/api/v1/shares/resolve",
+          "/api/v1/public/dashboards/{id}",
         ].sort(),
       );
       assert.deepEqual(document.components.schemas.HealthResponse.required, [
@@ -118,7 +127,6 @@ test("database outage returns sanitized 503 problem details", async () => {
 test("unimplemented private/admin routes fail closed, even with forged identity", async () => {
   await withApp({ ready: async () => {} }, async (url) => {
     for (const path of [
-      "/dashboards",
       "/dashboards/other-owner/charts",
       "/formulas",
       "/admin/imports",

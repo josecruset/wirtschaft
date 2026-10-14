@@ -18,7 +18,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD` and `MANIFEST_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
+Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD`, `MANIFEST_DB_PASSWORD` and `DASHBOARD_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
 
 ```sh
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
@@ -74,7 +74,7 @@ TEST_DATABASE_URL='postgresql://test-user:test-password@127.0.0.1:your-test-port
 
 Tests use temporary schemas and never reset a database. CI runs all the commands above plus `test:db` against a disposable PostgreSQL service, verifies regenerated contracts have no diff, and runs the full Compose smoke. No CI deployment, SSH, registry push or secret access is configured.
 
-For host-side iteration, configure separate restricted `DATABASE_URL` and `AUTH_DATABASE_URL` logins plus `AUTH_MODE`/`AUTH_PUBLIC_ORIGIN` as described in the account guide and run these in separate terminals:
+For host-side iteration, configure separate restricted `DATABASE_URL`, `AUTH_DATABASE_URL`, `MANIFEST_DATABASE_URL` and `DASHBOARD_DATABASE_URL` logins plus `AUTH_MODE`/`AUTH_PUBLIC_ORIGIN` as described in the account guide and run these in separate terminals:
 
 ```sh
 pnpm --filter @wirtschaft/api build
@@ -161,3 +161,5 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2
 ```
 
 Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents eight GET routes and the comparison POST, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Account authentication and internal observation manifests are implemented; saved dashboards remain future work.
+
+Personal multi-chart dashboards, immutable configuration revisions, owner-bound manifests and reviewed public/token shares are implemented in issue #9. See [saved dashboards, bounds and retention](docs/saved-dashboards.md).

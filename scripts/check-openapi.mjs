@@ -28,6 +28,15 @@ assert.deepEqual(
     "/api/v1/auth/request-password-reset",
     "/api/v1/auth/reset-password",
     "/api/v1/users/me",
+    "/api/v1/dashboards",
+    "/api/v1/dashboards/{id}",
+    "/api/v1/dashboards/{id}/revisions",
+    "/api/v1/dashboards/{id}/revisions/{revisionNo}",
+    "/api/v1/dashboards/{id}/shares",
+    "/api/v1/dashboards/{id}/shares/{shareId}",
+    "/api/v1/dashboards/{id}/publication",
+    "/api/v1/shares/resolve",
+    "/api/v1/public/dashboards/{id}",
   ].sort(),
 );
 for (const endpoint of [

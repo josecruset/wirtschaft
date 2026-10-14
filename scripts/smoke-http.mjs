@@ -11,7 +11,9 @@ const html = await response.text();
 assert.match(html, /<title>Wirtschaft<\/title>/);
 const asset = html.match(/src="([^" ]+\.js)"/)?.[1];
 assert.ok(asset);
-assert.equal((await fetch(base + asset)).status, 200);
+const assetResponse = await fetch(base + asset);
+assert.equal(assetResponse.status, 200);
+await assetResponse.arrayBuffer();
 assert.deepEqual(await (await fetch(base + "/api/v1/health")).json(), {
   status: "ok",
 });
@@ -25,7 +27,7 @@ assert.equal(
       headers: { Cookie: "session=forged" },
     })
   ).status,
-  404,
+  401,
 );
 assert.equal(
   (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useId } from "react";
 import { init, use } from "echarts/core";
 import { LineChart } from "echarts/charts";
 import {
@@ -89,6 +89,7 @@ export function ComparisonChart({
   result: Comparison;
   chartType: "line" | "table";
 }) {
+  const titleId = useId();
   const element = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   useEffect(() => {
@@ -111,11 +112,11 @@ export function ComparisonChart({
   const pageCount = Math.max(1, Math.ceil(result.periods.length / 24));
   const currentPage = Math.min(page, pageCount - 1);
   return (
-    <section className="comparison-result" aria-labelledby="result-title">
+    <section className="comparison-result" aria-labelledby={titleId}>
       <div className="section-heading">
         <div>
           <p className="eyebrow">Öffentlicher Vergleich</p>
-          <h2 id="result-title">
+          <h2 id={titleId}>
             {result.mode === "index"
               ? `Gemeinsame Indexbasis · ${displayDate(result.basePeriod!)}`
               : "Gemessene Index- und Kennzahlenniveaus"}

@@ -342,7 +342,6 @@ test("CSRF, exact origin/host, spoofed headers, strict inputs and disabled accou
         401,
       );
       for (const path of [
-        "/dashboards",
         "/dashboards/" + randomUUID() + "/charts",
         "/formulas",
         "/admin/imports",

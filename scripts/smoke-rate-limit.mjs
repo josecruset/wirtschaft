@@ -55,8 +55,11 @@ if (mode === "client") {
       status: 429,
     });
   }
-  assert.equal((await fetch(base + "/health")).status, 200);
-  assert.equal((await fetch(base + "/openapi.json")).status, 200);
+  for (const path of ["/health", "/openapi.json"]) {
+    const probe = await fetch(base + path);
+    assert.equal(probe.status, 200);
+    await probe.arrayBuffer();
+  }
   // Ensure window expiry cannot hide an accidentally lower/shared-peer quota.
   assert.ok(
     performance.now() - started < 45000,

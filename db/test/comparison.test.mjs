@@ -276,6 +276,15 @@ test("comparison reads one immutable snapshot across concurrent revisions, and a
       (await post()).result.periods[0].values.map((v) => v.value),
       ["999.0000000000", "999.0000000000"],
     );
+    // Docker's DB clock and host Node clock can drift briefly under concurrent image builds.
+    // Keep the API's future-asOf rejection intact; wait until this captured timestamp is past on the runtime clock.
+    const skew = Date.parse(initial.snapshotAt) - Date.now();
+    assert.ok(
+      skew <= 2000,
+      "isolated DB/runtime clocks must be within two seconds",
+    );
+    if (skew > 0)
+      await new Promise((resolve) => setTimeout(resolve, skew + 10));
     assert.equal(
       (await post({ ...body, asOf: initial.snapshotAt })).result.periods[0]
         .values[0].observation.id,

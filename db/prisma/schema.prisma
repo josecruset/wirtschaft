@@ -74,6 +74,10 @@ model auth_session {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model dashboard {
+  version_no Int @default(1)
+  latest_revision_no Int @default(0)
+  published_revision_no Int?
+  deleted_at DateTime? @db.Timestamptz(6)
   id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   owner_user_id        String                 @db.Uuid
   title                String
@@ -94,6 +98,7 @@ model dashboard {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model dashboard_chart {
+  manifest_id String? @db.Uuid
   id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   dashboard_id          String                  @db.Uuid
   owner_user_id         String                  @db.Uuid
@@ -147,6 +152,7 @@ model dashboard_revision {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model dashboard_share_link {
+  revision_no Int?
   id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   dashboard_id  String    @db.Uuid
   owner_user_id String    @db.Uuid
@@ -404,4 +410,12 @@ model observation_manifest {
   @@unique([id,owner_user_id])
   @@unique([owner_user_id,checksum])
   @@index([owner_user_id,created_at(sort:Desc),id],map:"observation_manifest_owner_idx")
+}
+
+model dashboard_revision_manifest {
+ revision_id String @db.Uuid
+ owner_user_id String @db.Uuid
+ chart_id String @db.Uuid
+ manifest_id String @db.Uuid
+ @@id([revision_id,chart_id])
 }
