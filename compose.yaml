@@ -20,8 +20,10 @@ services:
       context: .
       dockerfile: Dockerfile.services
       target: migrate
-    environment: &database
+    environment:
       DATABASE_URL: postgresql://${DB_USER:-wirtschaft}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
+      API_DB_USER: ${API_DB_USER:-wirtschaft_api}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Set a separate protected API_DB_PASSWORD}
     depends_on:
       db: { condition: service_healthy }
     networks: [backend]
@@ -46,7 +48,7 @@ services:
       dockerfile: Dockerfile.services
       target: api
     environment:
-      <<: *database
+      DATABASE_URL: postgresql://${API_DB_USER:-wirtschaft_api}:${API_DB_PASSWORD:?Set API_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
       PORT: "3000"
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -70,7 +72,8 @@ services:
       context: .
       dockerfile: Dockerfile.services
       target: worker
-    environment: *database
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-wirtschaft}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [backend]

@@ -39,7 +39,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm openapi:check
-      - run: git diff --exit-code -- openapi/generated.json packages/contracts/src/generated.ts
+      - run: git diff --exit-code -- openapi/generated.json openapi/openapi.json packages/contracts/src/generated.ts
       - run: pnpm db:validate
       - run: pnpm test:db
       - run: pnpm test:compose

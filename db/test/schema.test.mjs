@@ -92,6 +92,10 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         /exactly the latest/,
       );
       assert.equal(
+        await rollback(url, "0004_public_api.sql"),
+        "0004_public_api.sql",
+      );
+      assert.equal(
         await rollback(url, "0003_import_lineage.sql"),
         "0003_import_lineage.sql",
       );
@@ -113,7 +117,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 3);
+      assert.equal(await migrate(url), 4);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },

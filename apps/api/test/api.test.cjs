@@ -2,8 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createApp, createDocument } = require("../dist/app");
 const SwaggerParser = require("@apidevtools/swagger-parser");
-async function withApp(database, run) {
-  const app = await createApp(database);
+async function withApp(database, run, options) {
+  const app = await createApp(database, options);
   await app.listen(0, "127.0.0.1");
   try {
     await run(await app.getUrl(), app);
@@ -30,11 +30,56 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
       const document = createDocument(app);
       await SwaggerParser.validate(document);
       assert.equal(document.openapi, "3.1.0");
-      assert.deepEqual(Object.keys(document.paths), ["/api/v1/health"]);
+      assert.deepEqual(
+        Object.keys(document.paths).sort(),
+        [
+          "/api/v1/health",
+          "/api/v1/openapi.json",
+          "/api/v1/indicators",
+          "/api/v1/regions",
+          "/api/v1/sources",
+          "/api/v1/datasets",
+          "/api/v1/series",
+          "/api/v1/series/{seriesId}/observations",
+        ].sort(),
+      );
       assert.deepEqual(document.components.schemas.HealthResponse.required, [
         "status",
       ]);
     },
+  );
+});
+test("global capacity cannot be bypassed by forged proxy headers, case or catalog route changes", async () => {
+  await withApp(
+    { ready: async () => {} },
+    async (url) => {
+      for (const path of ["/series?limit=0", "/SERIES?limit=0"]) {
+        assert.equal((await fetch(url + "/api/v1" + path)).status, 400);
+      }
+      for (const path of ["/series", "/regions", "/datasets", "/INDICATORS"]) {
+        const response = await fetch(url + "/api/v1" + path, {
+          headers: {
+            "X-Forwarded-For": "203.0.113.7, 127.0.0.1",
+            "X-Real-IP": "2001:db8::7",
+            Forwarded: 'for="[2001:db8::7]";proto=https',
+            "X-User-Role": "admin",
+          },
+        });
+        assert.equal(response.status, 429);
+        assert.match(response.headers.get("retry-after"), /^[1-9]\d*$/);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.deepEqual(await response.json(), {
+          type: "about:blank",
+          title: "Too Many Requests",
+          status: 429,
+        });
+      }
+      for (const path of ["/health", "/openapi.json"]) {
+        assert.equal((await fetch(url + "/api/v1" + path)).status, 200);
+      }
+      assert.equal((await fetch(url + "/api/v1/admin/imports")).status, 404);
+    },
+    { globalRequestsPerMinute: 2 },
   );
 });
 test("database outage returns sanitized 503 problem details", async () => {

@@ -8,34 +8,37 @@
     "pnpm": ">=10 <11"
   },
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm db:generate && pnpm -r build",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm db:generate && pnpm -r typecheck",
     "test": "pnpm build && pnpm -r test && node --test scripts/*.test.mjs && node --test db/unit/*.test.mjs",
-    "test:db": "pnpm db:generate && pnpm --filter @wirtschaft/worker build && node --test db/test/*.test.mjs",
-    "openapi:generate": "pnpm --filter @wirtschaft/api openapi && pnpm --filter @wirtschaft/contracts generate",
+    "test:db": "pnpm db:generate && pnpm --filter @wirtschaft/worker build && pnpm --filter @wirtschaft/api build && node --test --test-concurrency=1 db/test/*.test.mjs",
+    "openapi:generate": "pnpm --filter @wirtschaft/api openapi && pnpm --filter @wirtschaft/contracts generate && node scripts/sync-public-contract.mjs",
     "openapi:check": "pnpm openapi:generate && node scripts/check-openapi.mjs",
     "db:migrate": "node db/migrate.mjs",
     "test:compose": "bash scripts/smoke-compose.sh",
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:validate": "prisma validate --config db/prisma.config.ts",
     "db:seed": "node db/seed.mjs",
-    "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js"
+    "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
+    "db:provision:api": "node db/provision-api.mjs"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.12.0",
-    "typescript-eslint": "^8.46.0",
-    "prettier": "^3.6.2",
-    "typescript": "^5.9.3",
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
     "@types/node": "^22.18.0",
     "@types/pg": "^8.15.0",
-    "@apidevtools/swagger-parser": "^13.1.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.12.0",
+    "prettier": "^3.6.2",
     "prisma": "7.10.0",
-    "@prisma/client": "7.10.0",
-    "@prisma/adapter-pg": "7.10.0"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
   },
   "dependencies": {
     "pg": "^8.16.3"

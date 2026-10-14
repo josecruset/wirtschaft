@@ -78,3 +78,7 @@ The period B-tree `(series_id,period_start,revision_no DESC) INCLUDE(imported_at
 The draft `openapi/openapi.json` is updated in this Draft PR for human review: weekly is added; `publishedAt` is explicitly nullable; observation revision/source-vintage/ingestion-time and missing-value reason/status fields are specified. `openapi/generated.json` remains the implemented health-only contract. No planned route is exposed here. These definitions are to be carried into the separate data API implementation; API contract decisions are recorded here rather than silently inferred from SQL.
 
 Issue #5 must implement source-specific vintage IDs, lineage/retries and safe publication using this foundation. Formula validation/version lifecycle and authenticated/share-token APIs remain in their corresponding later issues. No work on those services or staging/domain configuration is included in issue #4.
+
+## Issue #6 follow-up
+
+`0004_public_api.sql` now narrows indicator/region metadata reads to published-series reachability and supplies a reviewed safe provenance projection. A separate restricted API login and startup privilege guard replace bootstrap credentials for public queries. See [the public API role/view and wire-history review](public-api.md); the original foundation notes above describe the earlier #4 baseline.
