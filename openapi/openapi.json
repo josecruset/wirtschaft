@@ -676,6 +676,9 @@
         "summary": "Log out",
         "operationId": "log_out",
         "responses": {
+          "204": {
+            "description": "Operation completed"
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -712,6 +715,9 @@
         "summary": "Refresh session",
         "operationId": "refresh_session",
         "responses": {
+          "204": {
+            "description": "Operation completed"
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -748,6 +754,16 @@
         "summary": "Get own user profile",
         "operationId": "get_own_user_profile",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -784,6 +800,33 @@
         "summary": "List own formulas",
         "operationId": "list_own_formulas",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Formula"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -818,6 +861,16 @@
         "summary": "Create formula",
         "operationId": "create_formula",
         "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Formula"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -864,6 +917,16 @@
         "summary": "Get own formula",
         "operationId": "get_own_formula",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Formula"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -908,6 +971,9 @@
         "summary": "Delete own formula",
         "operationId": "delete_own_formula",
         "responses": {
+          "204": {
+            "description": "Resource deleted"
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -954,6 +1020,33 @@
         "summary": "List own dashboards",
         "operationId": "list_own_dashboards",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Dashboard"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -988,6 +1081,16 @@
         "summary": "Create dashboard",
         "operationId": "create_dashboard",
         "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -1073,6 +1176,16 @@
         "summary": "Update own dashboard",
         "operationId": "update_own_dashboard",
         "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -1127,6 +1240,9 @@
         "summary": "Delete own dashboard",
         "operationId": "delete_own_dashboard",
         "responses": {
+          "204": {
+            "description": "Resource deleted"
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -1173,6 +1289,16 @@
         "summary": "Create dashboard read share",
         "operationId": "create_dashboard_read_share",
         "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLink"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
@@ -1260,6 +1386,24 @@
         "summary": "Queue verified data import",
         "operationId": "queue_verified_data_import",
         "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
             "content": {
