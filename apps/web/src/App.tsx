@@ -449,7 +449,9 @@ export function Explorer() {
             </label>
             <p className="muted">
               Leer: letzte bekannte Revision. Datenstand bezeichnet die Aufnahme
-              in dieses System, nicht das amtliche Veröffentlichungsdatum.
+              in dieses System, nicht das amtliche Veröffentlichungs- oder
+              Commitdatum. Ein Zeitstempel allein fixiert keinen
+              reproduzierbaren Vergleich.
             </p>
             <label>
               Ansicht

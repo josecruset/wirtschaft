@@ -82,3 +82,7 @@ Issue #5 must implement source-specific vintage IDs, lineage/retries and safe pu
 ## Issue #6 follow-up
 
 `0004_public_api.sql` now narrows indicator/region metadata reads to published-series reachability and supplies a reviewed safe provenance projection. A separate restricted API login and startup privilege guard replace bootstrap credentials for public queries. See [the public API role/view and wire-history review](public-api.md); the original foundation notes above describe the earlier #4 baseline.
+
+## Issue #18 follow-up
+
+Migration 0006 adds private immutable observation-selection manifests, separate session-bound SQL capabilities/login and evidence-preserving rollback refusal. [The manifest guide](observation-manifests.md) defines exact canonical replay, concurrent-import timestamp limitations, owner isolation, current licensing/publication/retraction checks, quota and retention trade-offs. It does not implement saved dashboards.

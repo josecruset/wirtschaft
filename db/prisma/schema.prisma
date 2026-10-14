@@ -35,6 +35,7 @@ model app_user {
   auth_session        auth_session[]
   dashboard           dashboard[]
   formula             formula[]
+  observation_manifest observation_manifest[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -390,4 +391,17 @@ model observation_lineage {
   import_payload import_payload @relation(fields: [payload_id], references: [id], onUpdate: NoAction)
 
   @@index([payload_id], map: "observation_lineage_payload_idx")
+}
+
+/// Immutable evidence; FORCE RLS and capability-only operations remain SQL-owned.
+model observation_manifest {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_user_id String @db.Uuid
+  created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  canonical_payload String
+  checksum String @db.Char(64)
+  app_user app_user @relation(fields:[owner_user_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  @@unique([id,owner_user_id])
+  @@unique([owner_user_id,checksum])
+  @@index([owner_user_id,created_at(sort:Desc),id],map:"observation_manifest_owner_idx")
 }

@@ -54,7 +54,7 @@ export class ComparisonRequestDto {
     type: String,
     format: "date-time",
     description:
-      "Shared inclusive DB-ingestion cutoff (max microseconds), not source publication time. Exclusive with per-series exact selectors.",
+      "Shared inclusive DB-ingestion cutoff (max microseconds), not source publication or commit time and not an exact replay selector. Exclusive with per-series exact selectors.",
   })
   asOf?: string;
 }
@@ -108,7 +108,7 @@ export class ComparisonResponseDto {
     type: String,
     format: "date-time",
     description:
-      "Shared ingestion-time selection under a single repeatable-read database snapshot. No comparison pagination/truncation.",
+      "Ingestion-time label under one repeatable-read MVCC snapshot. Timestamp alone cannot reproduce the exact committed row set later; exact replay requires a separately retained owner-scoped manifest. No comparison pagination/truncation.",
   })
   snapshotAt!: string;
   @ApiProperty({ enum: ["canonical-calendar-union"] }) alignment!: string;

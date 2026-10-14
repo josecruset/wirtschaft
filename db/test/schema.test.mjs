@@ -68,7 +68,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           [schema],
         )
       ).rows.map((row) => row.tablename);
-      assert.equal(actual.length, 21);
+      assert.equal(actual.length, 22);
       assert.deepEqual(
         actual,
         [
@@ -76,6 +76,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           "import_job",
           "import_payload",
           "observation_lineage",
+          "observation_manifest",
         ].sort(),
       );
       const snapshot = async () =>
@@ -90,6 +91,10 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
       await assert.rejects(
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
+      );
+      assert.equal(
+        await rollback(url, "0006_observation_manifests.sql"),
+        "0006_observation_manifests.sql",
       );
       assert.equal(
         await rollback(url, "0005_auth_capabilities.sql"),
@@ -121,7 +126,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 5);
+      assert.equal(await migrate(url), 6);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },
