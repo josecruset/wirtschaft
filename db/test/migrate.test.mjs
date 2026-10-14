@@ -20,6 +20,7 @@ test("real PostgreSQL: empty bootstrap, concurrent reruns, checksum protection a
   url.searchParams.set("options", "-c search_path=" + schema);
   try {
     await client.query(`CREATE SCHEMA ${schema}`);
+    await client.query(`SET search_path TO ${schema}`);
     await mkdir(join(directory, "down"));
     assert.equal(await migrate(url.toString(), directory), 0);
     const tables = await client.query(
