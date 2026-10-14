@@ -381,6 +381,20 @@ test("per-capita, GDP and deflation require reviewed denominator semantics, corr
     evaluate(make("per_capita"), [x, y], semantics).periods[0].value,
     "2000.0000000000",
   );
+  x.series.unit = "thousand units";
+  const quantity = {
+    ...population,
+    role: "ordinary",
+    scale: "1000",
+    periodBasis: "total",
+  };
+  const normalized = evaluate(make("per_capita"), [x, y], {
+    ...semantics,
+    [id(1)]: quantity,
+  });
+  assert.equal(normalized.periods[0].value, "2.0000000000");
+  assert.equal(normalized.unit, "(thousand units / 1000)/person");
+  x.series.unit = "million EUR";
   assert.throws(() =>
     evaluate(make("per_capita"), [x, y], {
       ...semantics,

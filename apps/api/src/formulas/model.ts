@@ -448,7 +448,7 @@ export function evaluateFormula(
           fail("invalid_population");
         unit = {
           ...a.unit,
-          label: `${a.unit.currency ?? a.unit.label}/person${a.unit.priceBasis === "real" ? ` (real; Preise ${a.unit.baseYear})` : a.unit.priceBasis === "nominal" ? " (nominal)" : ""}`,
+          label: `${a.unit.currency ?? (a.unit.scale === "1" ? a.unit.label : `(${a.unit.label} / ${a.unit.scale})`)}/person${a.unit.priceBasis === "real" ? ` (real; Preise ${a.unit.baseYear})` : a.unit.priceBasis === "nominal" ? " (nominal)" : ""}`,
           perCapita: true,
           scale: "1",
           identity: unitIdentity({

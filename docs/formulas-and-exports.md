@@ -18,7 +18,7 @@ All inputs require the same region, frequency, timezone, weekly anchor and seaso
 
 - `change(x, lag)` = `(x(t)/x(t-lag)-1)*100`; prior means the exact canonical calendar period, never the previous nonmissing row. Eligible reviewed quantities/currencies or index levels only; positive prior values required. Missing priors remain gaps.
 - `rebase(x, basePeriod)` = `x(t)/x(basePeriod)*100`; eligible index and exact positive baseline required.
-- `per_capita(x,p)` converts reviewed flow totals to base units and divides by a reviewed average population denominator from the same region and exact period. Stock/end-period denominators are deliberately unsupported.
+- `per_capita(x,p)` converts reviewed flow totals to base units and divides by a reviewed average population denominator from the same region and exact period. Currency output uses its ISO code; scaled quantities show the explicit unit/scale normalization, e.g. `(thousand units / 1000)/person`. Stock/end-period denominators are deliberately unsupported.
 - `percent_gdp(x,g)` = `100*x*scale(x)/(g*scale(g))`; both must be reviewed currency flow totals with the same currency and nominal/real basis (and the same known reference year for real values); GDP must be explicitly classified.
 - `deflate(x,p)` = `100*x/p`; nominal reviewed currency and a reviewed price index with known base year are required. The output names the price-index base. A transformed/rebased series does not automatically inherit an approved denominator role.
 
