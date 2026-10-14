@@ -3,8 +3,9 @@
 No production code has been implemented or validated yet.
 
 ## Phase 0 — bootstrap
-- Decide API/frontend stacks and deployment targets; keep framework decisions documented.
-- Add formatter, linter, test runner, environment template (without secrets), CI and branch protection proposal.
+- Stack approved 2026-10-14: NestJS + React/Vite + PostgreSQL, container-based staging reached using SSH alias `staging` (see `docs/deployment-staging.md`).
+- Verify staging host prerequisites separately before any actual deployment; staging deployment is NOT yet authorized or performed.
+- Add formatter, linter, test runner, environment template (without secrets), CI, Dockerfiles, local/staging Compose templates and branch protection proposal.
 - Convert `db/schema.sql` into reviewed, reversible migrations and run on a fresh PostgreSQL database.
 
 ## Phase 1 — vertical slice
