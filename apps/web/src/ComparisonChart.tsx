@@ -224,7 +224,9 @@ export function ComparisonChart({
         <p>
           Datenstand (DB-Aufnahmezeit, UTC): {result.snapshotAt}. Eine
           gemeinsame Datenbanksicht für alle Reihen; keine Aussage über
-          vollständig archivierte amtliche Releases.
+          vollständig archivierte amtliche Releases. Der Zeitstempel allein
+          garantiert keine exakte spätere Wiederholung; dafür müssen die
+          verwendeten Messwertrevisionen fixiert werden.
         </p>
         {result.warnings.map((w) => (
           <p key={w} className="warning">

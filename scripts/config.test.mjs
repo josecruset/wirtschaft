@@ -96,6 +96,19 @@ test("public API configuration never inherits migration credentials", () => {
   );
   assert.equal(config.services.worker.environment.AUTH_DATABASE_URL, undefined);
   assert.equal(config.services.worker.environment.AUTH_DB_PASSWORD, undefined);
+  assert.match(
+    config.services.api.environment.MANIFEST_DATABASE_URL,
+    /wirtschaft_manifest:manifest-fixture-not-a-secret/,
+  );
+  assert.equal(
+    config.services.worker.environment.MANIFEST_DATABASE_URL,
+    undefined,
+  );
+  assert.equal(
+    config.services.worker.environment.MANIFEST_DB_PASSWORD,
+    undefined,
+  );
+  assert.equal(config.services.api.environment.MANIFEST_DB_PASSWORD, undefined);
   assert.equal(config.services.api.environment.AUTH_DB_PASSWORD, undefined);
   assert.equal(config.services.api.environment.API_DB_PASSWORD, undefined);
   assert.equal(config.services.worker.environment.API_DB_PASSWORD, undefined);

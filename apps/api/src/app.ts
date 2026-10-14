@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { ManifestService } from "./manifests/service";
+import { ManifestDatabase } from "./manifests/database";
 import { AuthController, AccountController } from "./auth/controller";
 import { AuthService } from "./auth/service";
 import { AuthDatabase } from "./auth/database";
@@ -74,6 +76,7 @@ export async function createApp(
     globalRequestsPerMinute?: number;
     authService?: AuthService;
     authRequestsPerMinute?: number;
+    manifestDatabase?: ManifestDatabase;
   } = {},
 ) {
   const document = { render: (): unknown => undefined };
@@ -88,6 +91,22 @@ export async function createApp(
     ],
     providers: [
       StatisticsService,
+      {
+        provide: ManifestDatabase,
+        useFactory: () =>
+          options.manifestDatabase ??
+          (process.env.MANIFEST_DATABASE_URL
+            ? new ManifestDatabase(process.env.MANIFEST_DATABASE_URL)
+            : undefined),
+      },
+      {
+        provide: ManifestService,
+        inject: [StatisticsService, ManifestDatabase],
+        useFactory: (
+          statistics: StatisticsService,
+          manifests?: ManifestDatabase,
+        ) => new ManifestService(statistics, manifests),
+      },
       {
         provide: AuthService,
         useFactory: () =>

@@ -67,3 +67,7 @@ The screenshots below show **published synthetic fixtures, not official measurem
 ![Desktop comparison using synthetic test fixtures](screenshots/comparison-desktop.png)
 
 ![Mobile comparison using synthetic test fixtures](screenshots/comparison-mobile.png)
+
+## Exact replay prerequisite (issue #18)
+
+The public endpoint remains anonymous and does not persist a manifest. `snapshotAt` labels ingestion time under the original MVCC snapshot, not an exact commit-set/replay key. Later `asOf` may include a transaction committed after the original snapshot even with an earlier ingestion timestamp. [Owner-scoped immutable observation manifests](observation-manifests.md) provide internal bounded persistence/replay hooks for future dashboards; no dashboard or manifest REST route is added. Replay retains original IDs/values/gaps/labels and withholds withdrawn or retracted evidence under current publication/license policy.

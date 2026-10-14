@@ -2,7 +2,7 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: bootstrap, database foundation, HICP import, public API, anonymous comparison explorer and account authentication.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; verified registration/login, secure sessions and password reset are implemented; dashboards and formulas are future issues. The repository is private; a project license has not been selected.
+**Current implementation: bootstrap, database foundation, HICP import, public API, anonymous comparison explorer and account authentication and internal immutable observation manifests.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; verified registration/login, secure sessions and password reset are implemented; dashboards and formulas are future issues. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
@@ -18,13 +18,13 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
+Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD` and `MANIFEST_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
 
 ```sh
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the five reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions separate restricted public-statistics and authentication logins. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the six reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions separate restricted public-statistics, authentication and manifest logins. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -102,13 +102,13 @@ pnpm openapi:check
 - Failed migration: inspect the reviewed files/configuration; the batch rolls back. Applied files cannot be edited/removed and older migrations cannot be inserted retroactively. No automatic destructive rollback exists.
 - Old volumes: retain/backup their contents; changing initialization variables does not migrate existing state.
 
-The 18-table domain foundation, Prisma mapping and schema corrections are documented in [the schema review](docs/schema-review.md). The API uses a separately provisioned NOSUPERUSER/NOBYPASSRLS read-only login and refuses bootstrap credentials. Migration/initialization and opt-in importer credentials remain separate; see [public API provisioning](docs/public-api.md). Authentication is not implemented. Official-data import is opt-in; startup never imports.
+The 18-table domain foundation, Prisma mapping and schema corrections are documented in [the schema review](docs/schema-review.md). The API uses a separately provisioned NOSUPERUSER/NOBYPASSRLS read-only login and refuses bootstrap credentials. Migration/initialization and opt-in importer credentials remain separate; see [public API provisioning](docs/public-api.md). Account authentication is implemented; [immutable owner-scoped observation manifests](docs/observation-manifests.md) supply backend hooks for future saved dashboards. Official-data import is opt-in; startup never imports.
 
 See [the manual deployment procedure](docs/bootstrap-operations.md) and [the approved staging specification](docs/deployment-staging.md). No real staging inspection or deployment has been performed. Existing product/architecture documents remain specifications for subsequent issues.
 
 ## Database development
 
-SQL migration pairs are the source of truth. `db/prisma/schema.prisma` maps all 21 business tables; PostgreSQL enforces checks, triggers, exclusion constraints and row policies that Prisma cannot describe fully. Do not run `prisma db push` or replace reviewed SQL with generated DDL.
+SQL migration pairs are the source of truth. `db/prisma/schema.prisma` maps all 22 business tables; PostgreSQL enforces checks, triggers, exclusion constraints and row policies that Prisma cannot describe fully. Do not run `prisma db push` or replace reviewed SQL with generated DDL.
 
 ```sh
 pnpm db:validate
@@ -125,6 +125,8 @@ Rollback is explicit, one latest named migration at a time. It can destroy data 
 
 ```sh
 # Dedicated disposable database only; use these exact names in this order.
+node db/migrate.mjs down 0006_observation_manifests.sql # refuses if evidence exists
+node db/migrate.mjs down 0005_auth_capabilities.sql
 node db/migrate.mjs down 0004_public_api.sql
 node db/migrate.mjs down 0003_import_lineage.sql
 node db/migrate.mjs down 0002_integrity.sql
@@ -158,4 +160,4 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series?region=DE&frequency=monthly&uni
 curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2024-01-01&to=2024-04-01'
 ```
 
-Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents eight GET routes and the comparison POST, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Authentication and saved dashboards remain future work.
+Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents eight GET routes and the comparison POST, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Account authentication and internal observation manifests are implemented; saved dashboards remain future work.
