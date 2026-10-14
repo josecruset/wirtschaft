@@ -1,6 +1,6 @@
 # Bootstrap operations and manual staging procedure
 
-Issue #3 prepares this procedure; it does not execute it. The target is the owner's **SSH alias** `staging`, with the owner-specified user `root` (`ssh root@staging`), not a public DNS name. Deployment requires separate explicit authorization. No automated deploy script/workflow is installed.
+Issue #3 prepares this procedure; it does not execute it. The target is the owner's **SSH alias** `staging` (`ssh staging`), not a public DNS name. Use the alias's configured SSH user without overriding it; root access is not a prerequisite. Deployment requires separate explicit authorization. No automated deploy script/workflow is installed.
 
 ## Local and CI verification
 
@@ -14,7 +14,7 @@ The overlay removes build configuration, requires chosen image/port inputs, runs
 
 ## Prerequisites for a future operator-authorized deployment
 
-1. Inspect the authorized host: OS/architecture, available capacity, Docker/Compose versions, SSH user, existing applications, listening ports, firewall, reverse proxy and TLS. Compose 2.24.4+ is required. Do not replace another application's proxy or select a port by assumption.
+1. Inspect the authorized host: OS/architecture, available capacity, Docker/Compose versions, effective SSH user and required Docker permissions, existing applications, listening ports, firewall, reverse proxy and TLS. Compose 2.24.4+ is required. Do not replace another application's proxy or select a port by assumption.
 2. Select an absolute remote directory, unique project name, private registry namespace, full commit-SHA image tag, loopback web port and protected backup directory. Confirm registry access without putting credentials in Git or shell history. Configure HTTPS proxying to the selected loopback port separately, after domain/certificate decisions.
 3. Prepare a host-only `.env` (mode 600) with URL-safe DB password, DB name/user, `IMAGE_PREFIX`, `IMAGE_TAG` and `STAGING_WEB_PORT`. Keep it outside source control and restrict Docker access (environment credentials are visible to Docker administrators). Establish separate least-privilege DB roles before sensitive data or authentication. This bootstrap does not claim that production security gate is met.
 4. Verify backup permissions/retention and a restore drill on an isolated database. Confirm compatibility of any later migrations with both current and rollback image versions.
@@ -40,7 +40,7 @@ Preserve previous image tags. Image digests should be recorded before remote use
 
 ## Remote sequence (future manual action, not performed by issue #3)
 
-Transfer only reviewed Compose manifests to the operator-selected remote directory. Then use `ssh root@staging` and operate in that directory; do not pipe an unreviewed deploy script into SSH. Export `COMPOSE_PROJECT_NAME` to the chosen unique project name and ensure the protected `.env` is in place. Never print expanded configuration with real secrets.
+Transfer only reviewed Compose manifests to the operator-selected remote directory. Then use `ssh staging` and operate in that directory; do not pipe an unreviewed deploy script into SSH. In that authorized session, run `id -un` to discover the effective user and verify Docker/Compose access before proceeding. Do not assume that the alias selects root or that root login is required. Export `COMPOSE_PROJECT_NAME` to the chosen unique project name and ensure the protected `.env` is in place. Never print expanded configuration with real secrets.
 
 ```sh
 docker compose --env-file .env -f compose.yaml -f compose.staging.yaml config --quiet
