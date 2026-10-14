@@ -116,6 +116,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Anonymous, read-only, atomic comparison. Same indicator definition, method, unit, calendar and adjustment required; level indices need equal known bases. Only compatible index levels may be reindexed. No resampling/zero-fill, arbitrary expressions or persistence. Shares the global 1,200/min and 8-concurrent statistics budgets. */
+        post: operations["compare_public_series"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/openapi.json": {
         parameters: {
             query?: never;
@@ -140,6 +157,8 @@ export interface components {
             type: string;
             title: string;
             status: number;
+            code?: string;
+            detail?: string;
         };
         HealthResponse: {
             /** @enum {string} */
@@ -288,6 +307,81 @@ export interface components {
              */
             snapshotAt: string;
             nextCursor: string | null;
+            warnings: string[];
+        };
+        ComparisonSelectionDto: {
+            /** Format: uuid */
+            seriesId: string;
+            /** @description Exact retained revision ordinal; exclusive with sourceVintage and global asOf. */
+            revisionNo?: number;
+            /** @description Exact retained source vintage, not an official whole-release identifier; exclusive with revisionNo/asOf. */
+            sourceVintage?: string;
+        } & unknown;
+        ComparisonRequestDto: {
+            /** @description Distinct public series in requested display order. No private IDs are disclosed. */
+            series: components["schemas"]["ComparisonSelectionDto"][];
+            /**
+             * Format: date
+             * @description Inclusive period-start bound; at most 3,660 days, 2,000 aligned periods and 8,000 retrieved observations.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Exclusive period-start bound.
+             */
+            to: string;
+            /**
+             * @default level
+             * @enum {string}
+             */
+            mode: "level" | "index";
+            /**
+             * Format: date
+             * @description Required for index mode, forbidden for level. Exact baseline period-start within the window; positive index required for every series.
+             */
+            basePeriod?: string;
+            /**
+             * Format: date-time
+             * @description Shared inclusive DB-ingestion cutoff (max microseconds), not source publication time. Exclusive with per-series exact selectors.
+             */
+            asOf?: string;
+        } & (unknown & unknown);
+        ComparisonSeriesDto: {
+            metadata: components["schemas"]["SeriesDto"];
+            baseline: components["schemas"]["ObservationDto"] | null;
+        };
+        ComparisonValueDto: {
+            /** @description Exact original level or derived index decimal string (10 places, half-even). Null remains a gap. */
+            value: string | null;
+            observation: components["schemas"]["ObservationDto"] | null;
+        } & unknown;
+        ComparisonPeriodDto: {
+            /** Format: date */
+            periodStart: string;
+            /** Format: date */
+            periodEnd: string;
+            /** @description Same order as series; missing values are never filled or interpolated. */
+            values: components["schemas"]["ComparisonValueDto"][];
+        };
+        ComparisonResponseDto: {
+            /** @enum {string} */
+            mode: "level" | "index";
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date */
+            basePeriod: string | null;
+            unit: string;
+            /**
+             * Format: date-time
+             * @description Shared ingestion-time selection under a single repeatable-read database snapshot. No comparison pagination/truncation.
+             */
+            snapshotAt: string;
+            /** @enum {string} */
+            alignment: "canonical-calendar-union";
+            series: components["schemas"]["ComparisonSeriesDto"][];
+            periods: components["schemas"]["ComparisonPeriodDto"][];
             warnings: string[];
         };
     };
@@ -814,6 +908,112 @@ export interface operations {
                 };
             };
             /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    compare_public_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Strict JSON object, maximum 16 KiB decoded body; no unknown fields or query parameters. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComparisonRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonResponseDto"];
+                };
+            };
+            /** @description Invalid body, selections, dates or excessive computation (no partial results) */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Any series absent or unpublished; identical response without disclosing which ID */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description JSON body exceeds 16 KiB */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Unsupported JSON media type/encoding */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Incompatible definitions/calendar/units/index base or invalid baseline; safe code/detail explain rejection */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Shared global process capacity/concurrency exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected error */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe restricted role */
             503: {
                 headers: {
                     "Cache-Control"?: "no-store";

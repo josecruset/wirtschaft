@@ -17,6 +17,7 @@ assert.deepEqual(
     "/api/v1/datasets",
     "/api/v1/series",
     "/api/v1/series/{seriesId}/observations",
+    "/api/v1/analysis/compare",
   ].sort(),
 );
 for (const endpoint of [

@@ -1,6 +1,6 @@
 # Public statistics API — issue #6
 
-Base: main `070bd41dc5fe9073589efebfb5f89524a0ac44a3` (merged importer). This change implements anonymous catalog/history reads only. No accounts, analysis engine, dashboard UI, new source imports, scheduling or staging operations are added.
+Base: main `070bd41dc5fe9073589efebfb5f89524a0ac44a3` (merged importer). This change implements anonymous catalog/history reads only. This guide covers the catalog/history foundation; issue #7 adds [bounded comparison and the anonymous explorer](anonymous-comparison.md). Accounts, saved dashboards, formulas, new sources, scheduling and staging remain deferred.
 
 ## Implemented routes and wire contract
 
@@ -45,7 +45,7 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2
 
 Successful reads and public-route errors use `Cache-Control: no-store` so publication changes are not concealed by application caching. Errors use sanitized `application/problem+json` `{type,title,status}`: 400 invalid requests, 404 missing/unpublished series, 429 resource/rate limits with Retry-After, 503 unavailable/unsafe DB access; unexpected internal errors remain sanitized 500. Normal API logging never prints DB URLs/query errors/credentials/raw payloads.
 
-Public statistics use an explicitly **global capacity policy**, shared across all catalog/observation routes and callers in each API process: **1,200 admitted requests per monotonic 60-second window**, plus a separate **eight-request concurrency cap**. Both return sanitized 429 with `Retry-After` (remaining whole seconds for capacity, one second for concurrency). Completed or aborted requests release their concurrency slot exactly once. Invalid public requests consume capacity too; path casing cannot bypass it. Health and OpenAPI stay outside both limits. Memory use is constant; there is no IP-keyed map.
+Public statistics use an explicitly **global capacity policy**, shared across all catalog/observation/comparison routes and callers in each API process: **1,200 admitted requests per monotonic 60-second window**, plus a separate **eight-request concurrency cap**. Both return sanitized 429 with `Retry-After` (remaining whole seconds for capacity, one second for concurrency). Completed or aborted requests release their concurrency slot exactly once. Invalid public requests consume capacity too; path casing cannot bypass it. Health and OpenAPI stay outside both limits. Memory use is constant; there is no IP-keyed map.
 
 This is a service load-shed boundary, **not a per-client quota or fairness guarantee**. The initial global budget permits ten callers using the former 120/min allowance (20 admitted requests/second averaged over a minute); the separate concurrency cap, four DB connections and bounded waits still constrain actual work. It is a conservative starting policy, not measured production throughput. Operators must benchmark before selecting public production capacity; multiple processes have separate budgets.
 

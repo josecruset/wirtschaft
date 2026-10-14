@@ -24,7 +24,7 @@ export function publicLimits(
     next: () => void,
   ) => {
     if (
-      !/^\/api\/v1\/(indicators|regions|sources|datasets|series)(\/|$)/i.test(
+      !/^\/api\/v1\/(indicators|regions|sources|datasets|series|analysis)(\/|$)/i.test(
         request.path,
       )
     ) {

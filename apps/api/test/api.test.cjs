@@ -41,6 +41,7 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
           "/api/v1/datasets",
           "/api/v1/series",
           "/api/v1/series/{seriesId}/observations",
+          "/api/v1/analysis/compare",
         ].sort(),
       );
       assert.deepEqual(document.components.schemas.HealthResponse.required, [

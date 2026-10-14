@@ -1314,24 +1314,133 @@
     },
     "/analysis/compare": {
       "post": {
-        "tags": [
-          "Analysis"
-        ],
-        "summary": "Compare multiple public series",
-        "operationId": "compare_multiple_public_series",
+        "description": "Anonymous, read-only, atomic comparison. Same indicator definition, method, unit, calendar and adjustment required; level indices need equal known bases. Only compatible index levels may be reindexed. No resampling/zero-fill, arbitrary expressions or persistence. Shares the global 1,200/min and 8-concurrent statistics budgets.",
+        "operationId": "compare_public_series",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Strict JSON object, maximum 16 KiB decoded body; no unknown fields or query parameters.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparisonRequestDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComparisonResult"
+                  "$ref": "#/components/schemas/ComparisonResponseDto"
                 }
               }
             }
           },
           "400": {
-            "description": "Incompatible series or invalid request",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Invalid body, selections, dates or excessive computation (no partial results)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Any series absent or unpublished; identical response without disclosing which ID",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "JSON body exceeds 16 KiB",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Unsupported JSON media type/encoding",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Incompatible definitions/calendar/units/index base or invalid baseline; safe code/detail explain rejection",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1341,7 +1450,63 @@
             }
           },
           "429": {
-            "description": "Resource limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "description": "Shared global process capacity/concurrency exceeded",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Sanitized unexpected error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "Database unavailable or unsafe restricted role",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1351,16 +1516,10 @@
             }
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ComparisonRequest"
-              }
-            }
-          }
-        }
+        "summary": "",
+        "tags": [
+          "Public analysis"
+        ]
       }
     },
     "/auth/register": {
@@ -2290,6 +2449,12 @@
           },
           "status": {
             "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
           }
         },
         "required": [
@@ -3178,6 +3343,331 @@
           "observations",
           "snapshotAt",
           "nextCursor",
+          "warnings"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonSelectionDto": {
+        "type": "object",
+        "properties": {
+          "seriesId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Exact retained revision ordinal; exclusive with sourceVintage and global asOf."
+          },
+          "sourceVintage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Exact retained source vintage, not an official whole-release identifier; exclusive with revisionNo/asOf."
+          }
+        },
+        "required": [
+          "seriesId"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "revisionNo",
+                "sourceVintage"
+              ]
+            }
+          }
+        ]
+      },
+      "ComparisonRequestDto": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "minItems": 2,
+            "maxItems": 8,
+            "description": "Distinct public series in requested display order. No private IDs are disclosed.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonSelectionDto"
+            }
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Inclusive period-start bound; at most 3,660 days, 2,000 aligned periods and 8,000 retrieved observations."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Exclusive period-start bound."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "level",
+              "index"
+            ],
+            "default": "level"
+          },
+          "basePeriod": {
+            "type": "string",
+            "format": "date",
+            "description": "Required for index mode, forbidden for level. Exact baseline period-start within the window; positive index required for every series."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Shared inclusive DB-ingestion cutoff (max microseconds), not source publication time. Exclusive with per-series exact selectors."
+          }
+        },
+        "required": [
+          "series",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "index"
+                }
+              },
+              "required": [
+                "mode"
+              ]
+            },
+            "then": {
+              "required": [
+                "basePeriod"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "basePeriod"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "asOf"
+              ]
+            },
+            "then": {
+              "properties": {
+                "series": {
+                  "items": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "revisionNo"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "sourceVintage"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ComparisonSeriesDto": {
+        "type": "object",
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/Series"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "description": "Exact baseline observation and revision used for index transformation; null in level mode.",
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Observation"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "metadata",
+          "baseline"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonValueDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]{1,40}([.][0-9]{1,10})?$",
+            "description": "Exact original level or derived index decimal string (10 places, half-even). Null remains a gap."
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "description": "Original observation including status, source and revision. Null means no retained observation for the canonical period; suppressed/retracted records stay explicit.",
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Observation"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "observation"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "observation": {
+                  "type": "null"
+                }
+              },
+              "required": [
+                "observation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ComparisonPeriodDto": {
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "values": {
+            "minItems": 2,
+            "maxItems": 8,
+            "description": "Same order as series; missing values are never filled or interpolated.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonValueDto"
+            }
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonResponseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "level",
+              "index"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "basePeriod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "snapshotAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Shared ingestion-time selection under a single repeatable-read database snapshot. No comparison pagination/truncation."
+          },
+          "alignment": {
+            "type": "string",
+            "enum": [
+              "canonical-calendar-union"
+            ]
+          },
+          "series": {
+            "minItems": 2,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonSeriesDto"
+            }
+          },
+          "periods": {
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparisonPeriodDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "from",
+          "to",
+          "basePeriod",
+          "unit",
+          "snapshotAt",
+          "alignment",
+          "series",
+          "periods",
           "warnings"
         ],
         "additionalProperties": false

@@ -9,6 +9,9 @@ import {
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import helmet from "helmet";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { ComparisonController } from "./analysis/controller";
+import { ComparisonError } from "./analysis/model";
 import { DatabaseService } from "./database.service";
 import { StatisticsController } from "./statistics/controller";
 import { StatisticsService } from "./statistics/service";
@@ -19,12 +22,24 @@ import { HealthController } from "./health.controller";
 class ProblemFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const status =
-      exception instanceof HttpException ? exception.getStatus() : 500;
+      exception instanceof HttpException
+        ? exception.getStatus()
+        : ((
+            {
+              "entity.too.large": 413,
+              "entity.parse.failed": 400,
+              "encoding.unsupported": 415,
+              "charset.unsupported": 415,
+            } as Record<string, number>
+          )[(exception as { type?: string })?.type ?? ""] ?? 500);
     const title =
       (
         {
           400: "Bad Request",
           404: "Not Found",
+          413: "Payload Too Large",
+          415: "Unsupported Media Type",
+          422: "Unprocessable Content",
           429: "Too Many Requests",
           503: "Service Unavailable",
         } as Record<number, string>
@@ -34,7 +49,14 @@ class ProblemFilter implements ExceptionFilter {
       .getResponse()
       .status(status)
       .type("application/problem+json")
-      .json({ type: "about:blank", title, status });
+      .json({
+        type: "about:blank",
+        title,
+        status,
+        ...(exception instanceof ComparisonError
+          ? { code: exception.code, detail: exception.detail }
+          : {}),
+      });
   }
 }
 export async function createApp(
@@ -43,7 +65,12 @@ export async function createApp(
 ) {
   const document = { render: (): unknown => undefined };
   @Module({
-    controllers: [HealthController, StatisticsController, OpenApiController],
+    controllers: [
+      HealthController,
+      StatisticsController,
+      ComparisonController,
+      OpenApiController,
+    ],
     providers: [
       StatisticsService,
       { provide: OPENAPI_RENDER, useValue: document },
@@ -53,7 +80,7 @@ export async function createApp(
     ],
   })
   class AppModule {}
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: false,
     bodyParser: false,
     abortOnError: false,
@@ -61,6 +88,7 @@ export async function createApp(
   app.setGlobalPrefix("api/v1");
   app.use(helmet());
   app.use(publicLimits(options.globalRequestsPerMinute));
+  app.useBodyParser("json", { limit: "16kb", strict: true, inflate: false });
   app.useGlobalFilters(new ProblemFilter());
   app.enableShutdownHooks();
   let cached: ReturnType<typeof createDocument> | undefined;
@@ -72,7 +100,7 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
     .setTitle("Wirtschaft API")
     .setVersion("0.2.0")
     .setDescription(
-      `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
+      `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics and comparisons share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
     )
     .build();
   const document = SwaggerModule.createDocument(app, config);
@@ -86,7 +114,8 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
       schema.additionalProperties = false;
     if (schema.nullable === true) {
       delete schema.nullable;
-      if (typeof schema.type === "string") schema.type = [schema.type, "null"];
+      if (typeof schema.type === "string" && !schema.allOf && !schema.$ref)
+        schema.type = [schema.type, "null"];
       else {
         const previous = { ...schema };
         for (const key of Object.keys(schema)) delete schema[key];
@@ -118,6 +147,46 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
         required: ["statusReason"],
       },
       else: { properties: { value: { type: "string" } } },
+    },
+  ];
+  const schemas = document.components?.schemas as Record<
+    string,
+    Record<string, unknown>
+  >;
+  schemas.ComparisonRequestDto!.allOf = [
+    {
+      if: { properties: { mode: { const: "index" } }, required: ["mode"] },
+      then: { required: ["basePeriod"] },
+      else: { not: { required: ["basePeriod"] } },
+    },
+    {
+      if: { required: ["asOf"] },
+      then: {
+        properties: {
+          series: {
+            items: {
+              not: {
+                anyOf: [
+                  { required: ["revisionNo"] },
+                  { required: ["sourceVintage"] },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+  ];
+  schemas.ComparisonSelectionDto!.allOf = [
+    { not: { required: ["revisionNo", "sourceVintage"] } },
+  ];
+  schemas.ComparisonValueDto!.allOf = [
+    {
+      if: {
+        properties: { observation: { type: "null" } },
+        required: ["observation"],
+      },
+      then: { properties: { value: { type: "null" } } },
     },
   ];
   return document;

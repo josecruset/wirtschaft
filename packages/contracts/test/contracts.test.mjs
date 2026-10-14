@@ -30,6 +30,7 @@ test("generated public contract preserves health and exact decimal/revision meta
       "/api/v1/datasets",
       "/api/v1/series",
       "/api/v1/series/{seriesId}/observations",
+      "/api/v1/analysis/compare",
     ].sort(),
   );
   const observation = doc.components.schemas.ObservationDto;
