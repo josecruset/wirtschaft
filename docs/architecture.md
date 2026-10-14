@@ -1,0 +1,32 @@
+# Architecture and data model
+
+**State:** proposed. Select application language/framework and deployment environment before starting implementation. The agreed baseline is PostgreSQL 15+ and a versioned REST API.
+
+## Layers
+1. **Sources & ingestion:** scheduled data extract, validation, mapping, lineage, retry, and quality checks. Store raw metadata and original observations; preserve source-specific identifiers.
+2. **PostgreSQL catalog & observations:** `data_source`, `dataset`, `indicator`, `region`, `region_membership`, `series`, `observation`. Historical revisions are immutable through explicit revision numbers.
+3. **Analysis engine:** alignment by period, frequency, unit transformations, normalization, derived formulas, optional correlations. Use bounded/validated ASTs for formulas, never arbitrary code.
+4. **REST API:** `/api/v1`, OpenAPI 3.1, pagination, stable errors, owner checks, rate limits and audit points.
+5. **Client application:** responsive self-service chart builder, exploratory anonymous session, user accounts and saved dashboards.
+6. **Identity & collaboration:** `app_user`, `auth_session`, `auth_one_time_token`, `formula`, `formula_version`, `formula_input`, `dashboard`, `dashboard_chart`, `dashboard_chart_input`, `dashboard_share_link`, `dashboard_revision`.
+
+## Database artifact
+`db/schema.sql` captures an initial 18-table draft schema. It is **not tested as a production migration**; use as a starting point for reviewed migrations. In particular, validate:
+- Every foreign key and uniqueness rule.
+- Protection against double-counting equivalent data periods and duplicate imports.
+- Immutable observation revision behavior enforced in the application or database.
+- Formula ownership and privacy when referenced by a chart or shared dashboard.
+- Session revocation and refresh semantics consistent with selected auth scheme.
+- SQL constraints and high-volume indexes for observations.
+- Data-source license obligations for redistribution and exports.
+
+## Series identity and aggregation
+A series = indicator + region + dataset + frequency + unit + seasonal adjustment + methodology variant, with source-specific IDs. Import frequency and release frequency differ from observation frequency. Region aggregates (EU/euro area) should come from official published aggregate series, not the arithmetic mean of country inflation rates.
+
+## Development approach
+Stage 1: verify schema and implement migrations, minimal API, and a two-region public data import.
+Stage 2: build public chart builder and authentication.
+Stage 3: user dashboard CRUD, privacy and share links.
+Stage 4: formulas, transforms, exports and advanced comparisons.
+
+No deployment, CI, framework or license has yet been selected or created.
