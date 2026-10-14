@@ -1,12 +1,12 @@
 # ADR 0001 — Technology stack and service boundaries
 
 Date: 2026-10-14
-Status: PROPOSED FOR OWNER APPROVAL (do not assume product-owner approval by merging this PR)
+Status: ACCEPTED BY PRODUCT OWNER on 2026-10-14 (stack and containerized staging target)
 
 ## Context
 Wirtschaft is a statistics-focused, web-based, self-service analysis tool for professional users. It needs publicly available charts, user-scoped dashboards, ingest pipelines and large historized series. The owner's previous work includes TypeScript, NestJS, Prisma, PostgreSQL and web frontends.
 
-## Proposed decisions
+## Accepted decisions
 - Repository: single pnpm TypeScript monorepo.
 - Frontend: React + Vite + TypeScript; React chart interface with Apache ECharts, TanStack Query and accessible standard HTML controls. Responsive, desktop-first analytical UX. No server-side rendering for MVP.
 - API: NestJS + TypeScript; OpenAPI 3.1; DTO validation; one modular monolith initially.
@@ -14,7 +14,8 @@ Wirtschaft is a statistics-focused, web-based, self-service analysis tool for pr
 - Ingestion: independently runnable TypeScript worker/CLI within the same codebase; scheduled externally or via bounded application jobs, advisory locking and idempotent upsert/import; no Redis dependency in MVP.
 - Local development: Docker Compose for PostgreSQL and services, reproducible seed fixtures. CI: GitHub Actions for typecheck, lint, migration, tests and build.
 - Authentication: cookie-based server-side session backed by persisted hashed opaque secrets. No JWT requirement for browser MVP.
-- Deployment: containerized and portable. Hosting, domain, runtime and email provider are deliberately NOT selected by this decision.
+- Deployment: API, web UI, import worker and PostgreSQL run as containers orchestrated with Docker Compose. The designated **staging server** is reachable from the owner's environment via SSH host alias `staging`. Treat `staging` as an SSH alias, not a DNS name or publicly accessible URL. Container runtime and permissions, remote directories, reverse proxy, DNS, certificates and email provider remain to be verified before deployment.
+- Staging deployment rules: build versioned images, isolate the database on a private Docker network, persist PostgreSQL data in a managed volume, inject secrets outside Git, use health checks and restart policies, run reviewed migrations safely, back up before risky changes, and document rollback. Do not deploy automatically before the owner explicitly authorizes first deployment.
 - Data access: generic API contract independent of web frontend; clients never receive database credentials.
 
 ## Repository layout (target; not yet implemented)
@@ -42,4 +43,4 @@ Wirtschaft is a statistics-focused, web-based, self-service analysis tool for pr
 - Redis/BullMQ: postpone until import concurrency and orchestration require it.
 
 ## Consequences
-The Codex bootstrap issue should create a modular monolith and document remaining unapproved choices. The owner can change this ADR before code is implemented. No real infrastructure has been provisioned.
+The owner approved the proposed TypeScript/NestJS + React/Vite + PostgreSQL stack and container-based staging deployment on 2026-10-14. Codex bootstrap issue #3 should create the modular monolith and Docker Compose setup, including a staging deployment template, without assuming access to the host. Review of PR #1 and the database schema in issue #2 remains outstanding. No real infrastructure has been provisioned or contacted by this decision.
