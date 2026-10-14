@@ -26,7 +26,9 @@ CREATE TRIGGER series_metadata BEFORE INSERT OR UPDATE ON series
 
 CREATE FUNCTION validate_membership() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM region WHERE id = NEW.aggregate_region_id AND kind = 'aggregate') THEN
+    -- Share-lock the parent so a concurrent kind change cannot invalidate this membership.
+    PERFORM 1 FROM region WHERE id = NEW.aggregate_region_id AND kind = 'aggregate' FOR SHARE;
+    IF NOT FOUND THEN
         RAISE EXCEPTION 'Membership parent must be an aggregate' USING ERRCODE = '23514';
     END IF;
     RETURN NEW;

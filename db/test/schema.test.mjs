@@ -757,3 +757,45 @@ test("dated release order, same-release corrections and transaction isolation ar
     await client.query("ROLLBACK");
   });
 });
+
+test("membership creation serializes with changes to its aggregate kind", async () => {
+  await withDatabase(async ({ client, url }) => {
+    const other = new pg.Client({ connectionString: url });
+    await other.connect();
+    try {
+      const otherPid = (await other.query("SELECT pg_backend_pid() AS pid"))
+        .rows[0].pid;
+      await client.query("BEGIN");
+      await client.query(
+        "INSERT INTO region_membership VALUES ($1,$2,'2000-01-01',NULL)",
+        [ids.eu, ids.de],
+      );
+      const change = other.query(
+        "UPDATE region SET kind='country' WHERE id=$1",
+        [ids.eu],
+      );
+      // Attach the rejection handler immediately while the UPDATE is still blocked.
+      const denied = rejected(change);
+      let waiting = false;
+      for (let attempt = 0; attempt < 100 && !waiting; attempt++) {
+        waiting = (
+          await client.query(
+            "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid=$1 AND NOT granted) AS waiting",
+            [otherPid],
+          )
+        ).rows[0].waiting;
+      }
+      assert.equal(waiting, true);
+      await client.query("COMMIT");
+      await denied;
+      assert.equal(
+        (await client.query("SELECT kind FROM region WHERE id=$1", [ids.eu]))
+          .rows[0].kind,
+        "aggregate",
+      );
+    } finally {
+      await client.query("ROLLBACK");
+      await other.end();
+    }
+  });
+});
