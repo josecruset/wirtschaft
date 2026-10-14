@@ -6,7 +6,36 @@ await SwaggerParser.validate(document);
 const planned = JSON.parse(await readFile("openapi/openapi.json", "utf8"));
 await SwaggerParser.validate(planned);
 assert.equal(document.openapi, "3.1.0");
-assert.deepEqual(Object.keys(document.paths), ["/api/v1/health"]);
+assert.deepEqual(
+  Object.keys(document.paths).sort(),
+  [
+    "/api/v1/health",
+    "/api/v1/openapi.json",
+    "/api/v1/indicators",
+    "/api/v1/regions",
+    "/api/v1/sources",
+    "/api/v1/datasets",
+    "/api/v1/series",
+    "/api/v1/series/{seriesId}/observations",
+  ].sort(),
+);
+for (const endpoint of [
+  "indicators",
+  "regions",
+  "sources",
+  "datasets",
+  "series",
+])
+  assert.equal(
+    document.paths["/api/v1/" + endpoint].get.parameters.find(
+      (x) => x.name === "limit",
+    ).schema.maximum,
+    200,
+  );
+assert.deepEqual(
+  document.components.schemas.ObservationDto.properties.value.type,
+  ["string", "null"],
+);
 console.log(
-  "Generated and reviewed draft OpenAPI 3.1 validated; contracts kept separate",
+  "Generated public OpenAPI 3.1 validated; implemented planning subset synchronized",
 );

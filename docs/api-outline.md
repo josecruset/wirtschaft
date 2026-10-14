@@ -26,3 +26,7 @@ Base path: `/api/v1`. OpenAPI 3.1 contracts should be generated and tested as pa
 - Background import jobs must be idempotent and observable.
 
 The exact names and request/response schemas are delegated to Codex, subject to these constraints and tests.
+
+## Implemented public subset (issue #6)
+
+The catalog/observations routes, health and generated OpenAPI are now implemented. Their exact filters, decimal-text representation, pagination/revision semantics, source metadata, HTTP errors and restricted DB role are specified in [the public API guide](public-api.md). Authentication, user/admin resources, sharing and analysis remain future specifications. The implementation uses lossless strings for `numeric(30,10)` rather than the original planned JSON number; synchronized public schemas and shared client types make this decision explicit.

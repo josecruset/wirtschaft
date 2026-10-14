@@ -20,7 +20,7 @@ export class HealthResponse {
 export class ProblemResponse {
   @ApiProperty() type!: string;
   @ApiProperty() title!: string;
-  @ApiProperty() status!: number;
+  @ApiProperty({ type: "integer" }) status!: number;
 }
 @ApiExtraModels(ProblemResponse)
 @ApiTags("Operations")

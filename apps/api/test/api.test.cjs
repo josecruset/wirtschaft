@@ -30,7 +30,19 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
       const document = createDocument(app);
       await SwaggerParser.validate(document);
       assert.equal(document.openapi, "3.1.0");
-      assert.deepEqual(Object.keys(document.paths), ["/api/v1/health"]);
+      assert.deepEqual(
+        Object.keys(document.paths).sort(),
+        [
+          "/api/v1/health",
+          "/api/v1/openapi.json",
+          "/api/v1/indicators",
+          "/api/v1/regions",
+          "/api/v1/sources",
+          "/api/v1/datasets",
+          "/api/v1/series",
+          "/api/v1/series/{seriesId}/observations",
+        ].sort(),
+      );
       assert.deepEqual(document.components.schemas.HealthResponse.required, [
         "status",
       ]);

@@ -30,3 +30,29 @@ assert.equal(
 console.log(
   "Web entrypoint, static asset, same-origin API, OpenAPI and fail-closed route smoke passed",
 );
+
+for (const endpoint of [
+  "indicators",
+  "regions",
+  "sources",
+  "datasets",
+  "series",
+]) {
+  const result = await fetch(base + "/api/v1/" + endpoint);
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await result.json(), { items: [], nextCursor: null });
+}
+assert.equal((await fetch(base + "/api/v1/series?limit=201")).status, 400);
+assert.equal(
+  (
+    await fetch(
+      base +
+        "/api/v1/series/not-a-uuid/observations?from=2024-01-01&to=2024-04-01",
+    )
+  ).status,
+  400,
+);
+console.log(
+  "Anonymous public catalog (no published data), validated bounds and least-privilege API queries passed",
+);

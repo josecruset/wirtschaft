@@ -37,6 +37,7 @@ test("staging config refuses missing selected image/port prerequisites", () => {
   const env = {
     ...process.env,
     POSTGRES_PASSWORD: "fixture-only-not-a-secret",
+    API_DB_PASSWORD: "public-api-fixture-not-a-secret",
   };
   delete env.IMAGE_PREFIX;
   delete env.IMAGE_TAG;
@@ -61,4 +62,31 @@ test("CI has no deployment path or write permissions", () => {
   const ci = readFileSync(".github/workflows/ci.yaml", "utf8");
   assert.match(ci, /contents: read/);
   assert.doesNotMatch(ci, /ssh |pull_request_target|secrets\./);
+});
+
+test("public API configuration never inherits migration credentials", () => {
+  const result = spawnSync(
+    "docker",
+    [
+      "compose",
+      "--env-file",
+      ".env.compose-test",
+      "config",
+      "--format",
+      "json",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const config = JSON.parse(result.stdout);
+  assert.match(
+    config.services.api.environment.DATABASE_URL,
+    /wirtschaft_api:public-api-fixture-not-a-secret/,
+  );
+  assert.doesNotMatch(
+    config.services.api.environment.DATABASE_URL,
+    /fixture-only-not-a-secret/,
+  );
+  assert.equal(config.services.api.environment.API_DB_PASSWORD, undefined);
+  assert.equal(config.services.worker.environment.API_DB_PASSWORD, undefined);
 });

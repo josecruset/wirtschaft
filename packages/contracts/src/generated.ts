@@ -20,6 +20,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/indicators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_indicators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_regions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_sources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_datasets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{seriesId}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_observations_for_series"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/openapi.json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_openapi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -32,6 +144,151 @@ export interface components {
         HealthResponse: {
             /** @enum {string} */
             status: "ok";
+        };
+        IndicatorDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            category: string;
+            definition: string;
+            unit: string;
+        };
+        IndicatorPage: {
+            items: components["schemas"]["IndicatorDto"][];
+            nextCursor: string | null;
+        };
+        RegionDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            /** @enum {string} */
+            kind: "country" | "subnational" | "aggregate";
+        };
+        RegionPage: {
+            items: components["schemas"]["RegionDto"][];
+            nextCursor: string | null;
+        };
+        SourceDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uri */
+            url: string | null;
+            license: string | null;
+            /** Format: uri */
+            licenseUrl: string | null;
+        };
+        SourcePage: {
+            items: components["schemas"]["SourceDto"][];
+            nextCursor: string | null;
+        };
+        DatasetDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sourceId: string;
+            externalCode: string;
+            title: string;
+            description: string | null;
+            /** Format: uri */
+            sourceUrl: string | null;
+            /** Format: uri */
+            methodologyUrl: string | null;
+            /** Format: date-time */
+            lastImportedAt: string | null;
+            /** Format: uri */
+            licenseUrl: string | null;
+            source: components["schemas"]["SourceDto"];
+            attribution: string;
+        };
+        DatasetPage: {
+            items: components["schemas"]["DatasetDto"][];
+            nextCursor: string | null;
+        };
+        SeriesDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            indicatorId: string;
+            /** Format: uuid */
+            regionId: string;
+            /** Format: uuid */
+            datasetId: string;
+            externalSeriesCode: string | null;
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly" | "quarterly" | "annual";
+            unit: string;
+            /** Format: int32 */
+            baseYear: number | null;
+            /** @enum {string} */
+            seasonalAdjustment: "unadjusted" | "seasonally_adjusted" | "calendar_adjusted";
+            methodology: string;
+            timeZone: string;
+            /** Format: int32 */
+            weekStartsOn: number;
+            /** Format: date */
+            firstAvailable: string | null;
+            /** Format: date */
+            lastAvailable: string | null;
+            indicator: components["schemas"]["IndicatorDto"];
+            region: components["schemas"]["RegionDto"];
+            dataset: components["schemas"]["DatasetDto"];
+            warnings: string[];
+        };
+        SeriesPage: {
+            items: components["schemas"]["SeriesDto"][];
+            nextCursor: string | null;
+        };
+        ObservationDto: {
+            /** @description Exact observation identity as decimal text. */
+            id: string;
+            /** Format: date */
+            periodStart: string;
+            /**
+             * Format: date
+             * @description Exclusive canonical calendar boundary.
+             */
+            periodEnd: string;
+            /** @description Exact PostgreSQL numeric(30,10) decimal text; never a JavaScript floating-point number. */
+            value: string | null;
+            /** @enum {string} */
+            status: "final" | "provisional" | "estimated" | "missing" | "suppressed" | "retracted";
+            statusReason: string | null;
+            /** Format: int32 */
+            revisionNo: number;
+            sourceVintage: string;
+            /**
+             * Format: date-time
+             * @description Official publication time, null when unknown; never derived from retrieval/update time.
+             */
+            publishedAt: string | null;
+            /** Format: date-time */
+            importedAt: string;
+            /**
+             * Format: date-time
+             * @description Publisher dataset update marker, not the observation publication date.
+             */
+            sourceUpdatedAt: string | null;
+            /** Format: date-time */
+            retrievedAt: string | null;
+            sourceFlags: string | null;
+            payloadSha256: string | null;
+            /** Format: uri */
+            sourceUrl: string | null;
+            attribution: string | null;
+        } & unknown;
+        ObservationsResponseDto: {
+            series: components["schemas"]["SeriesDto"];
+            observations: components["schemas"]["ObservationDto"][];
+            /**
+             * Format: date-time
+             * @description Inclusive DB ingestion-time cutoff. Cursor also pins an observation identity watermark across later revisions.
+             */
+            snapshotAt: string;
+            nextCursor: string | null;
+            warnings: string[];
         };
     };
     responses: never;
@@ -67,6 +324,528 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_indicators: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque keyset cursor bound to endpoint and filters; page size may change. */
+                cursor?: string;
+                q?: string;
+                code?: string;
+                category?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndicatorPage"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_regions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque keyset cursor bound to endpoint and filters; page size may change. */
+                cursor?: string;
+                q?: string;
+                code?: string;
+                kind?: "country" | "subnational" | "aggregate";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionPage"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_sources: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque keyset cursor bound to endpoint and filters; page size may change. */
+                cursor?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourcePage"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_datasets: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque keyset cursor bound to endpoint and filters; page size may change. */
+                cursor?: string;
+                q?: string;
+                sourceId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetPage"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_series: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Opaque keyset cursor bound to endpoint and filters; page size may change. */
+                cursor?: string;
+                indicatorId?: string;
+                /** @description Region code; mutually exclusive with regionId. */
+                region?: string;
+                regionId?: string;
+                datasetId?: string;
+                sourceId?: string;
+                frequency?: "daily" | "weekly" | "monthly" | "quarterly" | "annual";
+                unit?: string;
+                seasonalAdjustment?: "unadjusted" | "seasonally_adjusted" | "calendar_adjusted";
+                methodology?: string;
+                /** @description Inclusive available-period bound. Supply both from/to; span at most 36,600 days. */
+                from?: string;
+                /** @description Exclusive available-period bound; supply together with from. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesPage"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    get_observations_for_series: {
+        parameters: {
+            query: {
+                /** @description Inclusive period-start bound; to is exclusive; maximum span 36,600 days. */
+                from: string;
+                /** @description Exclusive period-start bound. */
+                to: string;
+                limit?: number;
+                /** @description Opaque cursor; retain from/to and selection filters. Pins cutoff and identity watermark. */
+                cursor?: string;
+                /** @description Inclusive recorded ingestion-time cutoff (UTC/explicit offset; up to microseconds), not official release history. Mutually exclusive with exact selectors. */
+                asOf?: string;
+                /** @description Exact revision ordinal for each period; mutually exclusive with asOf/sourceVintage. */
+                revisionNo?: number;
+                /** @description Exact stored source-vintage identifier; may identify a single period, not a dataset-wide release. */
+                sourceVintage?: string;
+            };
+            header?: never;
+            path: {
+                seriesId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @description Publication-aware responses are not cached */
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObservationsResponseDto"];
+                };
+            };
+            /** @description Invalid/unknown query, cursor, UUID or period */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Series absent or unpublished (identical response) */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Per-process request/resource limit exceeded */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    /** @description Seconds until retry may be attempted */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized unexpected internal failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Database unavailable or unsafe public-role configuration */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    get_openapi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generated OpenAPI 3.1 document for implemented routes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        openapi: "3.1.0";
+                        info: Record<string, never>;
+                        paths: Record<string, never>;
+                    };
                 };
             };
         };

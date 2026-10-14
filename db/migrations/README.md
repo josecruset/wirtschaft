@@ -1,6 +1,6 @@
 # Reviewed SQL migrations
 
-`0001_domain.sql` retains all 18 draft tables and adds reviewed constraints/ownership keys. `0002_integrity.sql` enforces row policies, publication safety, append-only vintages and bounded temporal queries. Matching reverse migrations are in `down/`. See [the review and mapping](../../docs/schema-review.md). The original `db/schema.sql` remains an unexecuted historical draft.
+`0001_domain.sql` retains all 18 draft tables and adds reviewed constraints/ownership keys. `0002_integrity.sql` enforces row policies, publication safety, append-only vintages and bounded temporal queries. `0003_import_lineage.sql` adds immutable import audits and `0004_public_api.sql` adds publication-scoped metadata policies, a safe provenance view and catalog index. Matching reverse migrations are in `down/`. See [the review and mapping](../../docs/schema-review.md). The original `db/schema.sql` remains an unexecuted historical draft.
 
 Run `pnpm db:migrate` with protected `DATABASE_URL`. The runner validates up/down SHA-256 checksums, migration ordering, paired filenames and SQL transaction-control tokens; a database transaction plus advisory lock serializes operations. All pending files commit atomically. It upgrades the empty merged bootstrap ledger by adding rollback checksums; a populated legacy ledger without verifiable reverse checksums fails closed.
 

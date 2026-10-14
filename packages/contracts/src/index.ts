@@ -9,3 +9,12 @@ export function isHealthResponse(value: unknown): value is HealthResponse {
     value.status === "ok"
   );
 }
+
+export type Indicator = components["schemas"]["IndicatorDto"];
+export type Region = components["schemas"]["RegionDto"];
+export type Source = components["schemas"]["SourceDto"];
+export type Dataset = components["schemas"]["DatasetDto"];
+export type Series = components["schemas"]["SeriesDto"];
+export type Observation = components["schemas"]["ObservationDto"];
+export type ObservationsResponse =
+  components["schemas"]["ObservationsResponseDto"];
