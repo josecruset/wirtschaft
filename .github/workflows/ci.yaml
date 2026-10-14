@@ -42,4 +42,11 @@ jobs:
       - run: git diff --exit-code -- openapi/generated.json openapi/openapi.json packages/contracts/src/generated.ts
       - run: pnpm db:validate
       - run: pnpm test:db
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:compose
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-browser-evidence
+          path: test-results/
+          retention-days: 7

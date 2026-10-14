@@ -7,3 +7,6 @@ coverage/
 !.env.compose-test
 *.log
 .DS_Store
+
+test-results/
+playwright-report/

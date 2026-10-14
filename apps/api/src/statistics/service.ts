@@ -6,6 +6,8 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { DatabaseService } from "../database.service";
+import { BadRequestException } from "@nestjs/common";
+import { ObservationDto } from "./dto";
 import {
   binding,
   decodeCursor,
@@ -107,6 +109,88 @@ export class StatisticsService {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
   ) {}
+  async comparisonInputs(
+    selections: {
+      seriesId: string;
+      revisionNo?: number;
+      sourceVintage?: string;
+    }[],
+    bounds: { from: string; to: string; asOf?: string },
+  ) {
+    await this.database.assertPublicRole().catch(() => {
+      throw new ServiceUnavailableException();
+    });
+    try {
+      // One MVCC snapshot covers every selected series: no per-series page/clock drift,
+      // and no lock-order dependency on the multi-series importer.
+      const result = await this.database.prisma.$transaction(
+        async (tx) => {
+          const records = await tx.series.findMany({
+            where: {
+              id: { in: selections.map((s) => s.seriesId) },
+              dataset: { is_public: true },
+            },
+            include,
+          });
+          if (records.length !== selections.length)
+            throw new NotFoundException();
+          const [snapshot] = await tx.$queryRawUnsafe<
+            { cutoff: string; watermark: string }[]
+          >(
+            `SELECT ${stamp("coalesce($1::timestamptz,clock_timestamp())")} AS cutoff, '9223372036854775807'::text AS watermark`,
+            bounds.asOf ?? null,
+          );
+          const inputs = [];
+          let total = 0;
+          for (const selection of selections) {
+            const observations = await tx.$queryRawUnsafe<ObservationDto[]>(
+              OBSERVATIONS_SQL,
+              selection.seriesId,
+              bounds.from,
+              bounds.to,
+              snapshot!.cutoff,
+              snapshot!.watermark,
+              null,
+              2001,
+              selection.revisionNo ?? null,
+              selection.sourceVintage ?? null,
+            );
+            total += observations.length;
+            if (observations.length > 2000 || total > 8000)
+              throw new BadRequestException();
+            inputs.push({
+              series: seriesDto(
+                records.find((s) => s.id === selection.seriesId)!,
+              ),
+              observations,
+            });
+          }
+          return { inputs, snapshotAt: snapshot!.cutoff };
+        },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,
+          maxWait: 2000,
+          timeout: 8000,
+        },
+      );
+      // Fresh statement snapshot: publication withdrawn during the computation must fail closed.
+      const publicCount = await this.database.prisma.series.count({
+        where: {
+          id: { in: selections.map((s) => s.seriesId) },
+          dataset: { is_public: true },
+        },
+      });
+      if (publicCount !== selections.length) throw new NotFoundException();
+      return result;
+    } catch (error) {
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      )
+        throw error;
+      throw new ServiceUnavailableException();
+    }
+  }
   async catalog(kind: Exclude<Kind, "observations">, q: QueryOptions) {
     const cursor = decodeCursor(kind, q);
     try {

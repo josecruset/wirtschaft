@@ -9,6 +9,7 @@ import {
   getSchemaPath,
   ApiOkResponse,
   ApiProperty,
+  ApiPropertyOptional,
   ApiServiceUnavailableResponse,
   ApiTags,
 } from "@nestjs/swagger";
@@ -21,6 +22,8 @@ export class ProblemResponse {
   @ApiProperty() type!: string;
   @ApiProperty() title!: string;
   @ApiProperty({ type: "integer" }) status!: number;
+  @ApiPropertyOptional({ type: String }) code?: string;
+  @ApiPropertyOptional({ type: String }) detail?: string;
 }
 @ApiExtraModels(ProblemResponse)
 @ApiTags("Operations")

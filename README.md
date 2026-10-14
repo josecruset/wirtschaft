@@ -2,7 +2,7 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: bootstrap, database foundation, HICP import and issue #6 public API.** NestJS API readiness, React/Vite placeholder, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads are implemented; authentication, dashboards and formulas are future issues. The repository is private; a project license has not been selected.
+**Current implementation: bootstrap, database foundation, HICP import, public API and anonymous comparison explorer.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; authentication, dashboards and formulas are future issues. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
@@ -41,7 +41,7 @@ Do not use `down -v` on persistent data. The worker reports `mode: idle` and imp
 | Path                                            | Purpose                                                                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `apps/api`                                      | NestJS public catalog/observations API; restricted DB role, readiness and generated OpenAPI; sanitized errors |
-| `apps/web`                                      | React/Vite German placeholder; actual API status; same-origin proxy                                           |
+| `apps/web`                                      | React/Vite configurable anonymous comparison; ECharts, exact table and provenance                             |
 | `apps/worker`                                   | Idle Node process with private readiness; explicit bounded import CLI                                         |
 | `packages/contracts`                            | Generated API types and health-response validator                                                             |
 | `db/migrate.mjs`, `db/migrations`               | Transactional paired migrations/rollback, ownership RLS and immutable observation history                     |
@@ -60,6 +60,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm openapi:check
+pnpm exec playwright install chromium # one-time local browser install
 pnpm test:compose
 ```
 
@@ -157,4 +158,4 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series?region=DE&frequency=monthly&uni
 curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2024-01-01&to=2024-04-01'
 ```
 
-Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents all eight implemented GET routes, filters, limits and errors. No authentication or dashboard UI is implemented here.
+Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents eight GET routes and the comparison POST, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Authentication and saved dashboards remain future work.

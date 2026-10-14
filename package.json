@@ -23,11 +23,13 @@
     "db:validate": "prisma validate --config db/prisma.config.ts",
     "db:seed": "node db/seed.mjs",
     "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
-    "db:provision:api": "node db/provision-api.mjs"
+    "db:provision:api": "node db/provision-api.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "@types/node": "^22.18.0",
