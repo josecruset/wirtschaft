@@ -1,3 +1,11 @@
+import { DashboardError } from "./dashboards/error";
+import {
+  DashboardController,
+  DashboardReadController,
+} from "./dashboards/controller";
+import { DashboardService } from "./dashboards/service";
+import { DashboardDatabase } from "./dashboards/database";
+import { dashboardLimits } from "./dashboards/limits";
 import "reflect-metadata";
 import { ManifestService } from "./manifests/service";
 import { ManifestDatabase } from "./manifests/database";
@@ -46,6 +54,7 @@ class ProblemFilter implements ExceptionFilter {
           401: "Unauthorized",
           403: "Forbidden",
           404: "Not Found",
+          409: "Conflict",
           413: "Payload Too Large",
           415: "Unsupported Media Type",
           422: "Unprocessable Content",
@@ -64,7 +73,8 @@ class ProblemFilter implements ExceptionFilter {
         type: "about:blank",
         title,
         status,
-        ...(exception instanceof ComparisonError
+        ...(exception instanceof ComparisonError ||
+        exception instanceof DashboardError
           ? { code: exception.code, detail: exception.detail }
           : {}),
       });
@@ -77,6 +87,8 @@ export async function createApp(
     authService?: AuthService;
     authRequestsPerMinute?: number;
     manifestDatabase?: ManifestDatabase;
+    dashboardDatabase?: DashboardDatabase;
+    dashboardRequestsPerMinute?: number;
   } = {},
 ) {
   const document = { render: (): unknown => undefined };
@@ -88,9 +100,28 @@ export async function createApp(
       StatisticsController,
       ComparisonController,
       OpenApiController,
+      DashboardController,
+      DashboardReadController,
     ],
     providers: [
       StatisticsService,
+      {
+        provide: DashboardDatabase,
+        useFactory: () =>
+          options.dashboardDatabase ??
+          (process.env.DASHBOARD_DATABASE_URL
+            ? new DashboardDatabase(process.env.DASHBOARD_DATABASE_URL)
+            : undefined),
+      },
+      {
+        provide: DashboardService,
+        inject: [AuthService, StatisticsService, DashboardDatabase],
+        useFactory: (
+          auth: AuthService,
+          stats: StatisticsService,
+          db?: DashboardDatabase,
+        ) => new DashboardService(auth, stats, db),
+      },
       {
         provide: ManifestDatabase,
         useFactory: () =>
@@ -134,6 +165,7 @@ export async function createApp(
   app.use(helmet());
   app.use(publicLimits(options.globalRequestsPerMinute));
   app.use(authLimits(options.authRequestsPerMinute));
+  app.use(dashboardLimits(options.dashboardRequestsPerMinute));
   app.useBodyParser("json", { limit: "16kb", strict: true, inflate: false });
   app.useGlobalFilters(new ProblemFilter());
   app.enableShutdownHooks();
@@ -144,7 +176,7 @@ export async function createApp(
 export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
   const config = new DocumentBuilder()
     .setTitle("Wirtschaft API")
-    .setVersion("0.3.0")
+    .setVersion("0.4.0")
     .addCookieAuth(
       "__Host-wirtschaft_session",
       {
@@ -156,7 +188,7 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
       "browserSession",
     )
     .setDescription(
-      `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics and comparisons share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
+      `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Owner-scoped dashboards and reviewed read-only shares use independent session-bound capabilities, quotas and immutable evidence. Credentials and raw import records are excluded. Public statistics and comparisons share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
     )
     .build();
   const document = SwaggerModule.createDocument(app, config);
@@ -209,6 +241,20 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
     string,
     Record<string, unknown>
   >;
+  for (const name of ["DashboardTileDto", "SharedTileDto"])
+    schemas[name]!.allOf = [
+      {
+        if: {
+          properties: { state: { const: "unavailable" } },
+          required: ["state"],
+        },
+        then: { not: { required: ["result"] } },
+      },
+    ];
+  (schemas.SharedTileDto!.allOf as object[]).push({
+    if: { properties: { state: { const: "available" } }, required: ["state"] },
+    then: { required: ["result"] },
+  });
   schemas.ComparisonRequestDto!.allOf = [
     {
       if: { properties: { mode: { const: "index" } }, required: ["mode"] },

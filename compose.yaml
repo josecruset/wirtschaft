@@ -24,6 +24,8 @@ services:
       DATABASE_URL: postgresql://${DB_USER:-wirtschaft}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
       API_DB_USER: ${API_DB_USER:-wirtschaft_api}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?Set a separate protected API_DB_PASSWORD}
+      DASHBOARD_DB_USER: ${DASHBOARD_DB_USER:-wirtschaft_dashboard}
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD:?Set a separate protected DASHBOARD_DB_PASSWORD}
       MANIFEST_DB_USER: ${MANIFEST_DB_USER:-wirtschaft_manifest}
       MANIFEST_DB_PASSWORD: ${MANIFEST_DB_PASSWORD:?Set a separate protected MANIFEST_DB_PASSWORD}
       AUTH_DB_USER: ${AUTH_DB_USER:-wirtschaft_auth}
@@ -53,6 +55,7 @@ services:
       target: api
     environment:
       DATABASE_URL: postgresql://${API_DB_USER:-wirtschaft_api}:${API_DB_PASSWORD:?Set API_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
+      DASHBOARD_DATABASE_URL: postgresql://${DASHBOARD_DB_USER:-wirtschaft_dashboard}:${DASHBOARD_DB_PASSWORD:?Set DASHBOARD_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
       MANIFEST_DATABASE_URL: postgresql://${MANIFEST_DB_USER:-wirtschaft_manifest}:${MANIFEST_DB_PASSWORD:?Set MANIFEST_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
       AUTH_DATABASE_URL: postgresql://${AUTH_DB_USER:-wirtschaft_auth}:${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
       AUTH_MODE: ${AUTH_MODE:-local}

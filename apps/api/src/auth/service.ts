@@ -248,6 +248,18 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     const { id, username, email, emailVerified, expiresAt } = found;
     return { id, username, email, emailVerified, expiresAt };
   }
+  // Internal trusted-session boundary reused by private resource controllers. Never serialize secrets.
+  async resourceSession(request: AuthRequest, mutation: boolean) {
+    if (mutation) {
+      this.boundary(request, true);
+      return this.mutationSession(request);
+    }
+    await this.me(request);
+    return {
+      secret: cookie(request.headers, this.config!.sessionCookie)!,
+      csrf: undefined,
+    };
+  }
   private async mutationSession(request: AuthRequest) {
     const secret = this.config
       ? cookie(request.headers, this.config.sessionCookie)

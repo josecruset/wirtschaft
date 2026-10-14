@@ -17,6 +17,10 @@ SMOKE_BASE_URL="http://127.0.0.1:$web_port" node scripts/smoke-http.mjs
 "${compose[@]}" run --rm --no-deps migrate
 # Real migration integration tests run inside an ephemeral Node container on the isolated network.
 "${compose[@]}" run --rm --no-deps db-test
+# Dashboard capacity through the real proxy stays independent of auth/public requests.
+"${compose[@]}" restart api
+"${compose[@]}" up -d --wait --wait-timeout 180
+"${compose[@]}" exec -T worker node --input-type=module - < scripts/smoke-dashboard-limits.mjs
 # Reset capacity, then exercise the real Nginx path from distinct API/worker network clients.
 # No forwarded identity is required: the documented policy is global, not per-client.
 "${compose[@]}" restart api

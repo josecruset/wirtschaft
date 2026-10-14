@@ -110,6 +110,22 @@ test("public API configuration never inherits migration credentials", () => {
   );
   assert.equal(config.services.api.environment.MANIFEST_DB_PASSWORD, undefined);
   assert.equal(config.services.api.environment.AUTH_DB_PASSWORD, undefined);
+  assert.match(
+    config.services.api.environment.DASHBOARD_DATABASE_URL,
+    /postgresql:\/\/wirtschaft_dashboard:dashboard-fixture-not-a-secret@db:5432\/wirtschaft_test/,
+  );
+  assert.equal(
+    config.services.worker.environment.DASHBOARD_DATABASE_URL,
+    undefined,
+  );
+  assert.equal(
+    config.services.worker.environment.DASHBOARD_DB_PASSWORD,
+    undefined,
+  );
+  assert.equal(
+    config.services.api.environment.DASHBOARD_DB_PASSWORD,
+    undefined,
+  );
   assert.equal(config.services.api.environment.API_DB_PASSWORD, undefined);
   assert.equal(config.services.worker.environment.API_DB_PASSWORD, undefined);
 });

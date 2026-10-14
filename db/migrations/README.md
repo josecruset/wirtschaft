@@ -9,3 +9,5 @@ Rollback requires `node db/migrate.mjs down <latest-file.sql>` and refuses an un
 Use immutable four-digit version prefixes and PostgreSQL dollar-quoted function bodies. The lexical guard handles nested comments, doubled quotes, E-strings and tagged dollar bodies; it blocks top-level BEGIN/COMMIT/END/ROLLBACK/ABORT/START TRANSACTION, savepoints, prepared transactions and transaction-mode changes. It is a guard for trusted repository SQL, not a general SQL evaluator or security sandbox.
 
 Migration 0005 supplies separate auth capabilities. Migration 0006 supplies immutable owner-bound observation manifests and private capabilities; its rollback refuses any nonempty evidence table. See [the manifest operation/retention guide](../../docs/observation-manifests.md). No existing migration is edited.
+
+Migration 0007 adds the separate dashboard capability role, soft deletion, bounded optimistic versions, immutable revision/manifest composite references and revocable reviewed-revision shares. Its rollback refuses any owned dashboard/share/evidence. See [saved dashboards](../../docs/saved-dashboards.md).

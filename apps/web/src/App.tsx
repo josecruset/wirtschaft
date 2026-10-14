@@ -6,6 +6,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import type { Indicator, Region } from "@wirtschaft/contracts";
+import { Dashboards, SharedDashboard } from "./Dashboards";
 import { Account } from "./Account";
 import { ComparisonChart } from "./ComparisonChart";
 import {
@@ -66,6 +67,7 @@ export function App() {
   );
 }
 export function Explorer() {
+  const [userId, setUserId] = useState<string | null>(null);
   const [config, setConfig] =
     useState<ChartConfiguration>(initialConfiguration);
   const [submitted, setSubmitted] = useState<ComparisonRequest | null>(null);
@@ -111,7 +113,8 @@ export function Explorer() {
         </a>
         <span className="badge">Ohne Anmeldung</span>
       </header>
-      <Account />
+      <Account onUserChange={setUserId} />
+      <SharedDashboard />
       <div className="intro">
         <p className="eyebrow">Selbst wählen. Nachvollziehbar vergleichen.</p>
         <h1>Wirtschafts- und Sozialdaten entdecken.</h1>
@@ -509,6 +512,15 @@ export function Explorer() {
           </section>
         )
       )}
+      <Dashboards
+        key={userId ?? "anonymous"}
+        authenticated={userId !== null}
+        candidate={comparison.data && submitted ? submitted : null}
+        onEdit={(c) => {
+          setConfig(c);
+          setSubmitted(null);
+        }}
+      />
       <footer>
         Keine Anmeldung erforderlich. Vergleiche werden nicht auf dem Server
         gespeichert. Quelle und Methodik sind Teil jedes Ergebnisses.

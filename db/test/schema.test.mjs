@@ -68,7 +68,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           [schema],
         )
       ).rows.map((row) => row.tablename);
-      assert.equal(actual.length, 22);
+      assert.equal(actual.length, 23);
       assert.deepEqual(
         actual,
         [
@@ -77,6 +77,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           "import_payload",
           "observation_lineage",
           "observation_manifest",
+          "dashboard_revision_manifest",
         ].sort(),
       );
       const snapshot = async () =>
@@ -91,6 +92,10 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
       await assert.rejects(
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
+      );
+      assert.equal(
+        await rollback(url, "0007_dashboard_capabilities.sql"),
+        "0007_dashboard_capabilities.sql",
       );
       assert.equal(
         await rollback(url, "0006_observation_manifests.sql"),
@@ -126,7 +131,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 6);
+      assert.equal(await migrate(url), 7);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },
@@ -534,7 +539,7 @@ test("non-superuser RLS protects owners, nested resources, secrets and admin ope
     assert.equal(
       (await asUser(client, role, null, "SELECT * FROM dashboard_chart_input"))
         .rowCount,
-      1,
+      0,
     );
     assert.equal(
       (await asUser(client, role, null, "SELECT * FROM formula_input"))
@@ -623,7 +628,10 @@ test("composite FKs prevent cross-owner versions/charts/formulas and publication
       client.query("DELETE FROM formula WHERE id=$1", [a.formula]),
       "23503",
     );
-    await client.query("DELETE FROM app_user WHERE id=$1", [first]);
+    await rejected(
+      client.query("DELETE FROM app_user WHERE id=$1", [first]),
+      "23514",
+    );
     for (const table of [
       "formula",
       "formula_version",
@@ -634,14 +642,13 @@ test("composite FKs prevent cross-owner versions/charts/formulas and publication
       "dashboard_share_link",
       "dashboard_revision",
     ]) {
-      assert.equal(
+      assert.ok(
         (
           await client.query(
             `SELECT count(*)::int AS n FROM ${table} WHERE owner_user_id=$1`,
             [first],
           )
-        ).rows[0].n,
-        0,
+        ).rows[0].n > 0,
         table,
       );
     }

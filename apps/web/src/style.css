@@ -351,3 +351,58 @@ footer {
 .account button[aria-pressed="true"] {
   border-color: #126659;
 }
+
+.saved-dashboard {
+  padding: 1.5rem;
+  margin: 2rem 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  min-width: 0;
+}
+.saved-dashboard input,
+.saved-dashboard textarea,
+.saved-dashboard select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dashboard-list {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+}
+.dashboard-grid > article {
+  grid-column: span 12;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+.saved-dashboard fieldset {
+  min-width: 0;
+  margin-top: 1.5rem;
+}
+.saved-dashboard label {
+  display: block;
+  margin: 0.75rem 0;
+}
+.saved-dashboard button {
+  margin: 0.25rem;
+}
+@media (max-width: 800px) {
+  .dashboard-grid > article {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+  .saved-dashboard {
+    padding: 0.75rem;
+  }
+  .dashboard-grid > article {
+    padding: 0.5rem;
+  }
+}

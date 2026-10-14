@@ -41,7 +41,38 @@ test("generated public contract preserves health and exact decimal/revision meta
       "/api/v1/auth/request-password-reset",
       "/api/v1/auth/reset-password",
       "/api/v1/users/me",
+      "/api/v1/dashboards",
+      "/api/v1/dashboards/{id}",
+      "/api/v1/dashboards/{id}/revisions",
+      "/api/v1/dashboards/{id}/revisions/{revisionNo}",
+      "/api/v1/dashboards/{id}/publication",
+      "/api/v1/dashboards/{id}/shares",
+      "/api/v1/dashboards/{id}/shares/{shareId}",
+      "/api/v1/shares/resolve",
+      "/api/v1/public/dashboards/{id}",
     ].sort(),
+  );
+  assert.deepEqual(doc.paths["/api/v1/dashboards"].get.security, [
+    { browserSession: [] },
+  ]);
+  assert.ok(
+    doc.paths["/api/v1/dashboards/{id}"].put.parameters.some(
+      (p) => p.name === "If-Match" && p.required,
+    ),
+  );
+  assert.ok(
+    doc.paths["/api/v1/dashboards"].post.parameters.some(
+      (p) => p.name === "X-CSRF-Token" && p.required,
+    ),
+  );
+  assert.equal(doc.paths["/api/v1/shares/resolve"].post.security, undefined);
+  assert.equal(
+    doc.components.schemas.SharedTileDto.properties.manifestId,
+    undefined,
+  );
+  assert.equal(
+    doc.components.schemas.SharedDashboardDto.properties.ownerUserId,
+    undefined,
   );
   const observation = doc.components.schemas.ObservationDto;
   assert.deepEqual(observation.properties.value.type, ["string", "null"]);

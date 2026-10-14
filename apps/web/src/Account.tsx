@@ -24,7 +24,7 @@ function isUser(value: unknown): value is User {
     typeof u.expiresAt === "string"
   );
 }
-function csrf() {
+export function csrf() {
   return (
     document.cookie
       .split(";")
@@ -33,8 +33,13 @@ function csrf() {
       ?.split("=")[1] ?? ""
   );
 }
-export function Account() {
+export function Account({
+  onUserChange,
+}: { onUserChange?: (userId: string | null) => void } = {}) {
   const [user, setUser] = useState<User | null>(null);
+  useEffect(() => {
+    onUserChange?.(user?.id ?? null);
+  }, [user, onUserChange]);
   const [mode, setMode] = useState<Mode>("login");
   const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
