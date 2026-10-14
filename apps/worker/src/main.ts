@@ -1,0 +1,23 @@
+import { Pool } from "pg";
+import { createWorkerServer } from "./worker";
+if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 1,
+  connectionTimeoutMillis: 2000,
+  query_timeout: 2000,
+  statement_timeout: 2000,
+});
+pool.on("error", () => console.error("Idle database connection failed"));
+const server = createWorkerServer(async () => {
+  await pool.query("SELECT 1");
+});
+server.listen(3002, "127.0.0.1", () =>
+  console.log("Worker ready in idle mode; no import jobs implemented"),
+);
+for (const signal of ["SIGINT", "SIGTERM"])
+  process.once(signal, () => {
+    server.close(() => {
+      void pool.end();
+    });
+  });

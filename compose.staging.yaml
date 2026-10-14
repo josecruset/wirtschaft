@@ -1,0 +1,40 @@
+# Manual template only. Requires Compose >= 2.24.4 for !reset.
+services:
+  migrate:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/migrate:${IMAGE_TAG:?Choose an immutable commit tag}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+  api:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/api:${IMAGE_TAG:?Choose an immutable commit tag}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1
+  worker:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/worker:${IMAGE_TAG:?Choose an immutable commit tag}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.5
+  web:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/web:${IMAGE_TAG:?Choose an immutable commit tag}
+    ports: !override
+      - "127.0.0.1:${STAGING_WEB_PORT:?Choose a verified unused loopback proxy port}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+  db:
+    mem_limit: 1g
+    cpus: 1

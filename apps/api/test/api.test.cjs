@@ -1,0 +1,90 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { createApp, createDocument } = require("../dist/app");
+const SwaggerParser = require("@apidevtools/swagger-parser");
+async function withApp(database, run) {
+  const app = await createApp(database);
+  await app.listen(0, "127.0.0.1");
+  try {
+    await run(await app.getUrl(), app);
+  } finally {
+    await app.close();
+  }
+}
+test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", async () => {
+  let probes = 0;
+  await withApp(
+    {
+      ready: async () => {
+        probes++;
+      },
+    },
+    async (url, app) => {
+      const response = await fetch(url + "/api/v1/health");
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { status: "ok" });
+      assert.equal(probes, 1);
+      assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+      assert.equal(response.headers.get("x-powered-by"), null);
+      assert.equal(response.headers.get("access-control-allow-origin"), null);
+      const document = createDocument(app);
+      await SwaggerParser.validate(document);
+      assert.equal(document.openapi, "3.1.0");
+      assert.deepEqual(Object.keys(document.paths), ["/api/v1/health"]);
+      assert.deepEqual(document.components.schemas.HealthResponse.required, [
+        "status",
+      ]);
+    },
+  );
+});
+test("database outage returns sanitized 503 problem details", async () => {
+  await withApp(
+    {
+      ready: async () => {
+        throw new Error("postgres://secret@private-host");
+      },
+    },
+    async (url) => {
+      const response = await fetch(url + "/api/v1/health");
+      assert.equal(response.status, 503);
+      assert.match(
+        response.headers.get("content-type"),
+        /application\/problem\+json/,
+      );
+      assert.deepEqual(await response.json(), {
+        type: "about:blank",
+        title: "Service Unavailable",
+        status: 503,
+      });
+    },
+  );
+});
+test("unimplemented private/admin routes fail closed, even with forged identity", async () => {
+  await withApp({ ready: async () => {} }, async (url) => {
+    for (const path of [
+      "/dashboards",
+      "/dashboards/other-owner/charts",
+      "/formulas",
+      "/users/me",
+      "/admin/imports",
+      "/admin/catalog",
+    ]) {
+      for (const method of ["GET", "POST", "PUT", "DELETE"]) {
+        const response = await fetch(url + "/api/v1" + path, {
+          method,
+          headers: {
+            Authorization: "Bearer forged",
+            Cookie: "session=forged",
+            "X-User-Role": "admin",
+          },
+        });
+        assert.equal(response.status, 404, method + " " + path);
+      }
+    }
+    assert.equal((await fetch(url + "/health")).status, 404);
+    assert.equal(
+      (await fetch(url + "/api/v1/health", { method: "POST" })).status,
+      404,
+    );
+  });
+});
