@@ -1,4 +1,9 @@
 import "reflect-metadata";
+import { AuthController, AccountController } from "./auth/controller";
+import { AuthService } from "./auth/service";
+import { AuthDatabase } from "./auth/database";
+import { authConfig } from "./auth/config";
+import { authLimits } from "./auth/limits";
 import {
   ArgumentsHost,
   Catch,
@@ -36,6 +41,8 @@ class ProblemFilter implements ExceptionFilter {
       (
         {
           400: "Bad Request",
+          401: "Unauthorized",
+          403: "Forbidden",
           404: "Not Found",
           413: "Payload Too Large",
           415: "Unsupported Media Type",
@@ -44,6 +51,8 @@ class ProblemFilter implements ExceptionFilter {
           503: "Service Unavailable",
         } as Record<number, string>
       )[status] ?? "Request failed";
+    if (status === 429)
+      host.switchToHttp().getResponse().setHeader("Retry-After", "300");
     host
       .switchToHttp()
       .getResponse()
@@ -61,11 +70,17 @@ class ProblemFilter implements ExceptionFilter {
 }
 export async function createApp(
   database?: Pick<DatabaseService, "ready">,
-  options: { globalRequestsPerMinute?: number } = {},
+  options: {
+    globalRequestsPerMinute?: number;
+    authService?: AuthService;
+    authRequestsPerMinute?: number;
+  } = {},
 ) {
   const document = { render: (): unknown => undefined };
   @Module({
     controllers: [
+      AuthController,
+      AccountController,
       HealthController,
       StatisticsController,
       ComparisonController,
@@ -73,6 +88,17 @@ export async function createApp(
     ],
     providers: [
       StatisticsService,
+      {
+        provide: AuthService,
+        useFactory: () =>
+          options.authService ??
+          (process.env.AUTH_DATABASE_URL
+            ? new AuthService(
+                new AuthDatabase(process.env.AUTH_DATABASE_URL),
+                authConfig(),
+              )
+            : new AuthService()),
+      },
       { provide: OPENAPI_RENDER, useValue: document },
       database
         ? { provide: DatabaseService, useValue: database }
@@ -88,6 +114,7 @@ export async function createApp(
   app.setGlobalPrefix("api/v1");
   app.use(helmet());
   app.use(publicLimits(options.globalRequestsPerMinute));
+  app.use(authLimits(options.authRequestsPerMinute));
   app.useBodyParser("json", { limit: "16kb", strict: true, inflate: false });
   app.useGlobalFilters(new ProblemFilter());
   app.enableShutdownHooks();
@@ -98,7 +125,17 @@ export async function createApp(
 export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
   const config = new DocumentBuilder()
     .setTitle("Wirtschaft API")
-    .setVersion("0.2.0")
+    .setVersion("0.3.0")
+    .addCookieAuth(
+      "__Host-wirtschaft_session",
+      {
+        type: "apiKey",
+        in: "cookie",
+        description:
+          "Host-only opaque HttpOnly session cookie; local loopback development uses wirtschaft_session. No bearer/secret examples.",
+      },
+      "browserSession",
+    )
     .setDescription(
       `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics and comparisons share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
     )

@@ -1,6 +1,6 @@
 # Public statistics API — issue #6
 
-Base: main `070bd41dc5fe9073589efebfb5f89524a0ac44a3` (merged importer). This change implements anonymous catalog/history reads only. This guide covers the catalog/history foundation; issue #7 adds [bounded comparison and the anonymous explorer](anonymous-comparison.md). Accounts, saved dashboards, formulas, new sources, scheduling and staging remain deferred.
+Base: main `070bd41dc5fe9073589efebfb5f89524a0ac44a3` (merged importer). This change implements anonymous catalog/history reads only. This guide covers the catalog/history foundation; issue #7 adds [bounded comparison and the anonymous explorer](anonymous-comparison.md). Issue #8 adds [separate account authentication](authentication.md). Saved dashboards, formulas, new sources, scheduling and staging remain deferred.
 
 ## Implemented routes and wire contract
 

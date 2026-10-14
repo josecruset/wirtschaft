@@ -39,5 +39,6 @@ worker_client_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}
 SMOKE_BASE_URL="http://127.0.0.1:$web_port" node scripts/smoke-http.mjs
 # Opt-in synthetic publication in the isolated test database only; never startup data.
 "${compose[@]}" run --rm --no-deps -e SEED_FIXTURES=1 db-test node db/fixtures/comparison.mjs
+"${compose[@]}" run --rm --no-deps -e SEED_FIXTURES=1 db-test node db/fixtures/auth.mjs
 SMOKE_BASE_URL="http://127.0.0.1:$web_port" pnpm test:e2e
 printf 'Compose smoke passed. Test volume retained under project %s.\n' "$project"

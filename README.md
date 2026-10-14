@@ -2,7 +2,7 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: bootstrap, database foundation, HICP import, public API and anonymous comparison explorer.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; authentication, dashboards and formulas are future issues. The repository is private; a project license has not been selected.
+**Current implementation: bootstrap, database foundation, HICP import, public API, anonymous comparison explorer and account authentication.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; verified registration/login, secure sessions and password reset are implemented; dashboards and formulas are future issues. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
@@ -24,7 +24,7 @@ Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD` 
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the four reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions the separate restricted API login. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the five reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions separate restricted public-statistics and authentication logins. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -48,7 +48,7 @@ Do not use `down -v` on persistent data. The worker reports `mode: idle` and imp
 | `openapi/generated.json`                        | Generated and validated implemented OpenAPI 3.1 contract                                                      |
 | `openapi/openapi.json`, `db/schema.sql`, `docs` | Original future specifications, including known review gaps; not runtime claims                               |
 
-The generated runtime contract documents only implemented routes; public sections of the future planning contract are synchronized. Unimplemented user/admin/analysis resources return 404, including with forged identity headers/cookies. This is not an authentication implementation; owner-scoped authorization tests must accompany future resource implementations. HTTP security headers are enabled and cross-origin access is not enabled. Public statistics have a global capacity of 1,200 requests/minute per API process and a separate eight-request concurrency cap; this is not a per-client quota. Client IP/forwarded headers do not control these budgets; see the public API guide for production trust/capacity boundaries.
+The generated runtime contract documents only implemented routes; public sections of the future planning contract are synchronized. Unimplemented dashboard/formula/admin resources return 404, including with forged identity headers/cookies. Authentication is documented in [the account guide](docs/authentication.md); owner-scoped authorization tests must accompany future dashboard/formula implementations. HTTP security headers are enabled and cross-origin access is not enabled. Public statistics have a global capacity of 1,200 requests/minute per API process and a separate eight-request concurrency cap; this is not a per-client quota. Client IP/forwarded headers do not control these budgets; see the public API guide for production trust/capacity boundaries.
 
 API OpenAPI generation uses Nest decorators ([Nest documentation](https://docs.nestjs.com/openapi/introduction)). DTOs, queries and errors generate the OpenAPI contract. Null unions/measurement conditions use explicit 3.1 JSON Schema; Swagger Parser and real HTTP/Ajv response tests validate it, and openapi-typescript generates shared types. Implemented public portions of the planning contract stay synchronized.
 
@@ -74,7 +74,7 @@ TEST_DATABASE_URL='postgresql://test-user:test-password@127.0.0.1:your-test-port
 
 Tests use temporary schemas and never reset a database. CI runs all the commands above plus `test:db` against a disposable PostgreSQL service, verifies regenerated contracts have no diff, and runs the full Compose smoke. No CI deployment, SSH, registry push or secret access is configured.
 
-For host-side iteration, point `DATABASE_URL` at your own local PostgreSQL and run these in separate terminals:
+For host-side iteration, configure separate restricted `DATABASE_URL` and `AUTH_DATABASE_URL` logins plus `AUTH_MODE`/`AUTH_PUBLIC_ORIGIN` as described in the account guide and run these in separate terminals:
 
 ```sh
 pnpm --filter @wirtschaft/api build

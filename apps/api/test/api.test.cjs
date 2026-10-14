@@ -42,6 +42,16 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
           "/api/v1/series",
           "/api/v1/series/{seriesId}/observations",
           "/api/v1/analysis/compare",
+          "/api/v1/auth/register",
+          "/api/v1/auth/login",
+          "/api/v1/auth/refresh",
+          "/api/v1/auth/logout",
+          "/api/v1/auth/revoke",
+          "/api/v1/auth/request-verification",
+          "/api/v1/auth/verify-email",
+          "/api/v1/auth/request-password-reset",
+          "/api/v1/auth/reset-password",
+          "/api/v1/users/me",
         ].sort(),
       );
       assert.deepEqual(document.components.schemas.HealthResponse.required, [
@@ -111,7 +121,6 @@ test("unimplemented private/admin routes fail closed, even with forged identity"
       "/dashboards",
       "/dashboards/other-owner/charts",
       "/formulas",
-      "/users/me",
       "/admin/imports",
       "/admin/catalog",
     ]) {

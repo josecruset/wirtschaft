@@ -6,6 +6,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import type { Indicator, Region } from "@wirtschaft/contracts";
+import { Account } from "./Account";
 import { ComparisonChart } from "./ComparisonChart";
 import {
   ApiError,
@@ -110,6 +111,7 @@ export function Explorer() {
         </a>
         <span className="badge">Ohne Anmeldung</span>
       </header>
+      <Account />
       <div className="intro">
         <p className="eyebrow">Selbst wählen. Nachvollziehbar vergleichen.</p>
         <h1>Wirtschafts- und Sozialdaten entdecken.</h1>

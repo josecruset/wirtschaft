@@ -17,7 +17,10 @@ test("staging Compose has immutable image inputs, private database and no build 
       "--format",
       "json",
     ],
-    { encoding: "utf8" },
+    {
+      encoding: "utf8",
+      env: { ...process.env, AUTH_PUBLIC_ORIGIN: "https://example.invalid" },
+    },
   );
   assert.equal(result.status, 0, result.stderr);
   const config = JSON.parse(result.stdout);
@@ -87,6 +90,13 @@ test("public API configuration never inherits migration credentials", () => {
     config.services.api.environment.DATABASE_URL,
     /fixture-only-not-a-secret/,
   );
+  assert.match(
+    config.services.api.environment.AUTH_DATABASE_URL,
+    /wirtschaft_auth:auth-api-fixture-not-a-secret/,
+  );
+  assert.equal(config.services.worker.environment.AUTH_DATABASE_URL, undefined);
+  assert.equal(config.services.worker.environment.AUTH_DB_PASSWORD, undefined);
+  assert.equal(config.services.api.environment.AUTH_DB_PASSWORD, undefined);
   assert.equal(config.services.api.environment.API_DB_PASSWORD, undefined);
   assert.equal(config.services.worker.environment.API_DB_PASSWORD, undefined);
 });

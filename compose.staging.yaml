@@ -11,6 +11,9 @@ services:
     mem_limit: 256m
     cpus: 0.5
   api:
+    environment:
+      AUTH_MODE: https
+      AUTH_PUBLIC_ORIGIN: ${AUTH_PUBLIC_ORIGIN:?Set the verified HTTPS public origin}
     build: !reset null
     image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/api:${IMAGE_TAG:?Choose an immutable commit tag}
     read_only: true
