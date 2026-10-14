@@ -10,8 +10,8 @@
 
 ## Proposed sequence
 1. Review/merge planning PR #1.
-2. ADR acceptance (owner approves or amends proposed stack).
-3. Bootstrap workspace, CI, local database and migrations.
+2. ADR 0001 accepted on 2026-10-14; review other documents and complete issue #2 before code is started.
+3. Bootstrap workspace, CI, Docker Compose (including staging override for host alias `staging`), local database and migrations. See `docs/deployment-staging.md`.
 4. Data source import for two official, harmonized series.
 5. Public catalog/time-series API and first comparison UI.
 6. Identity and secure dashboards.
