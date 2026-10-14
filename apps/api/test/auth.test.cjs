@@ -1,4 +1,5 @@
 const { test } = require("node:test");
+const { setImmediate } = require("node:timers");
 const assert = require("node:assert/strict");
 const { AuthService } = require("../dist/auth/service");
 const { authConfig } = require("../dist/auth/config");
