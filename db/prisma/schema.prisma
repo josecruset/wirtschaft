@@ -1,0 +1,333 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model wirtschaft_migrations {
+  name          String   @id
+  checksum      String   @db.Char(64)
+  down_checksum String   @db.Char(64)
+  applied_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@map("_wirtschaft_migrations")
+  @@ignore
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model app_user {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username            String                @db.VarChar(40)
+  email               String                @db.VarChar(320)
+  password_hash       String
+  display_name        String?               @db.VarChar(120)
+  role                String                @default("user")
+  account_status      String                @default("active")
+  email_verified_at   DateTime?             @db.Timestamptz(6)
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  auth_one_time_token auth_one_time_token[]
+  auth_session        auth_session[]
+  dashboard           dashboard[]
+  formula             formula[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model auth_one_time_token {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  purpose     String
+  token_hash  String    @unique @db.Char(64)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at  DateTime  @db.Timestamptz(6)
+  consumed_at DateTime? @db.Timestamptz(6)
+  app_user    app_user  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, purpose], map: "auth_one_time_token_user_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model auth_session {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String    @db.Uuid
+  token_hash   String    @unique @db.Char(64)
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at   DateTime  @db.Timestamptz(6)
+  last_used_at DateTime? @db.Timestamptz(6)
+  revoked_at   DateTime? @db.Timestamptz(6)
+  app_user     app_user  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([expires_at], map: "auth_session_expiry_idx")
+  @@index([user_id], map: "auth_session_user_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dashboard {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_user_id        String                 @db.Uuid
+  title                String
+  description          String?
+  visibility           String                 @default("private")
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  app_user             app_user               @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  dashboard_chart      dashboard_chart[]
+  dashboard_revision   dashboard_revision[]
+  dashboard_share_link dashboard_share_link[]
+
+  @@unique([id, owner_user_id], map: "dashboard_id_owner_uq")
+  @@index([owner_user_id], map: "dashboard_owner_idx")
+  @@index([updated_at(sort: Desc)], map: "dashboard_public_idx", where: raw("(visibility = 'public'::text)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dashboard_chart {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboard_id          String                  @db.Uuid
+  owner_user_id         String                  @db.Uuid
+  title                 String?
+  chart_type            String
+  layout_x              Int                     @default(0)
+  layout_y              Int                     @default(0)
+  layout_w              Int                     @default(6)
+  layout_h              Int                     @default(4)
+  settings              Json                    @default("{}")
+  dashboard             dashboard               @relation(fields: [dashboard_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+  dashboard_chart_input dashboard_chart_input[]
+
+  @@unique([id, owner_user_id], map: "chart_id_owner_uq")
+  @@index([dashboard_id], map: "dashboard_chart_dashboard_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dashboard_chart_input {
+  chart_id           String           @db.Uuid
+  owner_user_id      String           @db.Uuid
+  ordinal            Int
+  series_id          String?          @db.Uuid
+  formula_version_id String?          @db.Uuid
+  y_axis             String           @default("left")
+  settings           Json             @default("{}")
+  dashboard_chart    dashboard_chart  @relation(fields: [chart_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+  formula_version    formula_version? @relation(fields: [formula_version_id, owner_user_id], references: [id, owner_user_id], onDelete: NoAction, onUpdate: NoAction)
+  series             series?          @relation(fields: [series_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([chart_id, ordinal])
+  @@index([formula_version_id], map: "dashboard_chart_input_formula_idx", where: raw("(formula_version_id IS NOT NULL)"))
+  @@index([series_id], map: "dashboard_chart_input_series_idx", where: raw("(series_id IS NOT NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dashboard_revision {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboard_id  String    @db.Uuid
+  owner_user_id String    @db.Uuid
+  revision_no   Int
+  snapshot      Json
+  saved_at      DateTime  @default(now()) @db.Timestamptz(6)
+  dashboard     dashboard @relation(fields: [dashboard_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([dashboard_id, revision_no])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dashboard_share_link {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dashboard_id  String    @db.Uuid
+  owner_user_id String    @db.Uuid
+  token_hash    String    @unique @db.Char(64)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at    DateTime? @db.Timestamptz(6)
+  revoked_at    DateTime? @db.Timestamptz(6)
+  dashboard     dashboard @relation(fields: [dashboard_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([dashboard_id], map: "dashboard_share_link_dashboard_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model data_source {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String    @unique
+  homepage_url String?
+  license_name String?
+  license_url  String?
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  dataset      dataset[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dataset {
+  id               String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  data_source_id   String      @db.Uuid
+  external_code    String
+  title            String
+  description      String?
+  source_url       String?
+  methodology_url  String?
+  last_imported_at DateTime?   @db.Timestamptz(6)
+  is_public        Boolean     @default(false)
+  data_source      data_source @relation(fields: [data_source_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  series           series[]
+
+  @@unique([data_source_id, external_code])
+  @@index([data_source_id], map: "dataset_source_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model formula {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_user_id   String            @db.Uuid
+  name            String
+  description     String?
+  visibility      String            @default("private")
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  app_user        app_user          @relation(fields: [owner_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  formula_version formula_version[]
+
+  @@unique([id, owner_user_id], map: "formula_id_owner_uq")
+  @@index([owner_user_id], map: "formula_owner_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model formula_input {
+  formula_version_id String          @db.Uuid
+  owner_user_id      String          @db.Uuid
+  variable_name      String
+  series_id          String          @db.Uuid
+  formula_version    formula_version @relation(fields: [formula_version_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+  series             series          @relation(fields: [series_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([formula_version_id, variable_name])
+  @@index([series_id], map: "formula_input_series_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model formula_version {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  formula_id            String                  @db.Uuid
+  owner_user_id         String                  @db.Uuid
+  version_no            Int
+  expression            Json
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  dashboard_chart_input dashboard_chart_input[]
+  formula_input         formula_input[]
+  formula               formula                 @relation(fields: [formula_id, owner_user_id], references: [id, owner_user_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([formula_id, version_no])
+  @@unique([id, owner_user_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model indicator {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String   @unique
+  name           String
+  category       String
+  definition     String
+  canonical_unit String
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  series         series[]
+
+  @@index([category])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model observation {
+  id                  BigInt    @id @default(autoincrement())
+  series_id           String    @db.Uuid
+  period_start        DateTime  @db.Date
+  period_end          DateTime  @db.Date
+  revision_no         Int       @default(1)
+  value               Decimal?  @db.Decimal(30, 10)
+  source_vintage      String
+  status_reason       String?
+  data_status         String    @default("final")
+  source_published_at DateTime? @db.Timestamptz(6)
+  imported_at         DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  series              series    @relation(fields: [series_id], references: [id], onUpdate: NoAction)
+
+  @@unique([series_id, period_start, revision_no])
+  @@unique([series_id, period_start, source_vintage])
+  @@index([series_id, imported_at, period_start], map: "observation_as_of_idx")
+  @@index([series_id, period_start, revision_no(sort: Desc), imported_at], map: "observation_series_period_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model region {
+  id                                                              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                                                            String              @unique
+  name                                                            String
+  kind                                                            String
+  parent_id                                                       String?             @db.Uuid
+  region                                                          region?             @relation("regionToregion", fields: [parent_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  other_region                                                    region[]            @relation("regionToregion")
+  region_membership_region_membership_aggregate_region_idToregion region_membership[] @relation("region_membership_aggregate_region_idToregion")
+  region_membership_region_membership_member_region_idToregion    region_membership[] @relation("region_membership_member_region_idToregion")
+  series                                                          series[]
+
+  @@index([parent_id], map: "region_parent_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains exclusion constraints and requires additional setup for migrations. Visit https://pris.ly/d/exclusion-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model region_membership {
+  aggregate_region_id                                  String    @db.Uuid
+  member_region_id                                     String    @db.Uuid
+  valid_from                                           DateTime  @db.Date
+  valid_to                                             DateTime? @db.Date
+  region_region_membership_aggregate_region_idToregion region    @relation("region_membership_aggregate_region_idToregion", fields: [aggregate_region_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  region_region_membership_member_region_idToregion    region    @relation("region_membership_member_region_idToregion", fields: [member_region_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([aggregate_region_id, member_region_id, valid_from])
+  @@index([member_region_id], map: "region_membership_member_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model series {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  indicator_id          String                  @db.Uuid
+  region_id             String                  @db.Uuid
+  dataset_id            String                  @db.Uuid
+  external_series_code  String?
+  frequency             String
+  unit                  String
+  seasonal_adjustment   String                  @default("unadjusted")
+  methodology_variant   String                  @default("standard")
+  time_zone             String                  @default("UTC")
+  base_year             Int?                    @db.SmallInt
+  week_starts_on        Int                     @default(1) @db.SmallInt
+  first_available       DateTime?               @db.Date
+  last_available        DateTime?               @db.Date
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  dashboard_chart_input dashboard_chart_input[]
+  formula_input         formula_input[]
+  observation           observation[]
+  dataset               dataset                 @relation(fields: [dataset_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  indicator             indicator               @relation(fields: [indicator_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  region                region                  @relation(fields: [region_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([dataset_id, external_series_code], map: "series_external_code_uq", where: raw("(external_series_code IS NOT NULL)"))
+  @@unique([indicator_id, region_id, dataset_id, frequency, unit, seasonal_adjustment, methodology_variant])
+  @@index([dataset_id], map: "series_dataset_idx")
+  @@index([region_id, indicator_id], map: "series_region_indicator_idx")
+}
