@@ -52,3 +52,7 @@ docker compose -p wirtschaft-staging -f compose.yaml -f compose.staging.yaml con
 
 ## Still unknown
 Which SSH user/config makes `staging` reachable, remote directory, existing proxy and domain, image registry, backup policy, acceptable staging downtime, inbound ports and production environment. Ask only when preparing actual deployment, not for documentation/bootstrap.
+
+## Identity prerequisites added by issue #8
+
+See [the authentication operator guide](authentication.md) for separate AUTH_DB_USER/AUTH_DB_PASSWORD and AUTH_DATABASE_URL, paired migration 0005 and rollback, exact HTTPS AUTH_PUBLIC_ORIGIN, host-only Secure cookies, Origin/CSRF checks and explicitly configured TLS mail delivery. The staging template forces AUTH_MODE=https and refuses a missing origin. Memory mail is rejected in HTTPS mode; disabled mail returns uniform 503 for registration/link requests. Public stats remain anonymous. No external delivery, edge trust or staging acceptance is claimed by these local tests; deployment remains a separately authorized issue #11 task.

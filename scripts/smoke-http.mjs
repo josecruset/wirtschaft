@@ -27,6 +27,14 @@ assert.equal(
   ).status,
   404,
 );
+assert.equal(
+  (
+    await fetch(base + "/api/v1/users/me", {
+      headers: { Cookie: "session=forged", "X-Admin": "true" },
+    })
+  ).status,
+  401,
+);
 console.log(
   "Web entrypoint, static asset, same-origin API, OpenAPI and fail-closed route smoke passed",
 );

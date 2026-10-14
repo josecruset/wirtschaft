@@ -3,7 +3,7 @@ const implemented = JSON.parse(
   await readFile("openapi/generated.json", "utf8"),
 );
 const planned = JSON.parse(await readFile("openapi/openapi.json", "utf8"));
-// Keep future specifications, while making their already implemented public subset exact.
+// Preserve future specifications, synchronize all implemented operations and auth schemes.
 const names = {
   IndicatorDto: "Indicator",
   RegionDto: "Region",
@@ -32,6 +32,10 @@ for (const [path, operations] of Object.entries(implemented.paths))
   planned.paths[path.replace(/^\/api\/v1/, "")] = rename(operations);
 for (const [name, schema] of Object.entries(implemented.components.schemas))
   planned.components.schemas[names[name] ?? name] = rename(schema);
+planned.components.securitySchemes = {
+  ...planned.components.securitySchemes,
+  ...implemented.components.securitySchemes,
+};
 await writeFile(
   "openapi/openapi.json",
   JSON.stringify(planned, null, 2) + "\n",

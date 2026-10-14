@@ -19,6 +19,13 @@ afterEach(() => {
 });
 function mockApi({ empty = false, status = 200 } = {}) {
   const fn = vi.fn(async (path: string, options?: RequestInit) => {
+    if (path.endsWith("/users/me"))
+      return {
+        ok: false,
+        status: 401,
+        headers: new Headers(),
+        json: async () => ({ status: 401 }),
+      };
     const route = path.split("?")[0]!;
     const body = route.endsWith("/indicators")
       ? { items: empty ? [] : [indicator], nextCursor: null }
