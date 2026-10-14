@@ -36,10 +36,10 @@ async function apiRole(context) {
   url.password = PASSWORD;
   return { role, url: url.toString() };
 }
-async function withApi(context, run, { rateLimit = 1000 } = {}) {
+async function withApi(context, run, { globalRequestsPerMinute = 1000 } = {}) {
   const { role, url } = await apiRole(context);
   const database = new DatabaseService(url, context.schema);
-  const app = await createApp(database, { rateLimit });
+  const app = await createApp(database, { globalRequestsPerMinute });
   try {
     await app.listen(0, "127.0.0.1");
     const base = await app.getUrl();
@@ -566,7 +566,7 @@ test("API refuses bootstrap/superuser/extra-grant credentials and bounded HTTP q
             await app.close();
           }
         },
-        { rateLimit: 3 },
+        { globalRequestsPerMinute: 3 },
       );
     },
     { seed: false },

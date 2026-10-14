@@ -165,7 +165,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -358,7 +358,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -529,7 +529,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -710,7 +710,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -991,7 +991,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1213,7 +1213,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1313,7 +1313,7 @@
   },
   "info": {
     "title": "Wirtschaft API",
-    "description": "Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded.",
+    "description": "Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics share a global capacity of 1200 requests per minute per API process and a separate 8-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.",
     "version": "0.2.0",
     "contact": {}
   },

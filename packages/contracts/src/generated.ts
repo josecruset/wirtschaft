@@ -374,7 +374,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";
@@ -454,7 +454,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";
@@ -532,7 +532,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";
@@ -611,7 +611,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";
@@ -702,7 +702,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";
@@ -791,7 +791,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
-            /** @description Per-process request/resource limit exceeded */
+            /** @description Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota) */
             429: {
                 headers: {
                     "Cache-Control"?: "no-store";

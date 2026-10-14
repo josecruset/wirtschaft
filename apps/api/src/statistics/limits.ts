@@ -1,9 +1,19 @@
-// Process-local abuse/resource limits; no client-supplied forwarded headers are trusted.
-export function publicLimits(maxRequests = 120) {
-  const windows = new Map<string, { start: number; count: number }>();
+export const PUBLIC_CAPACITY = {
+  requestsPerMinute: 1200,
+  concurrentRequests: 8,
+} as const;
+
+// Global process capacity, independent of proxy topology and claimed client identity.
+// A per-client quota requires a separately verified/sanitized trusted proxy chain.
+export function publicLimits(
+  maxRequests: number = PUBLIC_CAPACITY.requestsPerMinute,
+  clock: () => number = () => performance.now(),
+) {
+  let start = clock();
+  let count = 0;
   let active = 0;
   return (
-    request: { path: string; ip?: string; socket: { remoteAddress?: string } },
+    request: { path: string },
     response: {
       status: (s: number) => {
         type: (t: string) => { json: (body: object) => void };
@@ -14,7 +24,7 @@ export function publicLimits(maxRequests = 120) {
     next: () => void,
   ) => {
     if (
-      !/^\/api\/v1\/(indicators|regions|sources|datasets|series)(\/|$)/.test(
+      !/^\/api\/v1\/(indicators|regions|sources|datasets|series)(\/|$)/i.test(
         request.path,
       )
     ) {
@@ -22,11 +32,12 @@ export function publicLimits(maxRequests = 120) {
       return;
     }
     response.setHeader("Cache-Control", "no-store");
-    const now = Date.now();
-    const key = request.ip ?? request.socket.remoteAddress ?? "unknown";
-    for (const [ip, window] of windows)
-      if (now - window.start >= 60000) windows.delete(ip);
-    if ((!windows.has(key) && windows.size >= 4096) || active >= 8) {
+    const now = clock();
+    if (now - start >= 60000) {
+      start = now;
+      count = 0;
+    }
+    if (active >= PUBLIC_CAPACITY.concurrentRequests) {
       response.setHeader("Retry-After", "1");
       response
         .status(429)
@@ -34,13 +45,10 @@ export function publicLimits(maxRequests = 120) {
         .json({ type: "about:blank", title: "Too Many Requests", status: 429 });
       return;
     }
-    const window = windows.get(key) ?? { start: now, count: 0 };
-    window.count++;
-    windows.set(key, window);
-    if (window.count > maxRequests) {
+    if (count >= maxRequests) {
       response.setHeader(
         "Retry-After",
-        String(Math.max(1, Math.ceil((60000 - now + window.start) / 1000))),
+        String(Math.max(1, Math.ceil((60000 - now + start) / 1000))),
       );
       response
         .status(429)
@@ -48,6 +56,7 @@ export function publicLimits(maxRequests = 120) {
         .json({ type: "about:blank", title: "Too Many Requests", status: 429 });
       return;
     }
+    count++;
     active++;
     let released = false;
     const release = () => {

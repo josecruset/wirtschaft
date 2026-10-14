@@ -86,7 +86,7 @@ function docs(
         description: {
           400: "Invalid/unknown query, cursor, UUID or period",
           404: "Series absent or unpublished (identical response)",
-          429: "Per-process request/resource limit exceeded",
+          429: "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
           503: "Database unavailable or unsafe public-role configuration",
           500: "Sanitized unexpected internal failure",
         }[status],

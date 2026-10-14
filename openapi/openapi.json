@@ -208,7 +208,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -401,7 +401,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -572,7 +572,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -753,7 +753,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1034,7 +1034,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1256,7 +1256,7 @@
                 "description": "Seconds until retry may be attempted"
               }
             },
-            "description": "Per-process request/resource limit exceeded",
+            "description": "Global per-process statistics capacity or concurrency limit exceeded (not a per-client quota)",
             "content": {
               "application/problem+json": {
                 "schema": {

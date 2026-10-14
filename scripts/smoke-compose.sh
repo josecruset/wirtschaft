@@ -17,6 +17,19 @@ SMOKE_BASE_URL="http://127.0.0.1:$web_port" node scripts/smoke-http.mjs
 "${compose[@]}" run --rm --no-deps migrate
 # Real migration integration tests run inside an ephemeral Node container on the isolated network.
 "${compose[@]}" run --rm --no-deps db-test
+# Reset capacity, then exercise the real Nginx path from distinct API/worker network clients.
+# No forwarded identity is required: the documented policy is global, not per-client.
+"${compose[@]}" restart api
+"${compose[@]}" up -d --wait --wait-timeout 180
+api_client_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$("${compose[@]}" ps -q api)")"
+worker_client_ip="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$("${compose[@]}" ps -q worker)")"
+[[ -n "$api_client_ip" && -n "$worker_client_ip" && "$api_client_ip" != "$worker_client_ip" ]]
+"${compose[@]}" exec -T api node --input-type=module - client < scripts/smoke-rate-limit.mjs
+"${compose[@]}" exec -T worker node --input-type=module - client < scripts/smoke-rate-limit.mjs
+"${compose[@]}" exec -T worker node --input-type=module - exhaust < scripts/smoke-rate-limit.mjs
+# Capacity exhaustion above must not interfere with the independent outage/recovery checks.
+"${compose[@]}" restart api
+"${compose[@]}" up -d --wait --wait-timeout 180
 # Confirm database loss propagates through readiness; restarting it restores service health.
 "${compose[@]}" stop db
 "${compose[@]}" exec -T api node -e "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>{if(r.status!==503)process.exit(1)})"

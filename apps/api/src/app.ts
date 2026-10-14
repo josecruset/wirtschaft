@@ -12,7 +12,7 @@ import helmet from "helmet";
 import { DatabaseService } from "./database.service";
 import { StatisticsController } from "./statistics/controller";
 import { StatisticsService } from "./statistics/service";
-import { publicLimits } from "./statistics/limits";
+import { publicLimits, PUBLIC_CAPACITY } from "./statistics/limits";
 import { OpenApiController, OPENAPI_RENDER } from "./openapi.controller";
 import { HealthController } from "./health.controller";
 @Catch()
@@ -39,7 +39,7 @@ class ProblemFilter implements ExceptionFilter {
 }
 export async function createApp(
   database?: Pick<DatabaseService, "ready">,
-  options: { rateLimit?: number } = {},
+  options: { globalRequestsPerMinute?: number } = {},
 ) {
   const document = { render: (): unknown => undefined };
   @Module({
@@ -60,7 +60,7 @@ export async function createApp(
   });
   app.setGlobalPrefix("api/v1");
   app.use(helmet());
-  app.use(publicLimits(options.rateLimit));
+  app.use(publicLimits(options.globalRequestsPerMinute));
   app.useGlobalFilters(new ProblemFilter());
   app.enableShutdownHooks();
   let cached: ReturnType<typeof createDocument> | undefined;
@@ -72,7 +72,7 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
     .setTitle("Wirtschaft API")
     .setVersion("0.2.0")
     .setDescription(
-      "Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded.",
+      `Anonymous public catalog and bounded observations. Published datasets only; exact decimal-text measurements and retained revision history. Credentials, private resources and raw import records are excluded. Public statistics share a global capacity of ${PUBLIC_CAPACITY.requestsPerMinute} requests per minute per API process and a separate ${PUBLIC_CAPACITY.concurrentRequests}-request concurrency cap. This is not a per-client quota; client IPs and forwarded headers are not used. Health and OpenAPI are outside these limits.`,
     )
     .build();
   const document = SwaggerModule.createDocument(app, config);
