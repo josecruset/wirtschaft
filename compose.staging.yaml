@@ -1,5 +1,7 @@
 # Manual template only. Requires Compose >= 2.24.4 for !reset.
 services:
+  db-test:
+    build: !reset null
   migrate:
     build: !reset null
     image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/migrate:${IMAGE_TAG:?Choose an immutable commit tag}

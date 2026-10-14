@@ -1,5 +1,9 @@
-# Versioned migrations
+# Reviewed SQL migrations
 
-No business-schema migrations exist in issue #3. `db/schema.sql` remains an unexecuted draft; review and Prisma integration belong to issue #4.
+`0001_domain.sql` retains all 18 draft tables and adds reviewed constraints/ownership keys. `0002_integrity.sql` enforces row policies, publication safety, append-only vintages and bounded temporal queries. Matching reverse migrations are in `down/`. See [the review and mapping](../../docs/schema-review.md). The original `db/schema.sql` remains an unexecuted historical draft.
 
-The runner creates only `_wirtschaft_migrations` bookkeeping. Reviewed files will use `0001_description.sql`, ascending order, immutable SHA-256 checksums, and no transaction control. A transaction-scoped advisory lock serializes runs; all pending SQL and bookkeeping commit atomically. Failure rolls back. Removed, altered or out-of-order applied migrations fail closed. SQL is trusted repository code, never API/formula input. There is no reset or automatic down migration; later migrations need an explicit compatibility/rollback plan.
+Run `pnpm db:migrate` with protected `DATABASE_URL`. The runner validates up/down SHA-256 checksums, migration ordering, paired filenames and SQL transaction-control tokens; a database transaction plus advisory lock serializes operations. All pending files commit atomically. It upgrades the empty merged bootstrap ledger by adding rollback checksums; a populated legacy ledger without verifiable reverse checksums fails closed.
+
+Rollback requires `node db/migrate.mjs down <latest-file.sql>` and refuses an unspecified or non-latest target. Checksums on both directions are verified, and failed reverse DDL rolls back with the ledger unchanged. Security removal/data loss makes reverse migrations an explicit backed-up operation, never startup behavior. Shared `btree_gist` infrastructure is retained when application tables are removed.
+
+Use immutable four-digit version prefixes and PostgreSQL dollar-quoted function bodies. The lexical guard handles nested comments, doubled quotes, E-strings and tagged dollar bodies; it blocks top-level BEGIN/COMMIT/END/ROLLBACK/ABORT/START TRANSACTION, savepoints, prepared transactions and transaction-mode changes. It is a guard for trusted repository SQL, not a general SQL evaluator or security sandbox.

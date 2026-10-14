@@ -497,24 +497,30 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive period-start lower bound."
           },
           {
             "name": "to",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Exclusive period-start upper bound."
           },
           {
             "name": "asOf",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Inclusive database-recorded ingestion-time cutoff; not source publication time. Select the greatest revision recorded by this cutoff; omitted selects latest. Retraction rows remain explicit."
           },
           {
             "name": "cursor",
@@ -529,7 +535,10 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1000
             }
           }
         ]
@@ -1674,6 +1683,7 @@
             "type": "string",
             "enum": [
               "daily",
+              "weekly",
               "monthly",
               "quarterly",
               "annual"
@@ -1696,7 +1706,11 @@
           "periodStart",
           "periodEnd",
           "publishedAt",
-          "status"
+          "status",
+          "value",
+          "revisionNo",
+          "importedAt",
+          "sourceVintage"
         ],
         "properties": {
           "periodStart": {
@@ -1705,7 +1719,8 @@
           },
           "periodEnd": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "description": "Exclusive calendar boundary matching the series frequency."
           },
           "value": {
             "type": [
@@ -1714,16 +1729,87 @@
             ]
           },
           "publishedAt": {
-            "type": "string",
-            "format": "date-time"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Source publication time, nullable when unknown; never substitute retrieval time."
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "final",
+              "provisional",
+              "estimated",
+              "missing",
+              "suppressed",
+              "retracted"
+            ]
           },
           "vintage": {
             "type": "string"
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "importedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Database-assigned ingestion/knowledge time used for asOf selection."
+          },
+          "sourceVintage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "statusReason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "missing",
+                    "suppressed",
+                    "retracted"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "statusReason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "statusReason"
+              ]
+            },
+            "else": {
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        ]
       },
       "ComparisonRequest": {
         "type": "object",
@@ -1762,7 +1848,8 @@
           },
           "asOf": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Inclusive recorded ingestion-time cutoff, distinct from source publication time; resolve and pin exact selected vintages for saved analyses."
           }
         }
       },

@@ -13,12 +13,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm build && pnpm -r test && node --test scripts/*.test.mjs",
-    "test:db": "node --test db/test/*.test.mjs",
+    "test": "pnpm build && pnpm -r test && node --test scripts/*.test.mjs && node --test db/unit/*.test.mjs",
+    "test:db": "pnpm db:generate && node --test db/test/*.test.mjs",
     "openapi:generate": "pnpm --filter @wirtschaft/api openapi && pnpm --filter @wirtschaft/contracts generate",
     "openapi:check": "pnpm openapi:generate && node scripts/check-openapi.mjs",
     "db:migrate": "node db/migrate.mjs",
-    "test:compose": "bash scripts/smoke-compose.sh"
+    "test:compose": "bash scripts/smoke-compose.sh",
+    "db:generate": "prisma generate --config db/prisma.config.ts",
+    "db:validate": "prisma validate --config db/prisma.config.ts",
+    "db:seed": "node db/seed.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -28,7 +31,10 @@
     "typescript": "^5.9.3",
     "@types/node": "^22.18.0",
     "@types/pg": "^8.15.0",
-    "@apidevtools/swagger-parser": "^13.1.0"
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "prisma": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "@prisma/adapter-pg": "7.10.0"
   },
   "dependencies": {
     "pg": "^8.16.3"

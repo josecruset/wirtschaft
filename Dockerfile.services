@@ -15,6 +15,7 @@ RUN pnpm install --frozen-lockfile
 COPY apps apps
 COPY packages packages
 COPY db db
+RUN pnpm db:generate
 RUN pnpm --filter @wirtschaft/api build && pnpm --filter @wirtschaft/worker build
 RUN pnpm --filter @wirtschaft/api deploy --prod /out/api && pnpm --filter @wirtschaft/worker deploy --prod /out/worker
 
@@ -40,3 +41,7 @@ COPY --from=build --chown=node:node /out/worker/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/db ./db
 USER node
 CMD ["node", "db/migrate.mjs"]
+
+# Integration-only image; Prisma/dev tools never enter application runtime stages.
+FROM build AS db-test
+CMD ["pnpm", "test:db"]

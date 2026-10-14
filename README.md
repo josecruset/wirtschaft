@@ -2,7 +2,7 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: issue #3 bootstrap.** NestJS API readiness, React/Vite placeholder, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, migration infrastructure and CI are runnable. Catalog, imports, authentication, dashboards and formulas are future issues. The repository is private; a project license has not been selected.
+**Current implementation: bootstrap plus issue #4 database foundation.** NestJS API readiness, React/Vite placeholder, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping and CI are runnable. Catalog, imports, authentication, dashboards and formulas are future issues. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
@@ -24,7 +24,7 @@ Replace the placeholder `POSTGRES_PASSWORD` in `.env` with a locally generated, 
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it currently creates bookkeeping only, **not** `db/schema.sql`.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the two reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -44,7 +44,7 @@ Do not use `down -v` on persistent data. The worker reports `mode: idle` and doe
 | `apps/web`                                      | React/Vite German placeholder; actual API status; same-origin proxy                                                                        |
 | `apps/worker`                                   | Separate idle Node process with private readiness probe                                                                                    |
 | `packages/contracts`                            | Generated API types and health-response validator                                                                                          |
-| `db/migrate.mjs`, `db/migrations`               | Transactional, locked, checksummed migration infrastructure; no business migrations yet                                                    |
+| `db/migrate.mjs`, `db/migrations`               | Transactional paired migrations/rollback, ownership RLS and immutable observation history                                                  |
 | `openapi/generated.json`                        | Generated and validated implemented OpenAPI 3.1 contract                                                                                   |
 | `openapi/openapi.json`, `db/schema.sql`, `docs` | Original future specifications, including known review gaps; not runtime claims                                                            |
 
@@ -63,7 +63,7 @@ pnpm openapi:check
 pnpm test:compose
 ```
 
-`pnpm test` builds all packages, then runs API, worker, web, contract and Compose-policy tests. It needs the Docker Compose CLI, but not a running Docker daemon. `pnpm test:compose` builds all four application images, boots a uniquely named isolated stack using `.env.compose-test`, tests real migrations against its dedicated `wirtschaft_test` database, verifies the web proxy/assets, tests a database outage and recovery, then removes test containers/networks. Test volumes are deliberately retained; inspect them before any manual cleanup. The public fixture password is intentionally non-secret. The test web port is 18080; choose another by running `WEB_PORT=18081 pnpm test:compose` if needed.
+`pnpm test` builds all packages, then runs API, worker, web, contract and Compose-policy tests. It needs the Docker Compose CLI, but not a running Docker daemon. `pnpm test:compose` builds all four application images plus the isolated integration-test image, boots a uniquely named isolated stack using `.env.compose-test`, tests real migrations against its dedicated `wirtschaft_test` database, verifies the web proxy/assets, tests a database outage and recovery, then removes test containers/networks. Test volumes are deliberately retained; inspect them before any manual cleanup. The public fixture password is intentionally non-secret. The test web port is 18080; choose another by running `WEB_PORT=18081 pnpm test:compose` if needed.
 
 For standalone PostgreSQL integration tests, provision a **dedicated disposable** database with a name ending in `_test` and set the URL locally:
 
@@ -101,6 +101,32 @@ pnpm openapi:check
 - Failed migration: inspect the reviewed files/configuration; the batch rolls back. Applied files cannot be edited/removed and older migrations cannot be inserted retroactively. No automatic destructive rollback exists.
 - Old volumes: retain/backup their contents; changing initialization variables does not migrate existing state.
 
-Prisma integration, reviewed domain migrations and the foundation discrepancies belong to #4; no work on that issue is included here. Runtime DB credentials currently use the isolated bootstrap PostgreSQL role; separate least-privilege application and migration roles are a prerequisite before loading sensitive data or exposing authenticated features. No authentication or real data exists yet.
+The 18-table domain foundation, Prisma mapping and schema corrections are documented in [the schema review](docs/schema-review.md). Runtime DB credentials currently use the isolated bootstrap PostgreSQL role; separate least-privilege application and migration roles are a prerequisite before loading sensitive data or exposing authenticated features. No authentication or real data exists yet.
 
 See [the manual deployment procedure](docs/bootstrap-operations.md) and [the approved staging specification](docs/deployment-staging.md). No real staging inspection or deployment has been performed. Existing product/architecture documents remain specifications for subsequent issues.
+
+## Database development
+
+SQL migration pairs are the source of truth. `db/prisma/schema.prisma` maps all 18 business tables; PostgreSQL enforces checks, triggers, exclusion constraints and row policies that Prisma cannot describe fully. Do not run `prisma db push` or replace reviewed SQL with generated DDL.
+
+```sh
+pnpm db:validate
+pnpm db:generate
+# DATABASE_URL must be supplied from a protected local environment.
+pnpm db:migrate
+# Optional synthetic fixtures: requires a dedicated database ending in _dev or _test.
+SEED_FIXTURES=1 pnpm db:seed
+```
+
+Fixtures contain no accounts, secrets or official measurements. Use `DB_NAME=wirtschaft_dev` for an optional seeded local Compose environment. Production-like databases do not pass the seed guard. Repeated seeds and migrations are no-ops.
+
+Rollback is explicit, one latest named migration at a time. It can destroy data or remove security controls; use a backed-up disposable database for development. The full down/up cycle is exercised in PostgreSQL integration tests. Neither rollback nor seed is invoked by deployment/startup.
+
+```sh
+# Dedicated disposable database only; use these exact names in this order.
+node db/migrate.mjs down 0002_integrity.sql
+node db/migrate.mjs down 0001_domain.sql
+pnpm db:migrate
+```
+
+`asOf` selects by database-assigned ingestion time, not an invented publication timestamp. Source timestamps may be null; missing/suppressed/retracted measurements have a null value and reason. Query functions and revision writes use READ COMMITTED with transaction locks; exact stored vintage/revision IDs should be pinned for saved analyses. See the schema review for semantics, the draft-contract changes, ownership constraints and least-privilege role provisioning before real resource APIs.

@@ -1,6 +1,6 @@
 # Bootstrap operations and manual staging procedure
 
-Issue #3 prepares this procedure; it does not execute it. The target is the owner's **SSH alias** `staging` (`ssh staging`), not a public DNS name. Use the alias's configured SSH user without overriding it; root access is not a prerequisite. Deployment requires separate explicit authorization. No automated deploy script/workflow is installed.
+This procedure was prepared in issue #3 and updated for the issue #4 database foundation; it has not been executed on staging. The target is the owner's **SSH alias** `staging` (`ssh staging`), not a public DNS name. Use the alias's configured SSH user without overriding it; root access is not a prerequisite. Deployment requires separate explicit authorization. No automated deploy script/workflow is installed.
 
 ## Local and CI verification
 
@@ -70,6 +70,6 @@ Check web, `/api/v1/health`, `/api/v1/openapi.json` through the approved HTTPS e
 
 ## Rollback and restore
 
-For this bookkeeping-only bootstrap, restore the previously verified application image tag in protected `.env` and repeat `pull` / `up --wait` when the DB remains compatible. Do not delete volumes, reset migrations or change applied migration files. Future domain migrations need a specific reviewed rollback plan; image rollback alone is insufficient.
+For this database foundation, restore the previously verified application image tag in protected `.env` and repeat `pull` / `up --wait` only when the DB remains compatible. Rolling back `0002_integrity.sql` removes security/integrity enforcement, and `0001_domain.sql` deletes all business tables; neither is an automatic staging rollback. Do not delete volumes, reset migrations or change applied migration files. A migration rollback needs a reviewed backup/compatibility plan; image rollback alone is insufficient.
 
 For a restore drill, provision a separate empty database, never the running application's database. Set `RESTORE_DATABASE_URL` and use `pg_restore --exit-on-error --no-owner --no-acl --dbname "$RESTORE_DATABASE_URL" "$BACKUP_FILE"`. Verify ledger, counts and health before considering any replacement of existing state. A real restore/replacement needs an explicit downtime/rollback decision and separate authorization.
