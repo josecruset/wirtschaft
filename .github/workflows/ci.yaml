@@ -1,0 +1,44 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: wirtschaft
+          POSTGRES_PASSWORD: fixture-only-not-a-secret
+          POSTGRES_DB: wirtschaft_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U wirtschaft -d wirtschaft_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://wirtschaft:fixture-only-not-a-secret@127.0.0.1:5432/wirtschaft_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm openapi:check
+      - run: git diff --exit-code -- openapi/generated.json packages/contracts/src/generated.ts
+      - run: pnpm test:db
+      - run: pnpm test:compose

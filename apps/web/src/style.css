@@ -1,0 +1,35 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #172b3a;
+  background: #f3f6f8;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 5rem);
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.15;
+  max-width: 18ch;
+}
+.eyebrow {
+  color: #21675d;
+  font-weight: 700;
+}
+section {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid #d0dde4;
+  border-radius: 0.6rem;
+}
+h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
