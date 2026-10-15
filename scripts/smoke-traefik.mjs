@@ -110,7 +110,7 @@ try {
     "--name",
     proxy,
     "--user",
-    "0",
+    e.APP_UID + ":" + e.APP_GID,
     "--network",
     network,
     "--publish",
@@ -181,7 +181,8 @@ try {
   assert.equal(
     ready,
     true,
-    "Traefik must load the production fragment with real TLS/auth",
+    "Traefik must load the production fragment with real TLS/auth: " +
+      (ready ? "ready" : docker(e, ["logs", proxy]).slice(-4096)),
   );
   for (const path of [
     "/",
