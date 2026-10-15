@@ -116,6 +116,7 @@ export class StatisticsService {
       sourceVintage?: string;
     }[],
     bounds: { from: string; to: string; asOf?: string },
+    reviewed = false,
   ) {
     await this.database.assertPublicRole().catch(() => {
       throw new ServiceUnavailableException();
@@ -165,7 +166,22 @@ export class StatisticsService {
               observations,
             });
           }
-          return { inputs, snapshotAt: snapshot!.cutoff };
+          const semantics = reviewed
+            ? Object.fromEntries(
+                (
+                  await tx.$queryRawUnsafe<
+                    {
+                      series_id: string;
+                      metadata: import("../formulas/model").Semantics;
+                    }[]
+                  >(
+                    "SELECT series_id,metadata FROM public_series_semantics WHERE series_id=ANY($1::uuid[])",
+                    selections.map((s) => s.seriesId),
+                  )
+                ).map((r) => [r.series_id, r.metadata]),
+              )
+            : {};
+          return { inputs, snapshotAt: snapshot!.cutoff, semantics };
         },
         {
           isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead,

@@ -1,3 +1,5 @@
+import { CrossAnalysisService } from "../cross-analysis/service";
+import { sharedAnalysis } from "../cross-analysis/model";
 import { exportRows, csv, xlsx } from "../formulas/export";
 import { replayEvidence, sharedFormulaResult } from "../formulas/manifest";
 import { FormulaService } from "../formulas/service";
@@ -21,6 +23,7 @@ export class DashboardService {
     private readonly statistics: StatisticsService,
     private readonly database?: DashboardDatabase,
     private readonly formulas?: FormulaService,
+    private readonly analysis?: CrossAnalysisService,
   ) {}
   private db() {
     if (!this.database) throw new ServiceUnavailableException();
@@ -66,9 +69,11 @@ export class DashboardService {
           ...(result
             ? {
                 result:
-                  shared && JSON.parse(result).kind === "derived"
-                    ? sharedFormulaResult(JSON.parse(result))
-                    : JSON.parse(result),
+                  shared && JSON.parse(result).kind === "analysis"
+                    ? sharedAnalysis(JSON.parse(result))
+                    : shared && JSON.parse(result).kind === "derived"
+                      ? sharedFormulaResult(JSON.parse(result))
+                      : JSON.parse(result),
               }
             : {}),
         };
@@ -136,7 +141,11 @@ export class DashboardService {
           const key = canonical(tile.request);
           let payload = capturedByRequest.get(key);
           if (!payload) {
-            if ("kind" in tile.request) {
+            if ("kind" in tile.request && tile.request.kind === "analysis") {
+              if (!this.analysis) throw new ServiceUnavailableException();
+              payload = (await this.analysis.capture(tile.request, session))
+                .text;
+            } else if ("kind" in tile.request) {
               if (!this.formulas) throw new ServiceUnavailableException();
               payload = (await this.formulas.capture(session, tile.request))
                 .text;

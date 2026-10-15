@@ -1,3 +1,6 @@
+import { CrossAnalysisController } from "./cross-analysis/controller";
+import { CrossAnalysisService } from "./cross-analysis/service";
+import { analysisSchemas } from "./cross-analysis/openapi";
 import { FormulaController } from "./formulas/controller";
 import { FormulaDatabase } from "./formulas/database";
 import { FormulaService } from "./formulas/service";
@@ -114,6 +117,7 @@ export async function createApp(
       HealthController,
       StatisticsController,
       ComparisonController,
+      CrossAnalysisController,
       OpenApiController,
       FormulaController,
       DashboardController,
@@ -121,6 +125,15 @@ export async function createApp(
     ],
     providers: [
       StatisticsService,
+      {
+        provide: CrossAnalysisService,
+        inject: [StatisticsService, AuthService, FormulaService],
+        useFactory: (
+          stats: StatisticsService,
+          auth: AuthService,
+          formulas: FormulaService,
+        ) => new CrossAnalysisService(stats, auth, formulas),
+      },
       {
         provide: FormulaDatabase,
         useFactory: () =>
@@ -153,13 +166,15 @@ export async function createApp(
           StatisticsService,
           DashboardDatabase,
           FormulaService,
+          CrossAnalysisService,
         ],
         useFactory: (
           auth: AuthService,
           stats: StatisticsService,
           db?: DashboardDatabase,
           formulas?: FormulaService,
-        ) => new DashboardService(auth, stats, db, formulas),
+          analysis?: CrossAnalysisService,
+        ) => new DashboardService(auth, stats, db, formulas, analysis),
       },
       {
         provide: ManifestDatabase,
@@ -331,17 +346,33 @@ export function createDocument(app: Awaited<ReturnType<typeof createApp>>) {
       then: { properties: { value: { type: "null" } } },
     },
   ];
-  Object.assign(schemas, structuredClone(formulaSchemas));
+  Object.assign(
+    schemas,
+    structuredClone(formulaSchemas),
+    structuredClone(analysisSchemas),
+  );
   const ref = (name: string) => ({ $ref: "#/components/schemas/" + name });
   for (const name of ["DashboardTileInputDto", "DashboardTileDto"])
     (schemas[name]!.properties as Record<string, unknown>).request = {
-      oneOf: [ref("ComparisonRequestDto"), ref("FormulaRequest")],
+      oneOf: [
+        ref("ComparisonRequestDto"),
+        ref("FormulaRequest"),
+        ref("AnalysisRequest"),
+      ],
     };
   (schemas.DashboardTileDto!.properties as Record<string, unknown>).result = {
-    oneOf: [ref("ComparisonResponseDto"), ref("FormulaResult")],
+    oneOf: [
+      ref("ComparisonResponseDto"),
+      ref("FormulaResult"),
+      ref("AnalysisResult"),
+    ],
   };
   (schemas.SharedTileDto!.properties as Record<string, unknown>).result = {
-    oneOf: [ref("ComparisonResponseDto"), ref("SharedFormulaResult")],
+    oneOf: [
+      ref("ComparisonResponseDto"),
+      ref("SharedFormulaResult"),
+      ref("SharedAnalysisResult"),
+    ],
   };
   return document;
 }

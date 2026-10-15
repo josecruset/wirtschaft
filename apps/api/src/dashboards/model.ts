@@ -1,3 +1,4 @@
+import { parseAnalysis, type AnalysisRequest } from "../cross-analysis/model";
 import { parseFormulaRequest, type FormulaRequest } from "../formulas/manifest";
 import { BadRequestException } from "@nestjs/common";
 import { parseComparison, type ComparisonRequest } from "../analysis/model";
@@ -7,7 +8,7 @@ export interface Tile {
   title: string;
   chartType: "line" | "table";
   layout: { x: number; y: number; w: number; h: number };
-  request: ComparisonRequest | FormulaRequest;
+  request: ComparisonRequest | FormulaRequest | AnalysisRequest;
   manifestId?: string;
   state?: "available" | "unavailable";
   payload?: string;
@@ -84,7 +85,9 @@ export function configuration(raw: unknown) {
       layout,
       request:
         t.request && typeof t.request === "object" && "kind" in t.request
-          ? parseFormulaRequest(t.request)
+          ? (t.request as { kind: unknown }).kind === "analysis"
+            ? parseAnalysis(t.request)
+            : parseFormulaRequest(t.request)
           : parseComparison(t.request),
       ...(t.manifestId !== undefined
         ? { manifestId: uuid(String(t.manifestId)) }

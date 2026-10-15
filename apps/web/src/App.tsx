@@ -1,3 +1,5 @@
+import { CrossExplorer } from "./CrossExplorer";
+import type { AnalysisRequest } from "./AnalysisChart";
 import { CorrelationPanel } from "./CorrelationPanel";
 import { Formulas, type FormulaRequest } from "./Formulas";
 import { useEffect, useState } from "react";
@@ -69,6 +71,12 @@ export function App() {
   );
 }
 export function Explorer() {
+  const [workflow, setWorkflow] = useState("comparison");
+  const [analysisCandidate, setAnalysisCandidate] =
+    useState<AnalysisRequest | null>(null);
+  const [analysisEdit, setAnalysisEdit] = useState<AnalysisRequest | null>(
+    null,
+  );
   const [userId, setUserId] = useState<string | null>(null);
   const [config, setConfig] =
     useState<ChartConfiguration>(initialConfiguration);
@@ -99,6 +107,8 @@ export function Explorer() {
       requestJson<Comparison>("/analysis/compare", signal, submitted!),
   });
   const update = (patch: Partial<ChartConfiguration>) => {
+    setAnalysisEdit(null);
+    setAnalysisCandidate(null);
     setConfig((c) => ({ ...c, ...patch }));
     setSubmitted(null);
   };
@@ -125,7 +135,11 @@ export function Explorer() {
           Reihe behält ihre Definition, Quelle und Revision.
         </p>
       </div>
-      <div className="workspace">
+      <div
+        className={
+          workflow === "analysis" ? "workspace cross-workspace" : "workspace"
+        }
+      >
         <section className="catalog" aria-labelledby="catalog-title">
           <div className="section-heading">
             <h2 id="catalog-title">1 · Reihen entdecken</h2>
@@ -302,185 +316,225 @@ export function Explorer() {
         <section className="configuration" aria-labelledby="config-title">
           <h2 id="config-title">2 · Vergleich konfigurieren</h2>
           <p>
-            Wählen Sie 2 bis 8 Reihen. Gleiche Definition, Methodik, Einheit,
-            Frequenz, Zeitzone und Bereinigung sind erforderlich.
+            {workflow === "comparison"
+              ? "Wählen Sie 2 bis 8 Reihen. Gleiche Definition, Methodik, Einheit, Frequenz, Zeitzone und Bereinigung sind erforderlich."
+              : "Kombinieren Sie 2 bis 8 Messreihen oder eigene Formelversionen. Einheiten, Kalender und Aussagegrenzen werden je Analysemodus geprüft."}
           </p>
-          <ol className="selected-series">
-            {config.series.map((s, i) => (
-              <li key={s.seriesId}>
-                <span>
-                  {selected[s.seriesId]
-                    ? seriesLabel(selected[s.seriesId]!)
-                    : s.seriesId}
-                </span>
-                <button
-                  aria-label={`Reihe ${i + 1} entfernen`}
-                  onClick={() => remove(s.seriesId)}
-                >
-                  Entfernen
-                </button>
-                <details>
-                  <summary>Exakte Revision wählen (optional)</summary>
-                  <label>
-                    Revision für Reihe {i + 1}
-                    <input
-                      type="number"
-                      min={1}
-                      max={2147483647}
-                      disabled={!!config.asOf}
-                      value={s.revisionNo ?? ""}
-                      onChange={(e) =>
-                        update({
-                          series: config.series.map((old, index) =>
-                            index !== i
-                              ? old
-                              : {
-                                  seriesId: old.seriesId,
-                                  ...(e.target.value
-                                    ? { revisionNo: Number(e.target.value) }
-                                    : {}),
-                                },
-                          ),
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Vintage für Reihe {i + 1}
-                    <input
-                      maxLength={200}
-                      disabled={!!config.asOf}
-                      value={s.sourceVintage ?? ""}
-                      onChange={(e) =>
-                        update({
-                          series: config.series.map((old, index) =>
-                            index !== i
-                              ? old
-                              : {
-                                  seriesId: old.seriesId,
-                                  ...(e.target.value
-                                    ? { sourceVintage: e.target.value }
-                                    : {}),
-                                },
-                          ),
-                        })
-                      }
-                    />
-                  </label>
-                </details>
-              </li>
-            ))}
-          </ol>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(comparisonRequest(config));
-            }}
-          >
-            <div className="filters">
-              <label>
-                Von (inklusive)
-                <input
-                  required
-                  type="date"
-                  value={config.from}
-                  onChange={(e) => update({ from: e.target.value })}
-                />
-              </label>
-              <label>
-                Bis (exklusive)
-                <input
-                  required
-                  type="date"
-                  min={config.from}
-                  value={config.to}
-                  onChange={(e) => update({ to: e.target.value })}
-                />
-              </label>
-            </div>
-            <label>
-              Darstellung
-              <select
-                value={config.mode ?? "level"}
-                onChange={(e) => {
-                  const rest = { ...config };
-                  delete rest.basePeriod;
-                  setConfig({
-                    ...rest,
-                    mode: e.target.value as "level" | "index",
-                    ...(e.target.value === "index"
-                      ? { basePeriod: config.from }
-                      : {}),
-                  });
-                  setSubmitted(null);
-                }}
-              >
-                <option value="level">
-                  Originalniveau (gleiche Einheit und Indexbasis)
-                </option>
-                <option value="index">
-                  Gemeinsame Indexbasis = 100 (berechnet)
-                </option>
-              </select>
-            </label>
-            {config.mode === "index" && (
-              <label>
-                Basisperiodenbeginn
-                <input
-                  required
-                  type="date"
-                  min={config.from}
-                  max={config.to}
-                  value={config.basePeriod ?? ""}
-                  onChange={(e) => update({ basePeriod: e.target.value })}
-                />
-              </label>
-            )}
-            <label>
-              Datenstand asOf (UTC oder Offset, optional)
-              <input
-                value={config.asOf ?? ""}
-                maxLength={35}
-                placeholder="2026-10-14T12:00:00Z"
-                onChange={(e) =>
-                  update({
-                    asOf: e.target.value || undefined,
-                    series: config.series.map((s) => ({
-                      seriesId: s.seriesId,
-                    })),
-                  })
-                }
-              />
-            </label>
-            <p className="muted">
-              Leer: letzte bekannte Revision. Datenstand bezeichnet die Aufnahme
-              in dieses System, nicht das amtliche Veröffentlichungs- oder
-              Commitdatum. Ein Zeitstempel allein fixiert keinen
-              reproduzierbaren Vergleich.
-            </p>
-            <label>
-              Ansicht
-              <select
-                value={config.chartType}
-                onChange={(e) => {
-                  const chartType = e.currentTarget.value as "line" | "table";
-                  setConfig((c) => ({ ...c, chartType }));
-                }}
-              >
-                <option value="line">Liniendiagramm und Tabelle</option>
-                <option value="table">Nur Tabelle</option>
-              </select>
-            </label>
-            <button
-              className="primary"
-              disabled={config.series.length < 2 || comparison.isFetching}
-              type="submit"
+          {workflow === "comparison" && (
+            <ol className="selected-series">
+              {config.series.map((s, i) => (
+                <li key={s.seriesId}>
+                  <span>
+                    {selected[s.seriesId]
+                      ? seriesLabel(selected[s.seriesId]!)
+                      : s.seriesId}
+                  </span>
+                  <button
+                    aria-label={`Reihe ${i + 1} entfernen`}
+                    onClick={() => remove(s.seriesId)}
+                  >
+                    Entfernen
+                  </button>
+                  <details>
+                    <summary>Exakte Revision wählen (optional)</summary>
+                    <label>
+                      Revision für Reihe {i + 1}
+                      <input
+                        type="number"
+                        min={1}
+                        max={2147483647}
+                        disabled={!!config.asOf}
+                        value={s.revisionNo ?? ""}
+                        onChange={(e) =>
+                          update({
+                            series: config.series.map((old, index) =>
+                              index !== i
+                                ? old
+                                : {
+                                    seriesId: old.seriesId,
+                                    ...(e.target.value
+                                      ? { revisionNo: Number(e.target.value) }
+                                      : {}),
+                                  },
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Vintage für Reihe {i + 1}
+                      <input
+                        maxLength={200}
+                        disabled={!!config.asOf}
+                        value={s.sourceVintage ?? ""}
+                        onChange={(e) =>
+                          update({
+                            series: config.series.map((old, index) =>
+                              index !== i
+                                ? old
+                                : {
+                                    seriesId: old.seriesId,
+                                    ...(e.target.value
+                                      ? { sourceVintage: e.target.value }
+                                      : {}),
+                                  },
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  </details>
+                </li>
+              ))}
+            </ol>
+          )}
+          <label>
+            Arbeitsweise
+            <select
+              value={workflow}
+              onChange={(e) => {
+                setWorkflow(e.target.value);
+                setSubmitted(null);
+                setAnalysisCandidate(null);
+              }}
             >
-              {comparison.isFetching
-                ? "Vergleich wird berechnet …"
-                : "Vergleich anzeigen"}
-            </button>
-          </form>
+              <option value="comparison">
+                Konservativer Vergleich · gleiche Kennzahl
+              </option>
+              <option value="analysis">
+                Fachübergreifende Analyse · frei kombinieren
+              </option>
+            </select>
+          </label>
+          {workflow === "analysis" ? (
+            <CrossExplorer
+              key={String(userId)}
+              selected={config.series}
+              metadata={Object.fromEntries(
+                [
+                  ...(series.data?.pages.flatMap((p) => p.items) ?? []),
+                  ...Object.values(selected),
+                ].map((s) => [s.id, s]),
+              )}
+              from={config.from}
+              to={config.to}
+              authenticated={userId !== null}
+              onCandidate={setAnalysisCandidate}
+              edit={analysisEdit}
+              onRemoveMeasurement={remove}
+            />
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmitted(comparisonRequest(config));
+              }}
+            >
+              <div className="filters">
+                <label>
+                  Von (inklusive)
+                  <input
+                    required
+                    type="date"
+                    value={config.from}
+                    onChange={(e) => update({ from: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Bis (exklusive)
+                  <input
+                    required
+                    type="date"
+                    min={config.from}
+                    value={config.to}
+                    onChange={(e) => update({ to: e.target.value })}
+                  />
+                </label>
+              </div>
+              <label>
+                Darstellung
+                <select
+                  value={config.mode ?? "level"}
+                  onChange={(e) => {
+                    const rest = { ...config };
+                    delete rest.basePeriod;
+                    setConfig({
+                      ...rest,
+                      mode: e.target.value as "level" | "index",
+                      ...(e.target.value === "index"
+                        ? { basePeriod: config.from }
+                        : {}),
+                    });
+                    setSubmitted(null);
+                  }}
+                >
+                  <option value="level">
+                    Originalniveau (gleiche Einheit und Indexbasis)
+                  </option>
+                  <option value="index">
+                    Gemeinsame Indexbasis = 100 (berechnet)
+                  </option>
+                </select>
+              </label>
+              {config.mode === "index" && (
+                <label>
+                  Basisperiodenbeginn
+                  <input
+                    required
+                    type="date"
+                    min={config.from}
+                    max={config.to}
+                    value={config.basePeriod ?? ""}
+                    onChange={(e) => update({ basePeriod: e.target.value })}
+                  />
+                </label>
+              )}
+              <label>
+                Datenstand asOf (UTC oder Offset, optional)
+                <input
+                  value={config.asOf ?? ""}
+                  maxLength={35}
+                  placeholder="2026-10-14T12:00:00Z"
+                  onChange={(e) =>
+                    update({
+                      asOf: e.target.value || undefined,
+                      series: config.series.map((s) => ({
+                        seriesId: s.seriesId,
+                      })),
+                    })
+                  }
+                />
+              </label>
+              <p className="muted">
+                Leer: letzte bekannte Revision. Datenstand bezeichnet die
+                Aufnahme in dieses System, nicht das amtliche Veröffentlichungs-
+                oder Commitdatum. Ein Zeitstempel allein fixiert keinen
+                reproduzierbaren Vergleich.
+              </p>
+              <label>
+                Ansicht
+                <select
+                  value={config.chartType}
+                  onChange={(e) => {
+                    const chartType = e.currentTarget.value as "line" | "table";
+                    setConfig((c) => ({ ...c, chartType }));
+                  }}
+                >
+                  <option value="line">Liniendiagramm und Tabelle</option>
+                  <option value="table">Nur Tabelle</option>
+                </select>
+              </label>
+              <button
+                className="primary"
+                disabled={config.series.length < 2 || comparison.isFetching}
+                type="submit"
+              >
+                {comparison.isFetching
+                  ? "Vergleich wird berechnet …"
+                  : "Vergleich anzeigen"}
+              </button>
+            </form>
+          )}
         </section>
       </div>
       {comparison.error && submitted && (
@@ -495,23 +549,24 @@ export function Explorer() {
           Öffentliche Daten und Vergleichsregeln werden geprüft …
         </p>
       )}
-      {comparison.data && submitted ? (
-        <ComparisonChart
-          key={JSON.stringify(submitted)}
-          result={comparison.data}
-          chartType={config.chartType}
-        />
-      ) : (
-        !comparison.isFetching && (
-          <section className="empty-chart">
-            <h2>Ihr Vergleich beginnt mit der Auswahl</h2>
-            <p>
-              Fügen Sie mindestens zwei veröffentlichte Reihen hinzu. Die API
-              prüft ihre Vergleichbarkeit; fehlende Werte bleiben sichtbar.
-            </p>
-          </section>
-        )
-      )}
+      {workflow === "comparison" &&
+        (comparison.data && submitted ? (
+          <ComparisonChart
+            key={JSON.stringify(submitted)}
+            result={comparison.data}
+            chartType={config.chartType}
+          />
+        ) : (
+          !comparison.isFetching && (
+            <section className="empty-chart">
+              <h2>Ihr Vergleich beginnt mit der Auswahl</h2>
+              <p>
+                Fügen Sie mindestens zwei veröffentlichte Reihen hinzu. Die API
+                prüft ihre Vergleichbarkeit; fehlende Werte bleiben sichtbar.
+              </p>
+            </section>
+          )
+        ))}
       {comparison.data && submitted && (
         <CorrelationPanel
           key={"correlation:" + JSON.stringify(submitted)}
@@ -525,6 +580,28 @@ export function Explorer() {
         from={config.from}
         to={config.to}
         candidate={comparison.data && submitted ? submitted : null}
+        analysisCandidate={analysisCandidate}
+        onEditAnalysis={(r) => {
+          setWorkflow("analysis");
+          setConfig((c) => ({
+            ...c,
+            series: r.inputs.flatMap((i) =>
+              "seriesId" in i
+                ? [
+                    {
+                      seriesId: i.seriesId,
+                      ...(i.revisionNo ? { revisionNo: i.revisionNo } : {}),
+                      ...(i.sourceVintage
+                        ? { sourceVintage: i.sourceVintage }
+                        : {}),
+                    },
+                  ]
+                : [],
+            ),
+          }));
+          setAnalysisEdit(r);
+          setAnalysisCandidate(null);
+        }}
         onEdit={(c) => {
           setConfig(c);
           setSubmitted(null);
@@ -545,12 +622,16 @@ function PersonalWorkspace({
   to,
   candidate,
   onEdit,
+  analysisCandidate,
+  onEditAnalysis,
 }: {
   authenticated: boolean;
   series: Series[];
   from: string;
   to: string;
   candidate: ComparisonRequest | null;
+  analysisCandidate: AnalysisRequest | null;
+  onEditAnalysis: (r: AnalysisRequest) => void;
   onEdit: (c: ChartConfiguration) => void;
 }) {
   const [formulaCandidate, setFormulaCandidate] =
@@ -568,6 +649,8 @@ function PersonalWorkspace({
         authenticated={authenticated}
         candidate={candidate}
         formulaCandidate={formulaCandidate}
+        analysisCandidate={analysisCandidate}
+        onEditAnalysis={onEditAnalysis}
         onEdit={onEdit}
       />
     </>

@@ -34,3 +34,7 @@ Framework and container deployment **approach** are approved, but no containers,
 ## Implemented formula extension (issue #10)
 
 A separate formula capability LOGIN/pool and NOLOGIN executor own bounded version operations. The pure Decimal.js AST engine uses exact owned dependency versions and reviewed unit semantics. Manifest format 2 pins observations, definitions and execution profile; format 1 replay remains supported. Dashboard saves atomically retain evidence/version references. Sharing explicitly approves redacted results, while definitions remain private. Exports read authorized pinned revisions and emit bounded quoted CSV or text-only XLSX. See [the formula architecture and operational limits](formulas-and-exports.md) and migration 0008; the draft schema alone does not describe these runtime guarantees. No issue #17 alignment/scatter or deployment is included.
+
+## Implemented cross-domain extension (issue #17)
+
+A separate bounded analysis engine and `/analysis/explore` route preserve the original conservative comparison/correlation contracts. Explicit alignment, axes, normalization, signed lag and exact formula-v1 dependencies are frozen with original observations in format-3 manifests. Migration 0009 extends existing owner capabilities and a public-only reviewed-semantics projection; no observation history is rewritten. See [cross-domain analysis](cross-domain-analysis.md) for statistical policy, replay, security and limits.

@@ -32,6 +32,7 @@ test("generated public contract preserves health and exact decimal/revision meta
       "/api/v1/series/{seriesId}/observations",
       "/api/v1/analysis/compare",
       "/api/v1/analysis/correlation",
+      "/api/v1/analysis/explore",
       "/api/v1/formulas",
       "/api/v1/formulas/preview",
       "/api/v1/formulas/{id}",

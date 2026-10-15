@@ -2,7 +2,7 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: public statistics/comparison, verified accounts, immutable observation manifests, personal versioned dashboards, safe versioned formulas and CSV/XLSX export.** NestJS API, React/Vite explorer/editor, PostgreSQL, bounded Eurostat HICP importer, generated OpenAPI 3.1/types and CI are runnable. Anonymous public access remains available; persistent resources use independently restricted, owner-scoped capabilities. Read [the formula/export guide](docs/formulas-and-exports.md) for execution rules, immutable replay, permissions, quotas and limitations. The repository is private; a project license has not been selected.
+**Current implementation: public statistics/comparison, verified accounts, immutable observation manifests, personal versioned dashboards, safe versioned formulas, explicit cross-domain analysis/scatter/dual axes and CSV/XLSX export.** NestJS API, React/Vite explorer/editor, PostgreSQL, bounded Eurostat HICP importer, generated OpenAPI 3.1/types and CI are runnable. Anonymous public access remains available; persistent resources use independently restricted, owner-scoped capabilities. Read [the formula/export guide](docs/formulas-and-exports.md) for execution rules, immutable replay, permissions, quotas and limitations. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
@@ -24,7 +24,7 @@ Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`,
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the eight reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the nine reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -163,3 +163,5 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2
 Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents all implemented catalog, comparison/correlation, account, dashboard/sharing, formula and export routes, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Verified accounts, immutable manifests and saved dashboards/formulas are implemented; see their linked guides for permission and retention limits.
 
 Personal multi-chart dashboards, immutable configuration revisions, owner-bound manifests and reviewed public/token shares are implemented in issue #9. See [saved dashboards, bounds and retention](docs/saved-dashboards.md).
+
+Issue #17 adds freely configured cross-domain analysis, scatterplots, explicit dual axes, normalization, target-calendar lag and conservative reviewed stock/flow frequency alignment. See [the analytical workflow, persistence and statistical limits](docs/cross-domain-analysis.md). Existing same-indicator comparison/correlation rules are unchanged. Synthetic cross-domain fixtures are test-only; no additional live-source coverage or staging deployment is implied.

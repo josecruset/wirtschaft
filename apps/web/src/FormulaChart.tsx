@@ -14,7 +14,7 @@ function expression(e: components["schemas"]["FormulaExpr"]): string {
     return `rebase(${expression(e.value)}, ${e.basePeriod}=100)`;
   return `${e.op}(${expression(e.left)}, ${expression(e.right)})`;
 }
-function OriginalValues({
+export function OriginalValues({
   observations,
 }: {
   observations: components["schemas"]["ObservationDto"][];

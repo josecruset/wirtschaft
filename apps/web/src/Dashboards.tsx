@@ -1,3 +1,4 @@
+import type { AnalysisRequest } from "./AnalysisChart";
 import { useEffect, useState } from "react";
 import type { components } from "@wirtschaft/contracts";
 import { csrf } from "./Account";
@@ -168,10 +169,14 @@ export function Dashboards({
   candidate,
   onEdit,
   formulaCandidate,
+  analysisCandidate,
+  onEditAnalysis,
 }: {
   authenticated: boolean;
   candidate: ComparisonRequest | null;
   formulaCandidate?: FormulaRequest | null;
+  analysisCandidate?: AnalysisRequest | null;
+  onEditAnalysis?: (r: AnalysisRequest) => void;
   onEdit: (config: ChartConfiguration) => void;
 }) {
   const [list, setList] = useState<Listing | null>(null),
@@ -451,6 +456,40 @@ export function Dashboards({
           >
             Berechnete Formel zum Dashboard hinzufügen
           </button>
+          <button
+            disabled={
+              historical || busy || !analysisCandidate || doc.charts.length >= 8
+            }
+            onClick={() => {
+              if (!analysisCandidate) return;
+              setDoc((d) =>
+                d
+                  ? {
+                      ...d,
+                      charts: [
+                        ...d.charts,
+                        {
+                          id: crypto.randomUUID(),
+                          title: "Fachübergreifende Analyse",
+                          chartType: "line",
+                          layout: {
+                            x: 0,
+                            y: Math.min(100, d.charts.length * 4),
+                            w: 12,
+                            h: 4,
+                          },
+                          request: analysisCandidate,
+                          state: "unavailable",
+                        },
+                      ],
+                    }
+                  : d,
+              );
+              setReviewed(false);
+            }}
+          >
+            Analyse zum Dashboard hinzufügen
+          </button>
           <div className="dashboard-grid">
             {doc.charts.map((t, i) => (
               <article
@@ -510,16 +549,46 @@ export function Dashboards({
                   ))}
                 </div>
                 <button
-                  disabled={historical || busy || "kind" in t.request}
+                  disabled={
+                    historical ||
+                    busy ||
+                    ("kind" in t.request && t.request.kind !== "analysis")
+                  }
                   onClick={() => {
-                    if ("kind" in t.request) return;
+                    if ("kind" in t.request) {
+                      if (t.request.kind === "analysis")
+                        onEditAnalysis?.(t.request);
+                      return;
+                    }
                     onEdit({ ...t.request, chartType: t.chartType });
                     setReplaceId(t.id);
                   }}
                 >
                   Vergleich Diagramm {i + 1} bearbeiten
                 </button>
-                {"kind" in t.request && (
+                {"kind" in t.request && t.request.kind === "analysis" && (
+                  <button
+                    disabled={historical || busy || !analysisCandidate}
+                    onClick={() => {
+                      if (!analysisCandidate) return;
+                      const changed = { ...t, request: analysisCandidate };
+                      delete changed.manifestId;
+                      delete changed.result;
+                      delete changed.checksum;
+                      changed.state = "unavailable";
+                      setDoc({
+                        ...doc,
+                        charts: doc.charts.map((old) =>
+                          old.id === t.id ? changed : old,
+                        ),
+                      });
+                      setReviewed(false);
+                    }}
+                  >
+                    Neue Analyse in Diagramm {i + 1} übernehmen
+                  </button>
+                )}
+                {"kind" in t.request && t.request.kind === "formula" && (
                   <button
                     disabled={historical || busy || !formulaCandidate}
                     onClick={() => {

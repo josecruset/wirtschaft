@@ -43,6 +43,7 @@ test("anonymous health probes PostgreSQL and matches generated OpenAPI 3.1", asy
           "/api/v1/series/{seriesId}/observations",
           "/api/v1/analysis/compare",
           "/api/v1/analysis/correlation",
+          "/api/v1/analysis/explore",
           "/api/v1/formulas",
           "/api/v1/formulas/preview",
           "/api/v1/formulas/{id}",
