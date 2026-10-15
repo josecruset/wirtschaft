@@ -94,6 +94,9 @@ is an optional **Nginx http-context template**, not a replacement for an unknown
 host proxy. For Traefik/Caddy/another proxy, translate the same invariants after
 inventory and review; do not install a competing proxy. Render with
 `node deployment/proxy.mjs <reviewed-input.json> <external-output.conf>`.
+For an existing container-Traefik file provider, the optional
+[dedicated-network variant](traefik-staging.md) removes all host ports and
+disables Docker discovery; it preserves the host-Nginx default.
 Inputs: explicit `httpListen`, `httpsListen`, `certificate`, `certificateKey`,
 `authFile`, `upstreamPort`. Paths must be absolute and contain no directives.
 Test with the actual selected proxy's configuration validator before reload.

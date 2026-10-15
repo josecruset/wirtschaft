@@ -175,6 +175,8 @@ The shared importer supports Eurostat monthly unemployment (SA/NSA), annual Jan-
 Use [the staging guide](docs/deployment-staging.md) and
 [operator sequence](docs/bootstrap-operations.md). `compose.staging.yaml` is now
 standalone; do not merge it with the development manifest.
+For an existing container-Traefik proxy, see the optional
+[dedicated-network integration](docs/traefik-staging.md).
 `pnpm test:staging` runs local isolated HTTPS/backup/restore checks after the
 ordinary Compose images have been built. No SSH or deployment workflow is added.
 The target origin is wirtschaft.cruset.com; infrastructure remains unverified.

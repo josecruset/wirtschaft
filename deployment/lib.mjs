@@ -70,6 +70,7 @@ export async function configuration(path, { files = true } = {}) {
     "BACKUP_DIR",
     "BACKUP_KEY_FILE",
     ...roleKeys.map((n) => n + "_DB_USER"),
+    ...(Object.hasOwn(e, "PROXY_MODE") ? ["PROXY_MODE"] : []),
   ];
   ensure(
     Object.keys(e).length === allowed.length &&
@@ -96,10 +97,16 @@ export async function configuration(path, { files = true } = {}) {
       "Non-root UID/GID required",
     );
   ensure(
-    /^\d+$/.test(e.STAGING_WEB_PORT) &&
-      Number(e.STAGING_WEB_PORT) >= 1024 &&
-      Number(e.STAGING_WEB_PORT) <= 65535,
-    "Reviewed unprivileged loopback port required",
+    ["nginx", "traefik"].includes(e.PROXY_MODE ?? "nginx"),
+    "Explicit supported proxy mode required",
+  );
+  ensure(
+    e.PROXY_MODE === "traefik"
+      ? e.STAGING_WEB_PORT === "0"
+      : /^\d+$/.test(e.STAGING_WEB_PORT) &&
+          Number(e.STAGING_WEB_PORT) >= 1024 &&
+          Number(e.STAGING_WEB_PORT) <= 65535,
+    "Reviewed loopback port required; Traefik mode requires unused sentinel 0",
   );
   for (const n of [
     "DB_USER",
@@ -197,6 +204,9 @@ export function compose(e, args) {
     "/dev/null",
     "-f",
     resolve(ROOT, "compose.staging.yaml"),
+    ...(e.PROXY_MODE === "traefik"
+      ? ["-f", resolve(ROOT, "compose.staging.traefik.yaml")]
+      : []),
     ...args,
   ];
 }

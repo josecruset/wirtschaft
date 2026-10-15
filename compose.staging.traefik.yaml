@@ -1,0 +1,24 @@
+# Use ONLY together with compose.staging.yaml and PROXY_MODE=traefik.
+# No Docker discovery: the reviewed file-provider route addresses the dedicated alias.
+services:
+  db:
+    labels: { traefik.enable: "false" }
+  migrate:
+    labels: { traefik.enable: "false" }
+  api:
+    labels: { traefik.enable: "false" }
+  worker:
+    labels: { traefik.enable: "false" }
+  importer:
+    labels: { traefik.enable: "false" }
+  web:
+    ports: !reset []
+    labels: { traefik.enable: "false" }
+    networks:
+      edge:
+        aliases: ["${COMPOSE_PROJECT_NAME:?Select reviewed project}-web"]
+      backend: {}
+networks:
+  edge:
+    external: true
+    name: "${COMPOSE_PROJECT_NAME:?Select reviewed project}-proxy"

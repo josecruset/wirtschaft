@@ -61,6 +61,7 @@ export async function deploymentPlan(env) {
     phase: "A",
     commit: e.RELEASE_SHA,
     project: e.COMPOSE_PROJECT_NAME,
+    proxy: e.PROXY_MODE ?? "nginx",
     origin: "https://wirtschaft.cruset.com",
     gates: [
       "Phase B: separate owner authorization before even read-only ssh staging inventory",
