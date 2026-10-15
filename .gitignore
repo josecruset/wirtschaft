@@ -3,6 +3,7 @@ dist/
 coverage/
 .env
 .env.*
+!.env.staging.example
 !.env.example
 !.env.compose-test
 *.log
@@ -10,3 +11,7 @@ coverage/
 
 test-results/
 playwright-report/
+
+*.wbackup
+*.key
+*.pem

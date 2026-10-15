@@ -169,3 +169,12 @@ Issue #17 adds freely configured cross-domain analysis, scatterplots, explicit d
 ## Verified official source expansion (#25)
 
 The shared importer supports Eurostat monthly unemployment (SA/NSA), annual Jan-1 population and fertility for DE/ES/published EU/euro-area aggregates, plus direct BLS US CPS unemployment. Imports remain private, with a separate owner-approved operator publication path. See [source/method/license decision table](docs/sources/catalog.md), [exact retrieval and discrepancy inventory](docs/sources/retrieval-inventory.json), [live local acceptance evidence](docs/sources/live-acceptance.json), and [import/publication/withdrawal runbook](docs/sources/official-import-runbook.md). Migration0010 extends the existing audit envelope; no deployment is included.
+
+### Issue #11 Phase A — private staging preparation
+
+Use [the staging guide](docs/deployment-staging.md) and
+[operator sequence](docs/bootstrap-operations.md). `compose.staging.yaml` is now
+standalone; do not merge it with the development manifest.
+`pnpm test:staging` runs local isolated HTTPS/backup/restore checks after the
+ordinary Compose images have been built. No SSH or deployment workflow is added.
+The target origin is wirtschaft.cruset.com; infrastructure remains unverified.

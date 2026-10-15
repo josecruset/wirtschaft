@@ -15,6 +15,8 @@ COPY packages/contracts packages/contracts
 RUN pnpm --filter @wirtschaft/web build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS web
+ARG RELEASE_SHA=development
+LABEL org.opencontainers.image.revision=$RELEASE_SHA
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 USER 101

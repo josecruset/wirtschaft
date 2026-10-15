@@ -10,8 +10,6 @@ test("staging Compose has immutable image inputs, private database and no build 
       "--env-file",
       ".env.compose-test",
       "-f",
-      "compose.yaml",
-      "-f",
       "compose.staging.yaml",
       "config",
       "--format",
@@ -19,7 +17,20 @@ test("staging Compose has immutable image inputs, private database and no build 
     ],
     {
       encoding: "utf8",
-      env: { ...process.env, AUTH_PUBLIC_ORIGIN: "https://example.invalid" },
+      env: {
+        ...process.env,
+        ...Object.fromEntries(
+          ["API", "WEB", "WORKER", "MIGRATE", "POSTGRES"].map((n) => [
+            n + "_IMAGE",
+            "example.invalid/" + n.toLowerCase() + "@sha256:" + "a".repeat(64),
+          ]),
+        ),
+        APP_UID: "1000",
+        APP_GID: "1000",
+        STAGING_WEB_PORT: "18082",
+        SECRET_DIR: "/tmp/fixture-secrets",
+        IMPORTER_DB_USER: "wirtschaft_importer",
+      },
     },
   );
   assert.equal(result.status, 0, result.stderr);
@@ -32,6 +43,20 @@ test("staging Compose has immutable image inputs, private database and no build 
   }
   assert.equal(config.services.web.ports[0].host_ip, "127.0.0.1");
   assert.equal(config.networks.backend.internal, true);
+  assert.equal(config.services.api.environment.AUTH_MODE, "https");
+  assert.equal(config.services.api.environment.AUTH_MAIL_MODE, "disabled");
+  assert.equal(
+    config.services.api.environment.AUTH_PUBLIC_ORIGIN,
+    "https://wirtschaft.cruset.com",
+  );
+  for (const n of ["api", "worker", "migrate"]) {
+    assert.equal(config.services[n].environment.DATABASE_URL, undefined);
+    assert.match(
+      config.services[n].environment.DATABASE_URL_FILE,
+      /^\/run\/secrets\//,
+    );
+  }
+  assert.equal(config.services.worker.secrets.length, 1);
   assert.ok(
     config.services.db.volumes.some((volume) => volume.type === "volume"),
   );
@@ -51,8 +76,6 @@ test("staging config refuses missing selected image/port prerequisites", () => {
       "compose",
       "--env-file",
       "/dev/null",
-      "-f",
-      "compose.yaml",
       "-f",
       "compose.staging.yaml",
       "config",
