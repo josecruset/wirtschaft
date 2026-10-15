@@ -58,11 +58,35 @@ try {
   config.tls.certificates = [
     { certFile: "/tls/cert.pem", keyFile: "/tls/key.pem" },
   ];
-  await writeFile(
-    join(tls, "dynamic", "wirtschaft.yaml"),
-    JSON.stringify(config),
-    { mode: 0o600 },
-  );
+  // Publish complete provider snapshots. writeFile on the watched file truncates
+  // it first: a concurrent provider read can drop both routing and certificates.
+  const publish = async () => {
+    const next = join(tls, "wirtschaft.next");
+    await writeFile(next, JSON.stringify(config), { mode: 0o600 });
+    // Publish inside the local Docker VM so Linux inotify also observes the
+    // rename on macOS shared mounts. Traefik keeps its own mount read-only.
+    docker(e, [
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "--user",
+      e.APP_UID + ":" + e.APP_GID,
+      "--mount",
+      `type=bind,src=${tls},dst=/tls`,
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges:true",
+      "--entrypoint",
+      "node",
+      "wirtschaft/worker:local",
+      "-e",
+      "require('fs').renameSync('/tls/wirtschaft.next','/tls/dynamic/wirtschaft.yaml')",
+    ]);
+  };
+  await publish();
   const echo =
     "require('http').createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({url:req.url,headers:req.headers}))}).listen(8080,'0.0.0.0')";
   await writeFile(
@@ -321,19 +345,33 @@ try {
   // A missing usersFile must fail closed, including with previously valid credentials.
   config.http.middlewares[project + "-auth"].basicAuth.usersFile =
     "/tls/nonexistent";
-  await writeFile(
-    join(tls, "dynamic", "wirtschaft.yaml"),
-    JSON.stringify(config),
-  );
+  await publish();
   let closed = false;
   for (let i = 0; i < 60; i++) {
-    if (request("/", { auth: true }) !== 200) {
+    // An arbitrary connection failure is not proof that the intended invalid
+    // auth configuration was loaded. Require its diagnostic and trusted TLS/404.
+    if (
+      docker(e, ["logs", proxy]).includes("/tls/nonexistent") &&
+      request("/", { auth: true }) === 404
+    ) {
       closed = true;
       break;
     }
     await new Promise((r) => setTimeout(r, 100));
   }
   assert.equal(closed, true, "missing auth store must not expose upstream");
+  config.http.middlewares[project + "-auth"].basicAuth.usersFile = "/tls/auth";
+  await publish();
+  let recovered = false;
+  for (let i = 0; i < 60; i++) {
+    if (request("/", { auth: true }) === 200) {
+      recovered = true;
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.equal(recovered, true, "valid auth store must restore the router");
+  assert.equal(request("/"), 401, "recovery must retain authentication");
   console.log(
     "Traefik: production Compose variant, TLS 1.2/1.3, all-route authorization, header removal, redirect, no host ports, bridge isolation, log privacy and missing-auth fail-closed passed",
   );

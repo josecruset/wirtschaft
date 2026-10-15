@@ -158,3 +158,12 @@ oversized requests, spoofed headers, wrong Host, redirect, no web host ports,
 separate-bridge denial, log privacy and missing-usersFile fail-closed behavior.
 The echo test verifies the new edge/network contract; it does not replace the
 existing application/DB/browser tests. No real credentials/data/DNS/host are used.
+
+The smoke test publishes configuration updates by same-filesystem atomic rename,
+as required by the operator procedure above. In-place writes can let the file
+provider read an empty intermediate file and remove its certificate store,
+causing a client certificate failure instead of the intended auth-store test.
+The missing-usersFile check requires the corresponding proxy diagnostic and an
+HTTP 404 over verified TLS, then restores the valid configuration and checks
+authenticated success plus unauthenticated denial. TLS errors are not accepted
+as evidence that the missing-usersFile test passed.
