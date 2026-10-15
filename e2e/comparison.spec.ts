@@ -14,14 +14,18 @@ test("anonymous published DE/ES journey: filters, line/table, provenance, compat
   await page
     .getByRole("combobox", { name: "Region", exact: true })
     .selectOption({ label: "Germany (DE)" });
-  const de = page.getByRole("checkbox", { name: /Germany/ });
+  const de = page.getByRole("checkbox", {
+    name: /Germany.*Harmonised index of consumer prices.*prc_hicp_minr/,
+  });
   await expect(de).toBeVisible();
   await de.focus();
   await page.keyboard.press("Space");
   await page
     .getByRole("combobox", { name: "Region", exact: true })
     .selectOption({ label: "Spain (ES)" });
-  const es = page.getByRole("checkbox", { name: /Spain/ });
+  const es = page.getByRole("checkbox", {
+    name: /Spain.*Harmonised index of consumer prices.*prc_hicp_minr/,
+  });
   await expect(es).toBeVisible();
   await es.check();
   await page.getByLabel("Von (inklusive)").fill("2024-01-01");

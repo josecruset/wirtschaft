@@ -58,7 +58,11 @@ test("German account flow: registration privacy, login, reload, refresh, revoke 
     page.getByText("Konto · Anmelden oder registrieren", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: /Germany/ })).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", {
+      name: /Germany.*Harmonised index of consumer prices.*prc_hicp_minr/,
+    }),
+  ).toBeVisible();
   await expect(
     page.getByText("Konto: browser_fixture", { exact: true }),
   ).toHaveCount(0);
