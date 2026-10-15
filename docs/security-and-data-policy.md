@@ -37,3 +37,7 @@ Status: proposed controls for Codex implementation; not a claim of completed sec
 
 ## Operational gate to production
 Document a threat model, verify authorization with negative integration tests, implement backups and restore drill, review sources' licenses, and configure HTTPS, email domain, secrets and monitoring. No penetration test has yet been performed.
+
+## Official source expansion (#25)
+
+The [reviewed source catalog](sources/catalog.md) and [operator runbook](sources/official-import-runbook.md) document real Eurostat labour/demographic families and the distinct BLS US definition. Data enters the existing catalog/observation/provenance APIs only after separate operator approval; new import CLI calls cannot publish. Existing #17 analysis/formula/dashboard contracts and revision/access rules are unchanged. Jan-1 population is not approved as an average-population denominator. No staging/public release is performed by this implementation.

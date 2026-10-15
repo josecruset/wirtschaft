@@ -1,6 +1,6 @@
 # Data source acquisition and import strategy
 
-Status: issue #5 implements one reviewed Eurostat DE/ES HICP adapter. See [source/license verification, history limitations and execution](eurostat-hicp-import.md). The broader source list remains a specification; each additional source requires independent verification.
+Status: issues #5 and #25 implement reviewed Eurostat HICP, unemployment, population and fertility subsets plus direct US BLS unemployment. See the [current source catalog and owner-gated execution](sources/official-import-runbook.md). See [source/license verification, history limitations and execution](eurostat-hicp-import.md). The broader source list remains a specification; each additional source requires independent verification.
 
 ## Priorities
 1. Prove one source end-to-end with a harmonized consumer price index (HICP) for Germany and Spain, using official Eurostat datasets if current access and license allow it.
@@ -34,3 +34,7 @@ Publisher, dataset and source code, observation date span, release/vintage date,
 
 ## Open decisions
 The DE/ES HICP endpoint, attribution, limits and retained-snapshot revision strategy are documented in the implemented adapter guide. Additional endpoints, sources, schedules, archives and production retention still require review.
+
+## Official source expansion (#25)
+
+The [reviewed source catalog](sources/catalog.md) and [operator runbook](sources/official-import-runbook.md) document real Eurostat labour/demographic families and the distinct BLS US definition. Data enters the existing catalog/observation/provenance APIs only after separate operator approval; new import CLI calls cannot publish. Existing #17 analysis/formula/dashboard contracts and revision/access rules are unchanged. Jan-1 population is not approved as an average-population denominator. No staging/public release is performed by this implementation.

@@ -22,6 +22,7 @@
     "db:generate": "prisma generate --config db/prisma.config.ts",
     "db:validate": "prisma validate --config db/prisma.config.ts",
     "db:seed": "node db/seed.mjs",
+    "import:official": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
     "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
     "db:provision:api": "node db/provision-api.mjs",
     "test:e2e": "playwright test"

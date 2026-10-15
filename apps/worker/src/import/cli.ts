@@ -1,10 +1,11 @@
 import { parseArgs } from "node:util";
 import { Client } from "pg";
-import { importHicp } from "./importer";
+import { importHicp, importOfficial } from "./importer";
 import { ImportError } from "./source";
 export async function main() {
   const { values } = parseArgs({
     options: {
+      family: { type: "string" },
       from: { type: "string" },
       to: { type: "string" },
       "source-review": { type: "string" },
@@ -33,13 +34,15 @@ export async function main() {
   );
   try {
     await client.connect();
-    await importHicp(client, {
+    const options = {
       from: values.from,
       to: values.to,
       sourceReview: values["source-review"],
       history: values.history,
       publish: values.publish,
-    });
+    };
+    if (values.family) await importOfficial(client, values.family, options);
+    else await importHicp(client, options);
   } finally {
     await client.end();
   }

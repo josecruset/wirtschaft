@@ -1,0 +1,959 @@
+{
+  "reviewDate": "2026-10-15",
+  "records": [
+    {
+      "family": "unemployment",
+      "dataset": "une_rt_m",
+      "geo": "DE",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:24:30.206999+00:00",
+      "sha256": "f59ca257eb1aeba0f6197f6dfdef4283feaab7add04e0abfb9961100d37a537c",
+      "fixture": "fixtures/unemployment-DE.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 3.2,
+        "1": 3.3,
+        "2": 3.3,
+        "3": 3.4,
+        "4": 3.4,
+        "5": 3.4,
+        "6": 3.4,
+        "7": 3.4,
+        "8": 3.4,
+        "9": 3.4,
+        "10": 3.4,
+        "11": 3.5
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly estimates, national methods and census breaks differ. Germany uses trend estimates in this SA selection. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment",
+      "dataset": "une_rt_m",
+      "geo": "ES",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:24:31.706669+00:00",
+      "sha256": "f89d69ff675ed5fa83b507e773d6dc0f0eabeb1c857f67d71c06161a27973e91",
+      "fixture": "fixtures/unemployment-ES.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 11.9,
+        "1": 11.8,
+        "2": 11.6,
+        "3": 11.6,
+        "4": 11.6,
+        "5": 11.5,
+        "6": 11.4,
+        "7": 11.3,
+        "8": 11.1,
+        "9": 10.9,
+        "10": 10.8,
+        "11": 10.8
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly estimates, national methods and census breaks differ. Germany uses trend estimates in this SA selection. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment",
+      "dataset": "une_rt_m",
+      "geo": "EU27_2020",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:24:32.892207+00:00",
+      "sha256": "0b8252c31598a077be0bc03c5ef897991f31745657145dd23160a8218f8888c0",
+      "fixture": "fixtures/unemployment-EU27_2020.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 6.1,
+        "1": 6.1,
+        "2": 6,
+        "3": 6,
+        "4": 6,
+        "5": 6,
+        "6": 6,
+        "7": 5.9,
+        "8": 5.9,
+        "9": 5.8,
+        "10": 5.9,
+        "11": 5.9
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly estimates, national methods and census breaks differ. Germany uses trend estimates in this SA selection. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment",
+      "dataset": "une_rt_m",
+      "geo": "EA20",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA20&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:25:04.424479+00:00",
+      "sha256": "2bf2f1c04338b805ba13bbf3933dc5bb9f12d4a8554b3f0a455da3988b735fbb",
+      "fixture": "fixtures/unemployment-EA20.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        12
+      ],
+      "values": {},
+      "status": "unavailable",
+      "verificationStatus": "unavailable",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly estimates, national methods and census breaks differ. Germany uses trend estimates in this SA selection. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "population",
+      "dataset": "demo_pjan",
+      "geo": "DE",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:05.690054+00:00",
+      "sha256": "22a62cda5e61b3f5dd14f7a31c200b01d2d3fa074153701af8bed0bfd813a706",
+      "fixture": "fixtures/population-DE.json",
+      "sourceUpdatedAt": "2026-09-25T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "unit",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 83155031,
+        "1": 83237124,
+        "2": 83118501,
+        "3": 83456045
+      },
+      "status": {
+        "2": "b"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+      "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_pjan-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "population",
+      "dataset": "demo_pjan",
+      "geo": "ES",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:07.262477+00:00",
+      "sha256": "329c39d533b3cf27aa16b3082db9a0c70174c3dccaa3a75d26fa8afb039f1730",
+      "fixture": "fixtures/population-ES.json",
+      "sourceUpdatedAt": "2026-09-25T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "unit",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 47400798,
+        "1": 47486843,
+        "2": 48085361,
+        "3": 48619695
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+      "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_pjan-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "population",
+      "dataset": "demo_pjan",
+      "geo": "EU27_2020",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:08.839910+00:00",
+      "sha256": "9ca09815fa9840cbec1579d0655e55e8494e09423c33122a4c2dc35d58592f3f",
+      "fixture": "fixtures/population-EU27_2020.json",
+      "sourceUpdatedAt": "2026-09-25T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "unit",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 445891011,
+        "1": 445972024,
+        "2": 447695350,
+        "3": 449306184
+      },
+      "status": {
+        "0": "bep",
+        "1": "ep",
+        "2": "bep",
+        "3": "ep"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+      "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_pjan-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "population",
+      "dataset": "demo_pjan",
+      "geo": "EA20",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:10.044674+00:00",
+      "sha256": "1304b12c8e8069c7394b1bafa1e82ea87edeb30dbd9dab88edeacc534958a2bd",
+      "fixture": "fixtures/population-EA20.json",
+      "sourceUpdatedAt": "2026-09-25T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "unit",
+        "age",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 346718238,
+        "1": 347104468,
+        "2": 348557873,
+        "3": 350174019
+      },
+      "status": {
+        "2": "bp",
+        "3": "p"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+      "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_pjan-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "fertility",
+      "dataset": "demo_find",
+      "geo": "DE",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:11.482540+00:00",
+      "sha256": "ccb25bfcbfccaf9ee667487306d21704e953571e2153575b961e289ab4af5a3c",
+      "fixture": "fixtures/fertility-DE.json",
+      "sourceUpdatedAt": "2026-09-30T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 1.58,
+        "1": 1.46,
+        "2": 1.39,
+        "3": 1.36
+      },
+      "status": {
+        "2": "b"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+      "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_find-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "fertility",
+      "dataset": "demo_find",
+      "geo": "ES",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:12.886953+00:00",
+      "sha256": "44075d48759f7f89fb476e1e9d2cea93f369401a3606b13c330daea6882ec22e",
+      "fixture": "fixtures/fertility-ES.json",
+      "sourceUpdatedAt": "2026-09-30T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 1.18,
+        "1": 1.16,
+        "2": 1.12,
+        "3": 1.1
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+      "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_find-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "fertility",
+      "dataset": "demo_find",
+      "geo": "EU27_2020",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:14.419458+00:00",
+      "sha256": "0daf765e1693f12fb2a4a5bcf62e88cee6c14dedbf51253574e9aa4dc8619d63",
+      "fixture": "fixtures/fertility-EU27_2020.json",
+      "sourceUpdatedAt": "2026-09-30T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 1.53,
+        "1": 1.46,
+        "2": 1.38,
+        "3": 1.34
+      },
+      "status": {
+        "0": "ep",
+        "1": "bep",
+        "2": "bep",
+        "3": "ep"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+      "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_find-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "fertility",
+      "dataset": "demo_find",
+      "geo": "EA20",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "retrievedAt": "2026-10-15T07:25:15.650807+00:00",
+      "sha256": "b08642451ae3703299264420da7f517b8786880f21e359ea4c3364687bab051c",
+      "fixture": "fixtures/fertility-EA20.json",
+      "sourceUpdatedAt": "2026-09-30T23:00:00+0200",
+      "dimensions": [
+        "freq",
+        "indic_de",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        4
+      ],
+      "values": {
+        "0": 1.52,
+        "1": 1.45,
+        "2": 1.38,
+        "3": 1.35
+      },
+      "status": {
+        "1": "bp",
+        "2": "bp",
+        "3": "p"
+      },
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+      "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-demo_find-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "us-unemployment",
+      "dataset": "LNS14000000",
+      "geo": "US",
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/LNS14000000?startyear=2024&endyear=2024",
+      "retrievedAt": "2026-10-15T07:25:17.223754+00:00",
+      "sha256": "a15d000dcf4e626b4c613d7145e828d24ac24458fdbca5c5e1cda8d9c037d2dd",
+      "fixture": "fixtures/bls-US.json",
+      "sourceUpdatedAt": null,
+      "values": [
+        {
+          "year": "2024",
+          "period": "M12",
+          "periodName": "December",
+          "value": "4.1",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M11",
+          "periodName": "November",
+          "value": "4.2",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M10",
+          "periodName": "October",
+          "value": "4.1",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M09",
+          "periodName": "September",
+          "value": "4.1",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M08",
+          "periodName": "August",
+          "value": "4.2",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M07",
+          "periodName": "July",
+          "value": "4.2",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M06",
+          "periodName": "June",
+          "value": "4.1",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M05",
+          "periodName": "May",
+          "value": "3.9",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M04",
+          "periodName": "April",
+          "value": "3.9",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M03",
+          "periodName": "March",
+          "value": "3.9",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M02",
+          "periodName": "February",
+          "value": "3.9",
+          "footnotes": [
+            {}
+          ]
+        },
+        {
+          "year": "2024",
+          "period": "M01",
+          "periodName": "January",
+          "value": "3.7",
+          "footnotes": [
+            {}
+          ]
+        }
+      ],
+      "verificationStatus": "verified",
+      "licenseName": "BLS public domain statistical data; source attribution requested",
+      "licenseUrl": "https://www.bls.gov/opub/copyright-information.htm",
+      "methodologyUrl": "https://www.bls.gov/cps/definitions.htm",
+      "definition": "CPS civilian noninstitutional population age 16+, unemployment as share of civilian labour force, U-3 seasonally adjusted. EU age 15–74 and national survey methods differ; exploratory international comparison only.",
+      "attribution": "Source: U.S. Bureau of Labor Statistics, CPS LNS14000000, accessed 2026-10-15. Public domain. Missing/status mapping by Wirtschaft; age 16+ differs from EU 15–74.",
+      "sourcePublishedAt": null,
+      "review": "bls-cps-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment",
+      "dataset": "une_rt_m",
+      "geo": "EA21",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:27:12.570595+00:00",
+      "sha256": "5ab29d33228c2601c2fbff896bd8c311a1bb3d8fedf542def0659ec557176bcc",
+      "fixture": "fixtures/unemployment-EA21.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 6.5,
+        "1": 6.5,
+        "2": 6.4,
+        "3": 6.4,
+        "4": 6.4,
+        "5": 6.4,
+        "6": 6.4,
+        "7": 6.3,
+        "8": 6.3,
+        "9": 6.2,
+        "10": 6.2,
+        "11": 6.2
+      },
+      "status": "verified",
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly estimates, national methods and census breaks differ. Germany uses trend estimates in this SA selection. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "dataset": "une_rt_m",
+      "geo": "DE",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:29:20.493323+00:00",
+      "sha256": "6b3c5bc6c1fc66aaf73085b012a2c3b91ac32af3165cb7c2d1086e3bf4d1fda4",
+      "fixture": "fixtures/unemployment-unadjusted-DE.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 3.2,
+        "1": 3.6,
+        "2": 3.5,
+        "3": 3.2,
+        "4": 3.6,
+        "5": 3.4,
+        "6": 3.6,
+        "7": 3.7,
+        "8": 3.2,
+        "9": 3.2,
+        "10": 3.3,
+        "11": 3.2
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "dataset": "une_rt_m",
+      "geo": "ES",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:29:22.059126+00:00",
+      "sha256": "02f1c93dd8407df7dd227dec362cc806b3fcbc4bb352968ff8ab1d30eab8cc16",
+      "fixture": "fixtures/unemployment-unadjusted-ES.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 12.3,
+        "1": 12.4,
+        "2": 12.2,
+        "3": 11.6,
+        "4": 11.2,
+        "5": 11.1,
+        "6": 11.2,
+        "7": 11.3,
+        "8": 11.1,
+        "9": 10.8,
+        "10": 10.5,
+        "11": 10.6
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "dataset": "une_rt_m",
+      "geo": "EU27_2020",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:29:23.537227+00:00",
+      "sha256": "fc0ac4975c4bda4fb5897a1312a8a5b9ba67f9b29905db10c2a09170eeb2ba69",
+      "fixture": "fixtures/unemployment-unadjusted-EU27_2020.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 6.4,
+        "1": 6.4,
+        "2": 6.2,
+        "3": 5.9,
+        "4": 5.9,
+        "5": 5.8,
+        "6": 5.8,
+        "7": 5.9,
+        "8": 5.8,
+        "9": 5.7,
+        "10": 5.7,
+        "11": 5.8
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "dataset": "une_rt_m",
+      "geo": "EA21",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "retrievedAt": "2026-10-15T07:29:25.106557+00:00",
+      "sha256": "e3ece623e881a2af45b0dd5dbc216d40564554576d7221393fea49d05a71094d",
+      "fixture": "fixtures/unemployment-unadjusted-EA21.json",
+      "sourceUpdatedAt": "2026-10-08T11:00:00+0200",
+      "dimensions": [
+        "freq",
+        "s_adj",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "time"
+      ],
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "values": {
+        "0": 6.8,
+        "1": 6.9,
+        "2": 6.7,
+        "3": 6.3,
+        "4": 6.3,
+        "5": 6.2,
+        "6": 6.2,
+        "7": 6.3,
+        "8": 6.1,
+        "9": 6.1,
+        "10": 6.1,
+        "11": 6.2
+      },
+      "status": {},
+      "verificationStatus": "verified",
+      "licenseName": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+      "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+      "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+      "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping.",
+      "sourcePublishedAt": null,
+      "review": "eurostat-une_rt_m-2026-10-15",
+      "history": "Retained latest source snapshots only; not all historical releases"
+    }
+  ],
+  "independentChecks": [
+    {
+      "family": "fertility",
+      "geo": "DE",
+      "period": "2024",
+      "apiValue": "1.36",
+      "independentValue": "1.35",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/07/PD25_259_12.html",
+      "result": "discrepancy; later Eurostat snapshot differs from 2025 national press release; retained as published, not reconciled or overwritten; exact cause unverified"
+    },
+    {
+      "family": "fertility",
+      "geo": "ES",
+      "period": "2024",
+      "apiValue": "1.1",
+      "independentValue": "1.10",
+      "url": "https://ine.es/dyngs/Prensa/en/MNP2024.htm",
+      "result": "numerically equal"
+    },
+    {
+      "family": "us-unemployment",
+      "geo": "US",
+      "period": "2024-01",
+      "apiValue": "3.7",
+      "independentValue": "3.7",
+      "url": "https://www.bls.gov/news.release/archives/empsit_02022024.htm",
+      "result": "equal; original release and retained latest snapshot happen to agree here"
+    }
+  ]
+}

@@ -412,6 +412,7 @@ test("formula versions serialize concurrent If-Match writes and enforce retained
     const again = (await h.request("/formulas/" + f.id)).body;
     assert.equal(again.versions.length, 20);
     assert.equal(again.version, doc.version);
+    await rollback(h.url, "0010_official_families.sql");
     await rollback(h.url, "0009_cross_analysis.sql");
     await assert.rejects(
       rollback(h.url, "0008_formula_capabilities.sql"),
@@ -858,6 +859,7 @@ test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves 
       ),
       (e) => e.code === "23503",
     );
+    await rollback(h.url, "0010_official_families.sql");
     await rollback(h.url, "0009_cross_analysis.sql");
     await rollback(h.url, "0008_formula_capabilities.sql");
     await assert.rejects(
@@ -1768,6 +1770,7 @@ test("cross-analysis: pinned dashboard revisions and exports survive corrections
       )
     ).rows[0];
     assert.equal(JSON.parse(m.canonical_payload).formatVersion, 3);
+    await rollback(h.url, "0010_official_families.sql");
     await assert.rejects(
       rollback(h.url, "0009_cross_analysis.sql"),
       /Cross-analysis evidence exists/,

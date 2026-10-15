@@ -50,8 +50,16 @@ test("personal two-dashboard/two-chart journey: exact reload, edit, history, rev
       name: new RegExp(`${info.project.name} Primary · Revision`),
     })
     .click();
-  await page.getByRole("checkbox", { name: /Germany/ }).check();
-  await page.getByRole("checkbox", { name: /Spain/ }).check();
+  await page
+    .getByRole("checkbox", {
+      name: /Germany.*Harmonised index of consumer prices.*prc_hicp_minr/,
+    })
+    .check();
+  await page
+    .getByRole("checkbox", {
+      name: /Spain.*Harmonised index of consumer prices.*prc_hicp_minr/,
+    })
+    .check();
   await page.getByLabel("Von (inklusive)").fill("2024-01-01");
   await page.getByLabel("Bis (exklusive)").fill("2024-06-01");
   await page

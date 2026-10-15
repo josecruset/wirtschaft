@@ -1,0 +1,2171 @@
+{
+  "verifiedAt": "2026-10-15T07:40:14.626Z",
+  "scope": "Disposable local PostgreSQL _test schema; no public release/deployment. Schema removed after acceptance.",
+  "initial": [
+    {
+      "family": "unemployment",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 48,
+        "inserted": 48,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "population",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 16,
+        "inserted": 16,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "fertility",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 16,
+        "inserted": 16,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "us-unemployment",
+      "metrics": {
+        "requests": 1,
+        "payloads": 1,
+        "expected": 12,
+        "inserted": 12,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 48,
+        "inserted": 48,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "hicp",
+      "metrics": {
+        "requests": 2,
+        "payloads": 2,
+        "expected": 24,
+        "inserted": 24,
+        "unchanged": 0,
+        "missing": 0,
+        "suppressed": 0
+      }
+    }
+  ],
+  "repeated": [
+    {
+      "family": "unemployment",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 48,
+        "inserted": 0,
+        "unchanged": 48,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "population",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 16,
+        "inserted": 0,
+        "unchanged": 16,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "fertility",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 16,
+        "inserted": 0,
+        "unchanged": 16,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "us-unemployment",
+      "metrics": {
+        "requests": 1,
+        "payloads": 1,
+        "expected": 12,
+        "inserted": 0,
+        "unchanged": 12,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "unemployment-unadjusted",
+      "metrics": {
+        "requests": 4,
+        "payloads": 4,
+        "expected": 48,
+        "inserted": 0,
+        "unchanged": 48,
+        "missing": 0,
+        "suppressed": 0
+      }
+    },
+    {
+      "family": "hicp",
+      "metrics": {
+        "requests": 2,
+        "payloads": 2,
+        "expected": 24,
+        "inserted": 0,
+        "unchanged": 24,
+        "missing": 0,
+        "suppressed": 0
+      }
+    }
+  ],
+  "privateBeforeReview": [
+    {
+      "external_code": "LNS14000000",
+      "is_public": false
+    },
+    {
+      "external_code": "demo_find",
+      "is_public": false
+    },
+    {
+      "external_code": "demo_pjan",
+      "is_public": false
+    },
+    {
+      "external_code": "prc_hicp_minr",
+      "is_public": false
+    },
+    {
+      "external_code": "une_rt_m",
+      "is_public": false
+    },
+    {
+      "external_code": "une_rt_m_nsa",
+      "is_public": false
+    }
+  ],
+  "spotChecks": [
+    {
+      "code": "TOTAL_FERTILITY_RATE",
+      "geo": "DE",
+      "period_start": "2024-01-01",
+      "value": "1.3600000000"
+    },
+    {
+      "code": "TOTAL_FERTILITY_RATE",
+      "geo": "ES",
+      "period_start": "2024-01-01",
+      "value": "1.1000000000"
+    },
+    {
+      "code": "US_CPS_UNEMPLOYMENT",
+      "geo": "US",
+      "period_start": "2024-01-01",
+      "value": "3.7000000000"
+    }
+  ],
+  "payloads": [
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "f59ca257eb1aeba0f6197f6dfdef4283feaab7add04e0abfb9961100d37a537c",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:24.393Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "f89d69ff675ed5fa83b507e773d6dc0f0eabeb1c857f67d71c06161a27973e91",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:25.549Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "0b8252c31598a077be0bc03c5ef897991f31745657145dd23160a8218f8888c0",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:26.665Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "5ab29d33228c2601c2fbff896bd8c311a1bb3d8fedf542def0659ec557176bcc",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:27.771Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "22a62cda5e61b3f5dd14f7a31c200b01d2d3fa074153701af8bed0bfd813a706",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:29.415Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "329c39d533b3cf27aa16b3082db9a0c70174c3dccaa3a75d26fa8afb039f1730",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:30.504Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "9ca09815fa9840cbec1579d0655e55e8494e09423c33122a4c2dc35d58592f3f",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:31.657Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "1304b12c8e8069c7394b1bafa1e82ea87edeb30dbd9dab88edeacc534958a2bd",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:32.741Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "ccb25bfcbfccaf9ee667487306d21704e953571e2153575b961e289ab4af5a3c",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:34.488Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "44075d48759f7f89fb476e1e9d2cea93f369401a3606b13c330daea6882ec22e",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:35.708Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "0daf765e1693f12fb2a4a5bcf62e88cee6c14dedbf51253574e9aa4dc8619d63",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:36.831Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "b08642451ae3703299264420da7f517b8786880f21e359ea4c3364687bab051c",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:37.946Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/LNS14000000?startyear=2024&endyear=2024",
+      "sha256": "674d570da1d9c73d27c7f515482017846b3bd6ed9692b3cfe16b515ee80f5849",
+      "source_updated_at": null,
+      "retrieved_at": "2026-10-15T07:39:39.741Z",
+      "attribution": "Source: U.S. Bureau of Labor Statistics, CPS LNS14000000, accessed 2026-10-15. Public domain. Missing/status mapping by Wirtschaft; age 16+ differs from EU 15–74."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "6b3c5bc6c1fc66aaf73085b012a2c3b91ac32af3165cb7c2d1086e3bf4d1fda4",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:41.022Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "02f1c93dd8407df7dd227dec362cc806b3fcbc4bb352968ff8ab1d30eab8cc16",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:42.125Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "fc0ac4975c4bda4fb5897a1312a8a5b9ba67f9b29905db10c2a09170eeb2ba69",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:43.216Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "e3ece623e881a2af45b0dd5dbc216d40564554576d7221393fea49d05a71094d",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:44.304Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=EN&freq=M&unit=I25&coicop18=TOTAL&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "60e328ef64b1e7e8064fbcfe78149ad3558d62217b70ed2e1714e09a93f4def8",
+      "source_updated_at": "2026-10-02T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:46.057Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR, accessed 2026-10-15. Original index values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=EN&freq=M&unit=I25&coicop18=TOTAL&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "73e0c57c8827c1a99cb49387896d14c5e8c8081e47c42015651218d29dd16a0d",
+      "source_updated_at": "2026-10-02T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:47.153Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR, accessed 2026-10-15. Original index values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "f59ca257eb1aeba0f6197f6dfdef4283feaab7add04e0abfb9961100d37a537c",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:48.611Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "f89d69ff675ed5fa83b507e773d6dc0f0eabeb1c857f67d71c06161a27973e91",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:49.732Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "0b8252c31598a077be0bc03c5ef897991f31745657145dd23160a8218f8888c0",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:50.822Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=SA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "5ab29d33228c2601c2fbff896bd8c311a1bb3d8fedf542def0659ec557176bcc",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:51.972Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "22a62cda5e61b3f5dd14f7a31c200b01d2d3fa074153701af8bed0bfd813a706",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:53.983Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "329c39d533b3cf27aa16b3082db9a0c70174c3dccaa3a75d26fa8afb039f1730",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:55.139Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "9ca09815fa9840cbec1579d0655e55e8494e09423c33122a4c2dc35d58592f3f",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:56.243Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?lang=EN&freq=A&unit=NR&age=TOTAL&sex=T&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "1304b12c8e8069c7394b1bafa1e82ea87edeb30dbd9dab88edeacc534958a2bd",
+      "source_updated_at": "2026-09-25T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:57.417Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=DE&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "ccb25bfcbfccaf9ee667487306d21704e953571e2153575b961e289ab4af5a3c",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:39:59.999Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=ES&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "44075d48759f7f89fb476e1e9d2cea93f369401a3606b13c330daea6882ec22e",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:01.104Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EU27_2020&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "0daf765e1693f12fb2a4a5bcf62e88cee6c14dedbf51253574e9aa4dc8619d63",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:02.246Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_find?lang=EN&freq=A&indic_de=TOTFERRT&geo=EA20&sinceTimePeriod=2021&untilTimePeriod=2024",
+      "sha256": "b08642451ae3703299264420da7f517b8786880f21e359ea4c3364687bab051c",
+      "source_updated_at": "2026-09-30T21:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:03.357Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/LNS14000000?startyear=2024&endyear=2024",
+      "sha256": "674d570da1d9c73d27c7f515482017846b3bd6ed9692b3cfe16b515ee80f5849",
+      "source_updated_at": null,
+      "retrieved_at": "2026-10-15T07:40:05.584Z",
+      "attribution": "Source: U.S. Bureau of Labor Statistics, CPS LNS14000000, accessed 2026-10-15. Public domain. Missing/status mapping by Wirtschaft; age 16+ differs from EU 15–74."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "6b3c5bc6c1fc66aaf73085b012a2c3b91ac32af3165cb7c2d1086e3bf4d1fda4",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:07.246Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "02f1c93dd8407df7dd227dec362cc806b3fcbc4bb352968ff8ab1d30eab8cc16",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:08.418Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EU27_2020&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "fc0ac4975c4bda4fb5897a1312a8a5b9ba67f9b29905db10c2a09170eeb2ba69",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:09.582Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?lang=EN&freq=M&s_adj=NSA&age=TOTAL&unit=PC_ACT&sex=T&geo=EA21&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "e3ece623e881a2af45b0dd5dbc216d40564554576d7221393fea49d05a71094d",
+      "source_updated_at": "2026-10-08T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:10.709Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M, accessed 2026-10-15. Original published values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=EN&freq=M&unit=I25&coicop18=TOTAL&geo=DE&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "60e328ef64b1e7e8064fbcfe78149ad3558d62217b70ed2e1714e09a93f4def8",
+      "source_updated_at": "2026-10-02T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:12.271Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR, accessed 2026-10-15. Original index values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    },
+    {
+      "request_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?lang=EN&freq=M&unit=I25&coicop18=TOTAL&geo=ES&sinceTimePeriod=2024-01&untilTimePeriod=2024-12",
+      "sha256": "73e0c57c8827c1a99cb49387896d14c5e8c8081e47c42015651218d29dd16a0d",
+      "source_updated_at": "2026-10-02T09:00:00.000Z",
+      "retrieved_at": "2026-10-15T07:40:13.355Z",
+      "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR, accessed 2026-10-15. Original index values; missing-value/status mapping by Wirtschaft. Eurostat is not responsible for this mapping."
+    }
+  ],
+  "analyses": [
+    {
+      "name": "Official prices versus labour market",
+      "geo": "DE",
+      "request": {
+        "kind": "analysis",
+        "from": "2024-01-01",
+        "to": "2025-01-01",
+        "inputs": [
+          "HICP_TOTAL",
+          "EU_ILO_UNEMPLOYMENT_NSA"
+        ],
+        "mode": "scatter",
+        "alignment": {
+          "policy": "exact",
+          "frequency": "monthly"
+        },
+        "normalization": {
+          "method": "none"
+        },
+        "lag": 0,
+        "x": 0,
+        "y": 1,
+        "correlate": true
+      },
+      "result": {
+        "alignment": {
+          "frequency": "monthly",
+          "policy": "exact"
+        },
+        "association": {
+          "candidatePairs": 12,
+          "missingPairs": 0,
+          "missingRule": "pairwise complete; no interpolation or zero fill",
+          "n": 12,
+          "pearson": "-0.0317141024",
+          "reason": null
+        },
+        "from": "2024-01-01",
+        "kind": "analysis",
+        "lag": 0,
+        "lagDefinition": "x(t), y(t+lag); monthly; negatives Lag: Y früher",
+        "mode": "scatter",
+        "normalization": {
+          "method": "none"
+        },
+        "pairs": [
+          {
+            "x": "95.8000000000",
+            "xPeriod": "2024-01-01",
+            "y": "3.2000000000",
+            "yPeriod": "2024-01-01"
+          },
+          {
+            "x": "96.4200000000",
+            "xPeriod": "2024-02-01",
+            "y": "3.6000000000",
+            "yPeriod": "2024-02-01"
+          },
+          {
+            "x": "97.0400000000",
+            "xPeriod": "2024-03-01",
+            "y": "3.5000000000",
+            "yPeriod": "2024-03-01"
+          },
+          {
+            "x": "97.6200000000",
+            "xPeriod": "2024-04-01",
+            "y": "3.2000000000",
+            "yPeriod": "2024-04-01"
+          },
+          {
+            "x": "97.8300000000",
+            "xPeriod": "2024-05-01",
+            "y": "3.6000000000",
+            "yPeriod": "2024-05-01"
+          },
+          {
+            "x": "98.0300000000",
+            "xPeriod": "2024-06-01",
+            "y": "3.4000000000",
+            "yPeriod": "2024-06-01"
+          },
+          {
+            "x": "98.5200000000",
+            "xPeriod": "2024-07-01",
+            "y": "3.6000000000",
+            "yPeriod": "2024-07-01"
+          },
+          {
+            "x": "98.4200000000",
+            "xPeriod": "2024-08-01",
+            "y": "3.7000000000",
+            "yPeriod": "2024-08-01"
+          },
+          {
+            "x": "98.3400000000",
+            "xPeriod": "2024-09-01",
+            "y": "3.2000000000",
+            "yPeriod": "2024-09-01"
+          },
+          {
+            "x": "98.6800000000",
+            "xPeriod": "2024-10-01",
+            "y": "3.2000000000",
+            "yPeriod": "2024-10-01"
+          },
+          {
+            "x": "98.0600000000",
+            "xPeriod": "2024-11-01",
+            "y": "3.3000000000",
+            "yPeriod": "2024-11-01"
+          },
+          {
+            "x": "98.6600000000",
+            "xPeriod": "2024-12-01",
+            "y": "3.2000000000",
+            "yPeriod": "2024-12-01"
+          }
+        ],
+        "periods": [
+          {
+            "periodEnd": "2024-02-01",
+            "periodStart": "2024-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "95.8000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "3.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-03-01",
+            "periodStart": "2024-02-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-02-01"
+                ],
+                "value": "96.4200000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-02-01"
+                ],
+                "value": "3.6000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-04-01",
+            "periodStart": "2024-03-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-03-01"
+                ],
+                "value": "97.0400000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-03-01"
+                ],
+                "value": "3.5000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-05-01",
+            "periodStart": "2024-04-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-04-01"
+                ],
+                "value": "97.6200000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-04-01"
+                ],
+                "value": "3.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-06-01",
+            "periodStart": "2024-05-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-05-01"
+                ],
+                "value": "97.8300000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-05-01"
+                ],
+                "value": "3.6000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-07-01",
+            "periodStart": "2024-06-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-06-01"
+                ],
+                "value": "98.0300000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-06-01"
+                ],
+                "value": "3.4000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-08-01",
+            "periodStart": "2024-07-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-07-01"
+                ],
+                "value": "98.5200000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-07-01"
+                ],
+                "value": "3.6000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-09-01",
+            "periodStart": "2024-08-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-08-01"
+                ],
+                "value": "98.4200000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-08-01"
+                ],
+                "value": "3.7000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-10-01",
+            "periodStart": "2024-09-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-09-01"
+                ],
+                "value": "98.3400000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-09-01"
+                ],
+                "value": "3.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-11-01",
+            "periodStart": "2024-10-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-10-01"
+                ],
+                "value": "98.6800000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-10-01"
+                ],
+                "value": "3.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-12-01",
+            "periodStart": "2024-11-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-11-01"
+                ],
+                "value": "98.0600000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-11-01"
+                ],
+                "value": "3.3000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2025-01-01",
+            "periodStart": "2024-12-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-12-01"
+                ],
+                "value": "98.6600000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-12-01"
+                ],
+                "value": "3.2000000000"
+              }
+            ]
+          }
+        ],
+        "profile": {
+          "id": "cross-analysis-v1",
+          "maxWork": 128000,
+          "missing": "complete-periods-and-pairwise",
+          "places": 10,
+          "precision": 60,
+          "rounding": "half-even"
+        },
+        "series": [
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "8b6c4df9469c8fbf703d4dadb8fdf3c6975820ec8de080edfd3d7ca33c62ab0b",
+            "formula": null,
+            "frequency": "monthly",
+            "index": 0,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": 2025,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR. Original measurements; consult the linked source license and methodology.",
+                "description": "Official HICP household final monetary consumption expenditure; ECOICOP version 2. National baskets differ; HICP is not identical to national CPI.",
+                "externalCode": "prc_hicp_minr",
+                "id": "2ca43a59-88f9-4c3a-ba41-73c42a240d8d",
+                "lastImportedAt": "2026-10-15T07:40:13.528Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/PRC_HICP_MINR",
+                "title": "HICP total — ECOICOP version 2, index 2025=100"
+              },
+              "datasetId": "2ca43a59-88f9-4c3a-ba41-73c42a240d8d",
+              "externalSeriesCode": "M.I25.TOTAL.DE",
+              "firstAvailable": "2024-01-01",
+              "frequency": "monthly",
+              "id": "55fb7d27-c0b7-41ff-a327-0e2f78e31107",
+              "indicator": {
+                "category": "prices",
+                "code": "HICP_TOTAL",
+                "definition": "Official HICP household final monetary consumption expenditure; ECOICOP version 2. National baskets differ; HICP is not identical to national CPI.",
+                "id": "72b7ef3c-2aff-48ea-a466-b39e5cd278ae",
+                "name": "Harmonised index of consumer prices — total",
+                "unit": "index"
+              },
+              "indicatorId": "72b7ef3c-2aff-48ea-a466-b39e5cd278ae",
+              "lastAvailable": "2024-12-01",
+              "methodology": "ECOICOP version 2; TOTAL",
+              "region": {
+                "code": "DE",
+                "id": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+                "kind": "country",
+                "name": "Germany"
+              },
+              "regionId": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "index",
+              "warnings": [
+                "HICP index level, not annual inflation percent. Index basis 2025=100; ECOICOP version 2; TOTAL; HICP differs from national CPI.",
+                "Historical reference periods use currently available source values. Complete official revisions before first ingestion are unavailable; retained imported revisions only."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Germany · Harmonised index of consumer prices — total",
+            "review": null,
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "index"
+          },
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "95531e6e814f00a47a686f836c7c8a320f3b88882e9543f906691ba2a63af4ca",
+            "formula": null,
+            "frequency": "monthly",
+            "index": 1,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M. Original measurements; consult the linked source license and methodology.",
+                "description": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+                "externalCode": "une_rt_m_nsa",
+                "id": "5dcc9247-2ef7-476f-8972-9ec69fea3de0",
+                "lastImportedAt": "2026-10-15T07:40:11.125Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/UNE_RT_M",
+                "title": "Unemployment — labour force share, total, unadjusted"
+              },
+              "datasetId": "5dcc9247-2ef7-476f-8972-9ec69fea3de0",
+              "externalSeriesCode": "une_rt_m.unadjusted.DE",
+              "firstAvailable": "2024-01-01",
+              "frequency": "monthly",
+              "id": "9a579c09-8c1e-4775-b4d1-17f33fbc8bb6",
+              "indicator": {
+                "category": "labour",
+                "code": "EU_ILO_UNEMPLOYMENT_NSA",
+                "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+                "id": "f76202d5-956b-41e2-b920-84ef7ca8fb5c",
+                "name": "Unemployment — labour force share, total, unadjusted",
+                "unit": "percent labour force"
+              },
+              "indicatorId": "f76202d5-956b-41e2-b920-84ef7ca8fb5c",
+              "lastAvailable": "2024-12-01",
+              "methodology": "EU-LFS ILO ages 15–74; monthly NSA; TOTAL PC_ACT T",
+              "region": {
+                "code": "DE",
+                "id": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+                "kind": "country",
+                "name": "Germany"
+              },
+              "regionId": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "percent labour force",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Germany · Unemployment — labour force share, total, unadjusted",
+            "review": {
+              "citation": "Operator source review eurostat-une_rt_m-2026-10-15: https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm; EU-LFS ILO ages 15–74; monthly NSA; TOTAL PC_ACT T. Rate over source reference period; not additive, not a per-capita/GDP/deflator denominator.",
+              "currency": null,
+              "kind": "rate",
+              "periodBasis": "average",
+              "priceBasis": "none",
+              "role": "ordinary",
+              "scale": "1"
+            },
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "percent labour force"
+          }
+        ],
+        "snapshotAt": "2026-10-15T07:40:14.462122Z",
+        "to": "2025-01-01",
+        "warnings": [
+          "HICP index level, not annual inflation percent. Index basis 2025=100; ECOICOP version 2; TOTAL; HICP differs from national CPI.",
+          "Historical reference periods use currently available source values. Complete official revisions before first ingestion are unavailable; retained imported revisions only.",
+          "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series.",
+          "Explorative Zusammenhänge: Korrelation ist keine Kausalität. Unterschiedliche Definitionen, Regionen und Populationen begründen keine Gleichwertigkeit oder Rangliste.",
+          "Keine Interpolation, Nullauffüllung, erfundene Gewichte oder Wechselkurse. Ursprungsmessungen bleiben unverändert."
+        ],
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "name": "Official population stock versus fertility",
+      "geo": "DE",
+      "request": {
+        "kind": "analysis",
+        "from": "2021-01-01",
+        "to": "2025-01-01",
+        "inputs": [
+          "POPULATION_JAN1",
+          "TOTAL_FERTILITY_RATE"
+        ],
+        "mode": "scatter",
+        "alignment": {
+          "policy": "exact",
+          "frequency": "annual"
+        },
+        "normalization": {
+          "method": "none"
+        },
+        "lag": 0,
+        "x": 0,
+        "y": 1,
+        "correlate": true
+      },
+      "result": {
+        "alignment": {
+          "frequency": "annual",
+          "policy": "exact"
+        },
+        "association": {
+          "candidatePairs": 4,
+          "missingPairs": 0,
+          "missingRule": "pairwise complete; no interpolation or zero fill",
+          "n": 4,
+          "pearson": "-0.5231531560",
+          "reason": null
+        },
+        "from": "2021-01-01",
+        "kind": "analysis",
+        "lag": 0,
+        "lagDefinition": "x(t), y(t+lag); annual; negatives Lag: Y früher",
+        "mode": "scatter",
+        "normalization": {
+          "method": "none"
+        },
+        "pairs": [
+          {
+            "x": "83155031.0000000000",
+            "xPeriod": "2021-01-01",
+            "y": "1.5800000000",
+            "yPeriod": "2021-01-01"
+          },
+          {
+            "x": "83237124.0000000000",
+            "xPeriod": "2022-01-01",
+            "y": "1.4600000000",
+            "yPeriod": "2022-01-01"
+          },
+          {
+            "x": "83118501.0000000000",
+            "xPeriod": "2023-01-01",
+            "y": "1.3900000000",
+            "yPeriod": "2023-01-01"
+          },
+          {
+            "x": "83456045.0000000000",
+            "xPeriod": "2024-01-01",
+            "y": "1.3600000000",
+            "yPeriod": "2024-01-01"
+          }
+        ],
+        "periods": [
+          {
+            "periodEnd": "2022-01-01",
+            "periodStart": "2021-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2021-01-01"
+                ],
+                "value": "83155031.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2021-01-01"
+                ],
+                "value": "1.5800000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2023-01-01",
+            "periodStart": "2022-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2022-01-01"
+                ],
+                "value": "83237124.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2022-01-01"
+                ],
+                "value": "1.4600000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-01-01",
+            "periodStart": "2023-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2023-01-01"
+                ],
+                "value": "83118501.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2023-01-01"
+                ],
+                "value": "1.3900000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2025-01-01",
+            "periodStart": "2024-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "83456045.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "1.3600000000"
+              }
+            ]
+          }
+        ],
+        "profile": {
+          "id": "cross-analysis-v1",
+          "maxWork": 128000,
+          "missing": "complete-periods-and-pairwise",
+          "places": 10,
+          "precision": 60,
+          "rounding": "half-even"
+        },
+        "series": [
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "8bb4238742db3036763665213cf0c52e4377767fc86a59564fa28e0433111475",
+            "formula": null,
+            "frequency": "annual",
+            "index": 0,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN. Original measurements; consult the linked source license and methodology.",
+                "description": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+                "externalCode": "demo_pjan",
+                "id": "a1c6b9a7-ec8f-4520-a2e5-eb6e922aec39",
+                "lastImportedAt": "2026-10-15T07:39:58.874Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/DEMO_PJAN",
+                "title": "Population on 1 January — total"
+              },
+              "datasetId": "a1c6b9a7-ec8f-4520-a2e5-eb6e922aec39",
+              "externalSeriesCode": "demo_pjan.unadjusted.DE",
+              "firstAvailable": "2021-01-01",
+              "frequency": "annual",
+              "id": "b7c660e5-512a-4efc-8830-521cbe04e8a8",
+              "indicator": {
+                "category": "demography",
+                "code": "POPULATION_JAN1",
+                "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+                "id": "c8372c49-699b-4893-aa56-759a4d0777d9",
+                "name": "Population on 1 January — total",
+                "unit": "persons"
+              },
+              "indicatorId": "c8372c49-699b-4893-aa56-759a4d0777d9",
+              "lastAvailable": "2024-01-01",
+              "methodology": "Population stock on 1 January; NR TOTAL T; not annual average",
+              "region": {
+                "code": "DE",
+                "id": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+                "kind": "country",
+                "name": "Germany"
+              },
+              "regionId": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "persons",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Germany · Population on 1 January — total",
+            "review": null,
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "persons"
+          },
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "b8fad389bbb01ce080398ac5b2c537b9743915a5e5fadfd9c80ccfb68b10be61",
+            "formula": null,
+            "frequency": "annual",
+            "index": 1,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND. Original measurements; consult the linked source license and methodology.",
+                "description": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+                "externalCode": "demo_find",
+                "id": "8b55cc67-645d-4d21-acb3-f417f6ad9619",
+                "lastImportedAt": "2026-10-15T07:40:03.635Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/DEMO_FIND",
+                "title": "Total fertility rate — children per woman"
+              },
+              "datasetId": "8b55cc67-645d-4d21-acb3-f417f6ad9619",
+              "externalSeriesCode": "demo_find.unadjusted.DE",
+              "firstAvailable": "2021-01-01",
+              "frequency": "annual",
+              "id": "7e337d8d-a78a-4bad-b1eb-575010aa6e3f",
+              "indicator": {
+                "category": "demography",
+                "code": "TOTAL_FERTILITY_RATE",
+                "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+                "id": "d0654225-a8eb-4ce7-bad1-5308f82783fc",
+                "name": "Total fertility rate — children per woman",
+                "unit": "children per woman"
+              },
+              "indicatorId": "d0654225-a8eb-4ce7-bad1-5308f82783fc",
+              "lastAvailable": "2024-01-01",
+              "methodology": "Eurostat period total fertility rate; TOTFERRT; age completed",
+              "region": {
+                "code": "DE",
+                "id": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+                "kind": "country",
+                "name": "Germany"
+              },
+              "regionId": "e8b6605a-d5f6-4a90-8d07-5e7caa0c4217",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "children per woman",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Germany · Total fertility rate — children per woman",
+            "review": {
+              "citation": "Operator source review eurostat-demo_find-2026-10-15: https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm; Eurostat period total fertility rate; TOTFERRT; age completed. Rate over source reference period; not additive, not a per-capita/GDP/deflator denominator.",
+              "currency": null,
+              "kind": "rate",
+              "periodBasis": "average",
+              "priceBasis": "none",
+              "role": "ordinary",
+              "scale": "1"
+            },
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "children per woman"
+          }
+        ],
+        "snapshotAt": "2026-10-15T07:40:14.545974Z",
+        "to": "2025-01-01",
+        "warnings": [
+          "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series.",
+          "Explorative Zusammenhänge: Korrelation ist keine Kausalität. Unterschiedliche Definitionen, Regionen und Populationen begründen keine Gleichwertigkeit oder Rangliste.",
+          "Keine Interpolation, Nullauffüllung, erfundene Gewichte oder Wechselkurse. Ursprungsmessungen bleiben unverändert."
+        ],
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "name": "Official prices versus labour market",
+      "geo": "ES",
+      "request": {
+        "kind": "analysis",
+        "from": "2024-01-01",
+        "to": "2025-01-01",
+        "inputs": [
+          "HICP_TOTAL",
+          "EU_ILO_UNEMPLOYMENT_NSA"
+        ],
+        "mode": "scatter",
+        "alignment": {
+          "policy": "exact",
+          "frequency": "monthly"
+        },
+        "normalization": {
+          "method": "none"
+        },
+        "lag": 0,
+        "x": 0,
+        "y": 1,
+        "correlate": true
+      },
+      "result": {
+        "alignment": {
+          "frequency": "monthly",
+          "policy": "exact"
+        },
+        "association": {
+          "candidatePairs": 12,
+          "missingPairs": 0,
+          "missingRule": "pairwise complete; no interpolation or zero fill",
+          "n": 12,
+          "pearson": "-0.8535675852",
+          "reason": null
+        },
+        "from": "2024-01-01",
+        "kind": "analysis",
+        "lag": 0,
+        "lagDefinition": "x(t), y(t+lag); monthly; negatives Lag: Y früher",
+        "mode": "scatter",
+        "normalization": {
+          "method": "none"
+        },
+        "pairs": [
+          {
+            "x": "95.4000000000",
+            "xPeriod": "2024-01-01",
+            "y": "12.3000000000",
+            "yPeriod": "2024-01-01"
+          },
+          {
+            "x": "95.7700000000",
+            "xPeriod": "2024-02-01",
+            "y": "12.4000000000",
+            "yPeriod": "2024-02-01"
+          },
+          {
+            "x": "97.0600000000",
+            "xPeriod": "2024-03-01",
+            "y": "12.2000000000",
+            "yPeriod": "2024-03-01"
+          },
+          {
+            "x": "97.6500000000",
+            "xPeriod": "2024-04-01",
+            "y": "11.6000000000",
+            "yPeriod": "2024-04-01"
+          },
+          {
+            "x": "97.8700000000",
+            "xPeriod": "2024-05-01",
+            "y": "11.2000000000",
+            "yPeriod": "2024-05-01"
+          },
+          {
+            "x": "98.2600000000",
+            "xPeriod": "2024-06-01",
+            "y": "11.1000000000",
+            "yPeriod": "2024-06-01"
+          },
+          {
+            "x": "97.5200000000",
+            "xPeriod": "2024-07-01",
+            "y": "11.2000000000",
+            "yPeriod": "2024-07-01"
+          },
+          {
+            "x": "97.5500000000",
+            "xPeriod": "2024-08-01",
+            "y": "11.3000000000",
+            "yPeriod": "2024-08-01"
+          },
+          {
+            "x": "97.4600000000",
+            "xPeriod": "2024-09-01",
+            "y": "11.1000000000",
+            "yPeriod": "2024-09-01"
+          },
+          {
+            "x": "97.8400000000",
+            "xPeriod": "2024-10-01",
+            "y": "10.8000000000",
+            "yPeriod": "2024-10-01"
+          },
+          {
+            "x": "97.8700000000",
+            "xPeriod": "2024-11-01",
+            "y": "10.5000000000",
+            "yPeriod": "2024-11-01"
+          },
+          {
+            "x": "98.3000000000",
+            "xPeriod": "2024-12-01",
+            "y": "10.6000000000",
+            "yPeriod": "2024-12-01"
+          }
+        ],
+        "periods": [
+          {
+            "periodEnd": "2024-02-01",
+            "periodStart": "2024-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "95.4000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "12.3000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-03-01",
+            "periodStart": "2024-02-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-02-01"
+                ],
+                "value": "95.7700000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-02-01"
+                ],
+                "value": "12.4000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-04-01",
+            "periodStart": "2024-03-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-03-01"
+                ],
+                "value": "97.0600000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-03-01"
+                ],
+                "value": "12.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-05-01",
+            "periodStart": "2024-04-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-04-01"
+                ],
+                "value": "97.6500000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-04-01"
+                ],
+                "value": "11.6000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-06-01",
+            "periodStart": "2024-05-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-05-01"
+                ],
+                "value": "97.8700000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-05-01"
+                ],
+                "value": "11.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-07-01",
+            "periodStart": "2024-06-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-06-01"
+                ],
+                "value": "98.2600000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-06-01"
+                ],
+                "value": "11.1000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-08-01",
+            "periodStart": "2024-07-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-07-01"
+                ],
+                "value": "97.5200000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-07-01"
+                ],
+                "value": "11.2000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-09-01",
+            "periodStart": "2024-08-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-08-01"
+                ],
+                "value": "97.5500000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-08-01"
+                ],
+                "value": "11.3000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-10-01",
+            "periodStart": "2024-09-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-09-01"
+                ],
+                "value": "97.4600000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-09-01"
+                ],
+                "value": "11.1000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-11-01",
+            "periodStart": "2024-10-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-10-01"
+                ],
+                "value": "97.8400000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-10-01"
+                ],
+                "value": "10.8000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-12-01",
+            "periodStart": "2024-11-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-11-01"
+                ],
+                "value": "97.8700000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-11-01"
+                ],
+                "value": "10.5000000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2025-01-01",
+            "periodStart": "2024-12-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-12-01"
+                ],
+                "value": "98.3000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-12-01"
+                ],
+                "value": "10.6000000000"
+              }
+            ]
+          }
+        ],
+        "profile": {
+          "id": "cross-analysis-v1",
+          "maxWork": 128000,
+          "missing": "complete-periods-and-pairwise",
+          "places": 10,
+          "precision": 60,
+          "rounding": "half-even"
+        },
+        "series": [
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "8b6c4df9469c8fbf703d4dadb8fdf3c6975820ec8de080edfd3d7ca33c62ab0b",
+            "formula": null,
+            "frequency": "monthly",
+            "index": 0,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": 2025,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/PRC_HICP_MINR. Original measurements; consult the linked source license and methodology.",
+                "description": "Official HICP household final monetary consumption expenditure; ECOICOP version 2. National baskets differ; HICP is not identical to national CPI.",
+                "externalCode": "prc_hicp_minr",
+                "id": "2ca43a59-88f9-4c3a-ba41-73c42a240d8d",
+                "lastImportedAt": "2026-10-15T07:40:13.528Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/PRC_HICP_MINR",
+                "title": "HICP total — ECOICOP version 2, index 2025=100"
+              },
+              "datasetId": "2ca43a59-88f9-4c3a-ba41-73c42a240d8d",
+              "externalSeriesCode": "M.I25.TOTAL.ES",
+              "firstAvailable": "2024-01-01",
+              "frequency": "monthly",
+              "id": "3f6d9314-8069-442d-80b3-3eae07f4dcb6",
+              "indicator": {
+                "category": "prices",
+                "code": "HICP_TOTAL",
+                "definition": "Official HICP household final monetary consumption expenditure; ECOICOP version 2. National baskets differ; HICP is not identical to national CPI.",
+                "id": "72b7ef3c-2aff-48ea-a466-b39e5cd278ae",
+                "name": "Harmonised index of consumer prices — total",
+                "unit": "index"
+              },
+              "indicatorId": "72b7ef3c-2aff-48ea-a466-b39e5cd278ae",
+              "lastAvailable": "2024-12-01",
+              "methodology": "ECOICOP version 2; TOTAL",
+              "region": {
+                "code": "ES",
+                "id": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+                "kind": "country",
+                "name": "Spain"
+              },
+              "regionId": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "index",
+              "warnings": [
+                "HICP index level, not annual inflation percent. Index basis 2025=100; ECOICOP version 2; TOTAL; HICP differs from national CPI.",
+                "Historical reference periods use currently available source values. Complete official revisions before first ingestion are unavailable; retained imported revisions only."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Spain · Harmonised index of consumer prices — total",
+            "review": null,
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "index"
+          },
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "95531e6e814f00a47a686f836c7c8a320f3b88882e9543f906691ba2a63af4ca",
+            "formula": null,
+            "frequency": "monthly",
+            "index": 1,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/UNE_RT_M. Original measurements; consult the linked source license and methodology.",
+                "description": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+                "externalCode": "une_rt_m_nsa",
+                "id": "5dcc9247-2ef7-476f-8972-9ec69fea3de0",
+                "lastImportedAt": "2026-10-15T07:40:11.125Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/UNE_RT_M",
+                "title": "Unemployment — labour force share, total, unadjusted"
+              },
+              "datasetId": "5dcc9247-2ef7-476f-8972-9ec69fea3de0",
+              "externalSeriesCode": "une_rt_m.unadjusted.ES",
+              "firstAvailable": "2024-01-01",
+              "frequency": "monthly",
+              "id": "0102f84f-d39a-4ee1-9ac0-2efa38c6103c",
+              "indicator": {
+                "category": "labour",
+                "code": "EU_ILO_UNEMPLOYMENT_NSA",
+                "definition": "EU-LFS/ILO unemployment ages 15–74 as percent of labour force; monthly non-seasonally-adjusted estimates, national methods and census breaks differ. Not registered unemployment; not identical to US CPS age 16+.",
+                "id": "f76202d5-956b-41e2-b920-84ef7ca8fb5c",
+                "name": "Unemployment — labour force share, total, unadjusted",
+                "unit": "percent labour force"
+              },
+              "indicatorId": "f76202d5-956b-41e2-b920-84ef7ca8fb5c",
+              "lastAvailable": "2024-12-01",
+              "methodology": "EU-LFS ILO ages 15–74; monthly NSA; TOTAL PC_ACT T",
+              "region": {
+                "code": "ES",
+                "id": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+                "kind": "country",
+                "name": "Spain"
+              },
+              "regionId": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "percent labour force",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Spain · Unemployment — labour force share, total, unadjusted",
+            "review": {
+              "citation": "Operator source review eurostat-une_rt_m-2026-10-15: https://ec.europa.eu/eurostat/cache/metadata/en/une_rt_m_esms.htm; EU-LFS ILO ages 15–74; monthly NSA; TOTAL PC_ACT T. Rate over source reference period; not additive, not a per-capita/GDP/deflator denominator.",
+              "currency": null,
+              "kind": "rate",
+              "periodBasis": "average",
+              "priceBasis": "none",
+              "role": "ordinary",
+              "scale": "1"
+            },
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "percent labour force"
+          }
+        ],
+        "snapshotAt": "2026-10-15T07:40:14.593018Z",
+        "to": "2025-01-01",
+        "warnings": [
+          "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series.",
+          "HICP index level, not annual inflation percent. Index basis 2025=100; ECOICOP version 2; TOTAL; HICP differs from national CPI.",
+          "Historical reference periods use currently available source values. Complete official revisions before first ingestion are unavailable; retained imported revisions only.",
+          "Explorative Zusammenhänge: Korrelation ist keine Kausalität. Unterschiedliche Definitionen, Regionen und Populationen begründen keine Gleichwertigkeit oder Rangliste.",
+          "Keine Interpolation, Nullauffüllung, erfundene Gewichte oder Wechselkurse. Ursprungsmessungen bleiben unverändert."
+        ],
+        "x": 0,
+        "y": 1
+      }
+    },
+    {
+      "name": "Official population stock versus fertility",
+      "geo": "ES",
+      "request": {
+        "kind": "analysis",
+        "from": "2021-01-01",
+        "to": "2025-01-01",
+        "inputs": [
+          "POPULATION_JAN1",
+          "TOTAL_FERTILITY_RATE"
+        ],
+        "mode": "scatter",
+        "alignment": {
+          "policy": "exact",
+          "frequency": "annual"
+        },
+        "normalization": {
+          "method": "none"
+        },
+        "lag": 0,
+        "x": 0,
+        "y": 1,
+        "correlate": true
+      },
+      "result": {
+        "alignment": {
+          "frequency": "annual",
+          "policy": "exact"
+        },
+        "association": {
+          "candidatePairs": 4,
+          "missingPairs": 0,
+          "missingRule": "pairwise complete; no interpolation or zero fill",
+          "n": 4,
+          "pearson": "-0.9737935404",
+          "reason": null
+        },
+        "from": "2021-01-01",
+        "kind": "analysis",
+        "lag": 0,
+        "lagDefinition": "x(t), y(t+lag); annual; negatives Lag: Y früher",
+        "mode": "scatter",
+        "normalization": {
+          "method": "none"
+        },
+        "pairs": [
+          {
+            "x": "47400798.0000000000",
+            "xPeriod": "2021-01-01",
+            "y": "1.1800000000",
+            "yPeriod": "2021-01-01"
+          },
+          {
+            "x": "47486843.0000000000",
+            "xPeriod": "2022-01-01",
+            "y": "1.1600000000",
+            "yPeriod": "2022-01-01"
+          },
+          {
+            "x": "48085361.0000000000",
+            "xPeriod": "2023-01-01",
+            "y": "1.1200000000",
+            "yPeriod": "2023-01-01"
+          },
+          {
+            "x": "48619695.0000000000",
+            "xPeriod": "2024-01-01",
+            "y": "1.1000000000",
+            "yPeriod": "2024-01-01"
+          }
+        ],
+        "periods": [
+          {
+            "periodEnd": "2022-01-01",
+            "periodStart": "2021-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2021-01-01"
+                ],
+                "value": "47400798.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2021-01-01"
+                ],
+                "value": "1.1800000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2023-01-01",
+            "periodStart": "2022-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2022-01-01"
+                ],
+                "value": "47486843.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2022-01-01"
+                ],
+                "value": "1.1600000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2024-01-01",
+            "periodStart": "2023-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2023-01-01"
+                ],
+                "value": "48085361.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2023-01-01"
+                ],
+                "value": "1.1200000000"
+              }
+            ]
+          },
+          {
+            "periodEnd": "2025-01-01",
+            "periodStart": "2024-01-01",
+            "values": [
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "48619695.0000000000"
+              },
+              {
+                "missingReason": null,
+                "sourcePeriods": [
+                  "2024-01-01"
+                ],
+                "value": "1.1000000000"
+              }
+            ]
+          }
+        ],
+        "profile": {
+          "id": "cross-analysis-v1",
+          "maxWork": 128000,
+          "missing": "complete-periods-and-pairwise",
+          "places": 10,
+          "precision": 60,
+          "rounding": "half-even"
+        },
+        "series": [
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "8bb4238742db3036763665213cf0c52e4377767fc86a59564fa28e0433111475",
+            "formula": null,
+            "frequency": "annual",
+            "index": 0,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_PJAN. Original measurements; consult the linked source license and methodology.",
+                "description": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+                "externalCode": "demo_pjan",
+                "id": "a1c6b9a7-ec8f-4520-a2e5-eb6e922aec39",
+                "lastImportedAt": "2026-10-15T07:39:58.874Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_pop_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/DEMO_PJAN",
+                "title": "Population on 1 January — total"
+              },
+              "datasetId": "a1c6b9a7-ec8f-4520-a2e5-eb6e922aec39",
+              "externalSeriesCode": "demo_pjan.unadjusted.ES",
+              "firstAvailable": "2021-01-01",
+              "frequency": "annual",
+              "id": "82deae5c-bd5d-4bdc-814c-643117310e7a",
+              "indicator": {
+                "category": "demography",
+                "code": "POPULATION_JAN1",
+                "definition": "Resident population on 1 January of the reference year, persons, all ages and sexes. Census/register and residence-definition differences and breaks apply. Start-of-year stock, not annual average population.",
+                "id": "c8372c49-699b-4893-aa56-759a4d0777d9",
+                "name": "Population on 1 January — total",
+                "unit": "persons"
+              },
+              "indicatorId": "c8372c49-699b-4893-aa56-759a4d0777d9",
+              "lastAvailable": "2024-01-01",
+              "methodology": "Population stock on 1 January; NR TOTAL T; not annual average",
+              "region": {
+                "code": "ES",
+                "id": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+                "kind": "country",
+                "name": "Spain"
+              },
+              "regionId": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "persons",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Spain · Population on 1 January — total",
+            "review": null,
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "persons"
+          },
+          {
+            "axis": "left",
+            "baseline": null,
+            "dimension": "b8fad389bbb01ce080398ac5b2c537b9743915a5e5fadfd9c80ccfb68b10be61",
+            "formula": null,
+            "frequency": "annual",
+            "index": 1,
+            "kind": "measurement",
+            "mean": null,
+            "metadata": {
+              "baseYear": null,
+              "dataset": {
+                "attribution": "Source: Eurostat, https://doi.org/10.2908/DEMO_FIND. Original measurements; consult the linked source license and methodology.",
+                "description": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+                "externalCode": "demo_find",
+                "id": "8b55cc67-645d-4d21-acb3-f417f6ad9619",
+                "lastImportedAt": "2026-10-15T07:40:03.635Z",
+                "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                "methodologyUrl": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm",
+                "source": {
+                  "id": "69a00eb1-285d-4ec1-b549-101c70843381",
+                  "license": "Eurostat statistical data reuse with source acknowledgement (Decision 2011/833/EU)",
+                  "licenseUrl": "https://ec.europa.eu/eurostat/help/copyright-notice",
+                  "name": "Eurostat",
+                  "url": "https://ec.europa.eu/eurostat"
+                },
+                "sourceId": "69a00eb1-285d-4ec1-b549-101c70843381",
+                "sourceUrl": "https://doi.org/10.2908/DEMO_FIND",
+                "title": "Total fertility rate — children per woman"
+              },
+              "datasetId": "8b55cc67-645d-4d21-acb3-f417f6ad9619",
+              "externalSeriesCode": "demo_find.unadjusted.ES",
+              "firstAvailable": "2021-01-01",
+              "frequency": "annual",
+              "id": "c4b9672c-1fcc-4e0a-8ab2-cedc943df5ca",
+              "indicator": {
+                "category": "demography",
+                "code": "TOTAL_FERTILITY_RATE",
+                "definition": "Sum of period age-specific fertility rates: hypothetical lifetime live births per woman under current-year rates. Not observed births, not completed cohort fertility; revisions to population denominators affect rates.",
+                "id": "d0654225-a8eb-4ce7-bad1-5308f82783fc",
+                "name": "Total fertility rate — children per woman",
+                "unit": "children per woman"
+              },
+              "indicatorId": "d0654225-a8eb-4ce7-bad1-5308f82783fc",
+              "lastAvailable": "2024-01-01",
+              "methodology": "Eurostat period total fertility rate; TOTFERRT; age completed",
+              "region": {
+                "code": "ES",
+                "id": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+                "kind": "country",
+                "name": "Spain"
+              },
+              "regionId": "2e9e969a-cf62-4057-9baa-ce556d94cd62",
+              "seasonalAdjustment": "unadjusted",
+              "timeZone": "UTC",
+              "unit": "children per woman",
+              "warnings": [
+                "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series."
+              ],
+              "weekStartsOn": 1
+            },
+            "name": "Spain · Total fertility rate — children per woman",
+            "review": {
+              "citation": "Operator source review eurostat-demo_find-2026-10-15: https://ec.europa.eu/eurostat/cache/metadata/en/demo_fer_esms.htm; Eurostat period total fertility rate; TOTFERRT; age completed. Rate over source reference period; not additive, not a per-capita/GDP/deflator denominator.",
+              "currency": null,
+              "kind": "rate",
+              "periodBasis": "average",
+              "priceBasis": "none",
+              "role": "ordinary",
+              "scale": "1"
+            },
+            "standardDeviation": null,
+            "steps": [
+              "exakte Perioden"
+            ],
+            "unit": "children per woman"
+          }
+        ],
+        "snapshotAt": "2026-10-15T07:40:14.648746Z",
+        "to": "2025-01-01",
+        "warnings": [
+          "Compare definitions, units, index bases, frequencies and seasonal adjustment before combining series.",
+          "Explorative Zusammenhänge: Korrelation ist keine Kausalität. Unterschiedliche Definitionen, Regionen und Populationen begründen keine Gleichwertigkeit oder Rangliste.",
+          "Keine Interpolation, Nullauffüllung, erfundene Gewichte oder Wechselkurse. Ursprungsmessungen bleiben unverändert."
+        ],
+        "x": 0,
+        "y": 1
+      }
+    }
+  ],
+  "warning": "Exploratory association only; neither causation nor statistical significance is established."
+}
