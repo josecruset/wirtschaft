@@ -41,8 +41,8 @@ The following is an ordered checklist, not an automatic deployment script:
 1. Obtain explicit owner approval for the exact commit/digests/window and retain
    backup/rollback references. Confirm private HTTPS gate before application
    startup. Do not replace another application's proxy, network or volume.
-2. Pull approved pinned images. Stop API, worker and any one-off importer. Block
-   concurrent administrator writes, role changes and other import jobs as well.
+2. Pull approved pinned images. Stop API, worker and any one-off importer. Reserve an administrator-controlled DDL/role/password/GRANT/migration-free
+   window; stopped services alone do not establish this condition.
    Preserve the gate/maintenance response while writers are stopped.
 3. Start/check only DB. For an existing installation take an encrypted backup and
    complete the isolated restore drill **before migration**. On a proven first
@@ -79,13 +79,16 @@ source egress and publication require review and explicit operator selection.
 ## Encrypted backup and isolated recovery drill
 
 Backup tooling is manual, refuses remote Docker and refuses running application
-writers. It streams a custom PostgreSQL dump plus role definitions (including
+services. Independent DML clients remain safe for the MVCC table snapshot; global
+role/DDL changes still require an operator-controlled maintenance window. It streams a custom PostgreSQL dump plus role definitions (including
 credential hashes), schema owners, function ACLs, RLS/policies, migration checksums
 and table counts into an AES-256-GCM authenticated archive. Neither plaintext dump
 nor role SQL is written to disk. Treat archives as sensitive account/data records.
-The source is quiescent across metadata/dump capture; no concurrent admin changes.
-A completed file is mode 0600, fsynced, unique and outside Git; failed partial files
-are removed. Archive limit is 16 GiB, metadata limit 2 MiB, subprocess limit five
+Metadata, counts, content fingerprints and pg_dump use one exported read-only
+REPEATABLE READ snapshot. Before/after role and metadata validation rejects detected
+administrative drift; it cannot prove absence of transient changes.
+A completed file is mode 0600, fsynced and atomically published without overwrite;
+failed partial files are removed and unpublished crash partials are refused. Archive limit is 16 GiB, metadata limit 2 MiB, subprocess limit five
 minutes: review limits against real data size before use, do not silently truncate.
 
 Default CLI calls are plans. For an authorized local drill or C backup only:
@@ -138,3 +141,8 @@ PostgreSQL references: [pg_dumpall role backups](https://www.postgresql.org/docs
 The drill preserves the original bootstrap identity because grants attributed to
 that identity have special authorization semantics; it does not rewrite grants
 or grant additional privileges to application roles.
+
+Read [the exact review safeguards and limitations](review-28-safeguards.md) before
+claiming consistency: transactional table state is synchronized, while sequences
+and global role exports are not an atomic whole-cluster snapshot. Phase C requires
+review of the administrator-controlled maintenance window and target filesystem.

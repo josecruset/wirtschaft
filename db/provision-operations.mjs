@@ -1,4 +1,5 @@
 import pg from "pg";
+import { validateOperationPrivileges } from "./operation-privileges.mjs";
 import { readFile } from "node:fs/promises";
 // Independent idle-probe and offline import logins. Never give either API capabilities.
 export async function provisionOperations(
@@ -33,7 +34,7 @@ export async function provisionOperations(
     if (importer) {
       const group = (
         await c.query(
-          "SELECT rolsuper,rolcanlogin,rolbypassrls,rolcreaterole,rolcreatedb FROM pg_roles WHERE rolname='wirtschaft_ingest'",
+          "SELECT rolsuper,rolcanlogin,rolbypassrls,rolcreaterole,rolcreatedb,rolreplication FROM pg_roles WHERE rolname='wirtschaft_ingest'",
         )
       ).rows[0];
       if (group && Object.values(group).some(Boolean))
@@ -66,32 +67,32 @@ export async function provisionOperations(
         );
       const memberships = (
         await c.query(
-          "SELECT r.rolname FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid JOIN pg_roles u ON u.oid=m.member WHERE u.rolname=$1",
+          "SELECT r.rolname,m.admin_option,m.inherit_option FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid JOIN pg_roles u ON u.oid=m.member WHERE u.rolname=$1",
           [name],
         )
       ).rows;
       if (memberships.some((r) => !ingest || r.rolname !== "wirtschaft_ingest"))
         throw new Error("Unexpected role membership");
-      const grants = (
-        await c.query(
-          `SELECT 1 FROM pg_class WHERE relnamespace=current_schema()::regnamespace AND relkind IN ('r','v','m') AND (relowner=(SELECT oid FROM pg_roles WHERE rolname=$1) OR has_table_privilege($1,oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')) LIMIT 1`,
-          [name],
-        )
-      ).rows;
-      if (!ingest && grants.length)
-        throw new Error("Idle worker must have no object privileges");
-      if (ingest) {
-        await c.query(`GRANT wirtschaft_ingest TO "${name}"`);
-        const unsafe = await c.query(
-          `SELECT 1 FROM pg_class WHERE relnamespace=current_schema()::regnamespace AND relkind IN ('r','v','m') AND (relowner=(SELECT oid FROM pg_roles WHERE rolname=$1) OR (relname NOT IN ('data_source','dataset','indicator','region','series','observation','import_job','import_payload','observation_lineage','observation_latest') AND has_table_privilege($1,oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))) LIMIT 1`,
-          [name],
-        );
-        if (unsafe.rowCount)
-          throw new Error(
-            "Importer must not access private application objects",
-          );
-      }
+      if (memberships.some((r) => r.admin_option || !r.inherit_option))
+        throw new Error("Unexpected role administration option");
+      if (ingest) await c.query(`GRANT wirtschaft_ingest TO "${name}"`);
     }
+    if (importer) {
+      const { rows } = await c.query(
+        "SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname='wirtschaft_ingest'",
+      );
+      if (rows.length)
+        throw new Error("Import group must not inherit another role");
+    }
+    await validateOperationPrivileges(c, [
+      [worker, false],
+      ...(importer
+        ? [
+            [importer, true],
+            ["wirtschaft_ingest", true],
+          ]
+        : []),
+    ]);
     await c.query("COMMIT");
   } catch (e) {
     await c.query("ROLLBACK");

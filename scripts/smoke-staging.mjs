@@ -1,7 +1,7 @@
 // Local isolated acceptance only. Never SSH, real DNS, certificates or source data.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { writeFile, readFile, mkdir } from "node:fs/promises";
+import { writeFile, readFile, mkdir, stat, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
@@ -12,6 +12,7 @@ import {
   docker,
   localDocker,
   configuration,
+  processDocker,
 } from "../deployment/lib.mjs";
 import { renderProxy } from "../deployment/proxy.mjs";
 import {
@@ -81,6 +82,66 @@ try {
   dc(["up", "-d", "--wait", "--wait-timeout", "180"]);
   console.log("Staging: standalone manifest and file-based bootstrap healthy");
   dc(["run", "--rm", "--no-deps", "migrate"]);
+  // DB reference image enters as root, reads its 0600 secret, then drops to postgres.
+  const mounted = dc([
+    "exec",
+    "-T",
+    "db",
+    "stat",
+    "-c",
+    "%u:%g:%a",
+    "/run/secrets/postgres_password",
+  ])
+    .trim()
+    .split(":");
+  assert.ok(
+    ["0", e.APP_UID].includes(mounted[0]),
+    "password secret is owned by root or approved application UID",
+  );
+  assert.equal(mounted[2], "600");
+  const postgresUID = dc(["exec", "-T", "db", "id", "-u", "postgres"]).trim();
+  assert.notEqual(postgresUID, "0");
+  assert.equal(
+    dc([
+      "exec",
+      "-T",
+      "db",
+      "sh",
+      "-c",
+      "awk '/^Uid:/{print $2}' /proc/1/status",
+    ]).trim(),
+    postgresUID,
+  );
+  for (const service of ["api", "worker"])
+    assert.equal(
+      dc([
+        "exec",
+        "-T",
+        service,
+        "node",
+        "-p",
+        "process.getuid()+':'+process.getgid()",
+      ]).trim(),
+      `${e.APP_UID}:${e.APP_GID}`,
+    );
+  dc([
+    "exec",
+    "-T",
+    "db",
+    "sh",
+    "-c",
+    'export PGPASSWORD="$(cat /run/secrets/postgres_password)"; exec psql -XqAt -h db -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1"',
+  ]);
+  assert.throws(() =>
+    dc([
+      "exec",
+      "-T",
+      "db",
+      "sh",
+      "-c",
+      'export PGPASSWORD=deliberately-invalid-synthetic-password; exec psql -XqAt -h db -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT 1"',
+    ]),
+  );
   const before = snapshot(e);
   assert.equal(before.ledger.length, 10);
   // Native database authorization, independent of edge and HTTP identity.
@@ -115,11 +176,15 @@ try {
     ).trim(),
     "2",
   );
-  for (const n of ["api", "worker", "migrate"]) {
+  for (const n of ["api", "worker", "migrate", "db"]) {
     const id = dc(["ps", "-aq", n]).trim();
     const env = JSON.parse(docker(e, ["inspect", id]))[0].Config.Env;
     assert.ok(
-      !env.some((s) => /^(?:[A-Z_]*DATABASE_URL|[A-Z_]*DB_PASSWORD)=/.test(s)),
+      !env.some((s) =>
+        /^(?:[A-Z_]*DATABASE_URL|[A-Z_]*DB_PASSWORD|POSTGRES_PASSWORD)=/.test(
+          s,
+        ),
+      ),
     );
   }
   // Keep all data synthetic. Only this new dedicated _test DB is modified.
@@ -352,9 +417,84 @@ try {
   );
   dc(["stop", "api", "worker"]);
   const archive = join(e.BACKUP_DIR, "synthetic.wbackup");
-  await backup(e, archive);
+  // Independent psql connection commits a same-count update plus insert after export.
+  // No application process, advisory lock or maintenance promise coordinates this writer.
+  const writer = (sql, marker = "wirtschaft-backup-snapshot-exported") => {
+    const child = processDocker(
+      e,
+      compose(e, [
+        "exec",
+        "-T",
+        "db",
+        "sh",
+        "-c",
+        'exec psql -XqAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+      ]),
+    );
+    child.p.stdout.resume();
+    child.p.stdin.end(
+      `SET statement_timeout='30s'; DO $wait$ DECLARE found boolean:=false; BEGIN FOR n IN 1..400 LOOP PERFORM pg_stat_clear_snapshot(); IF EXISTS(SELECT 1 FROM pg_stat_activity WHERE application_name='${marker}' AND backend_xmin IS NOT NULL) THEN found:=true; EXIT; END IF; PERFORM pg_sleep(0.05); END LOOP; IF NOT found THEN RAISE EXCEPTION 'synthetic backup session not observed'; END IF; END $wait$; ${sql}`,
+    );
+    let missed = false;
+    child.p.stderr.on("data", (b) => {
+      if (b.toString().includes("synthetic backup session not observed"))
+        missed = true;
+    });
+    return child.done.catch(() => {
+      throw new Error(
+        missed
+          ? "Independent writer did not observe exported snapshot"
+          : "Independent writer SQL failed",
+      );
+    });
+  };
+  const concurrent = writer(
+    "UPDATE app_user SET username='phasea_changed' WHERE email='phasea@example.invalid'; INSERT INTO app_user(username,email,password_hash,email_verified_at) SELECT 'concurrent_fixture','concurrent@example.invalid',password_hash,now() FROM app_user LIMIT 1;",
+  );
+  await Promise.all([backup(e, archive), concurrent]);
+  assert.equal(sql("SELECT count(*) FROM app_user;").trim(), "2");
   const verified = await verifyBackup(e, archive);
   assert.equal(verified.header.snapshot.counts.app_user, 1);
+  assert.equal(verified.header.consistency.data, "exported-repeatable-read");
+  assert.ok(verified.header.snapshot.dataChecksums.app_user);
+  // Permission drift invalidates publication even though data can be dumped consistently.
+  const rejected = join(e.BACKUP_DIR, "rejected.wbackup");
+  const drift = writer(`GRANT SELECT ON app_user TO ${e.WORKER_DB_USER};`);
+  try {
+    const results = await Promise.allSettled([backup(e, rejected), drift]);
+    assert.equal(results[0].status, "rejected");
+    assert.equal(results[1].status, "fulfilled");
+  } finally {
+    sql(`REVOKE SELECT ON app_user FROM ${e.WORKER_DB_USER};`);
+  }
+  await assert.rejects(stat(rejected), { code: "ENOENT" });
+  assert.ok(
+    !(await readdir(e.BACKUP_DIR)).some((n) => n.includes(".partial-")),
+  );
+
+  // Password hashes are absent from pg_roles metadata: this exercises the separate roles-only guard.
+  const roleRejected = join(e.BACKUP_DIR, "role-rejected.wbackup");
+  sql(
+    "CREATE ROLE phasea_backup_probe LOGIN PASSWORD 'synthetic-old-password-only';",
+  );
+  const rotation = writer(
+    "ALTER ROLE phasea_backup_probe PASSWORD 'synthetic-new-password-only';",
+  );
+  try {
+    const results = await Promise.allSettled([
+      backup(e, roleRejected),
+      rotation,
+    ]);
+    assert.equal(results[0].status, "rejected");
+    assert.match(results[0].reason.message, /Global role definitions changed/);
+    assert.equal(results[1].status, "fulfilled");
+  } finally {
+    sql("DROP ROLE phasea_backup_probe;");
+  }
+  await assert.rejects(stat(roleRejected), { code: "ENOENT" });
+  assert.ok(
+    !(await readdir(e.BACKUP_DIR)).some((n) => n.includes(".partial-")),
+  );
   const corrupted = join(e.BACKUP_DIR, "corrupted.wbackup"),
     bytes = await readFile(archive);
   bytes[bytes.length - 20] ^= 1;
@@ -392,7 +532,7 @@ try {
   dc(["up", "-d", "--no-deps", "--wait", "api", "worker"]);
   assert.equal(request("/api/v1/health", { auth: true }), 200);
   console.log(
-    "Staging: authenticated encrypted backup, corruption/wrong-key denial, exact isolated restore and rollback plan passed",
+    "Staging: concurrent MVCC data backup, permission-drift/partial denial, encryption, exact isolated restore and rollback plan passed",
   );
 } catch (error) {
   if (started)

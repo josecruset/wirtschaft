@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { writeFile, chmod, readFile } from "node:fs/promises";
+import { writeFile, chmod, readFile, stat, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fixture } from "../deployment/test-fixture.mjs";
@@ -12,7 +12,7 @@ import {
 } from "../deployment/lib.mjs";
 import { rollbackPlan, hashLedger } from "../deployment/plan.mjs";
 import { renderProxy } from "../deployment/proxy.mjs";
-import { verifyBackup } from "../deployment/backup.mjs";
+import { verifyBackup, encryptArchive } from "../deployment/backup.mjs";
 test("protected release rejects placeholders, ambiguous fields and credential permissions", async () => {
   const f = await fixture();
   try {
@@ -126,4 +126,51 @@ test("inventory requires explicit authorization marker before any host inspectio
   assert.equal(r.status, 2);
   assert.equal(r.stdout, "");
   assert.match(r.stderr, /Separate owner authorization/);
+});
+
+test("archive publication rejects stream/validation failure and never overwrites an existing backup", async () => {
+  const f = await fixture();
+  try {
+    const file = join(f.e.BACKUP_DIR, "atomic.wbackup"),
+      header = {
+        format: 1,
+        commit: f.e.RELEASE_SHA,
+        database: f.e.DB_NAME,
+        bootstrapUser: f.e.DB_USER,
+        roles: "synthetic-only",
+        snapshot: { ledger: [{ name: "synthetic" }] },
+      };
+    const good = async function* () {
+      yield Buffer.from("Synthetic archive stream, not a PostgreSQL fixture");
+    };
+    const broken = async function* () {
+      yield Buffer.alloc(100000);
+      throw new Error("synthetic stream failure");
+    };
+    await assert.rejects(
+      encryptArchive(f.e, file, header, broken(), async () => {}),
+      /stream failure/,
+    );
+    await assert.rejects(stat(file), { code: "ENOENT" });
+    assert.deepEqual(await readdir(f.e.BACKUP_DIR), []);
+    await assert.rejects(
+      encryptArchive(f.e, file, header, good(), async () => {
+        throw new Error("synthetic metadata drift");
+      }),
+      /metadata drift/,
+    );
+    await assert.rejects(stat(file), { code: "ENOENT" });
+    assert.deepEqual(await readdir(f.e.BACKUP_DIR), []);
+    await encryptArchive(f.e, file, header, good(), async () => {});
+    await verifyBackup(f.e, file);
+    const saved = await readFile(file);
+    await assert.rejects(
+      encryptArchive(f.e, file, header, good(), async () => {}),
+      { code: "EEXIST" },
+    );
+    assert.deepEqual(await readFile(file), saved);
+    assert.deepEqual(await readdir(f.e.BACKUP_DIR), ["atomic.wbackup"]);
+  } finally {
+    await f.cleanup();
+  }
 });

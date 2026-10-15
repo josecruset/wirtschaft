@@ -145,3 +145,13 @@ References: [Compose secrets](https://docs.docker.com/compose/how-tos/use-secret
 [Nginx TLS](https://nginx.org/en/docs/http/ngx_http_ssl_module.html),
 [PostgreSQL pg_dump](https://www.postgresql.org/docs/17/app-pgdump.html),
 [pg_restore](https://www.postgresql.org/docs/17/app-pgrestore.html).
+
+## Independent review corrections
+
+[Review 5533670346 safeguards](review-28-safeguards.md) specify the expanded
+operation-principal allowlist, PUBLIC baseline, shared backup snapshot, atomic
+archive publication, concurrent-write tests and actual Linux secret-mount checks.
+The backup guarantees synchronized transactional table state; it does not claim
+atomic global role/sequence consistency. Administrator DDL/role changes still
+require a controlled window and Phase C review. No exclusive global locks or
+connection termination enforce that window in Phase A.
