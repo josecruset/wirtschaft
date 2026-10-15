@@ -34,3 +34,7 @@ The catalog/observations routes, health and generated OpenAPI are now implemente
 ## Implemented formula/export extension (issue #10)
 
 The generated OpenAPI 3.1 document now includes owner-scoped GET/POST `/api/v1/formulas`, GET/PUT/DELETE `/api/v1/formulas/{id}`, POST `/api/v1/formulas/preview`, POST `/api/v1/formulas/{id}/result-sharing`, POST `/api/v1/dashboards/{id}/exports`, and anonymous POST `/api/v1/analysis/correlation` for exactly two series passing existing comparison rules. Dashboard tile requests/results are explicit comparison/formula unions; shared formula results have separate redacted schemas. Strict recursive AST, versions, profile, source provenance, errors and limits are generated from implementation. See [the formula/export guide](formulas-and-exports.md).
+
+## Implemented cross-domain analysis (issue #17)
+
+`POST /api/v1/analysis/explore` supports anonymous measurement analysis and authenticated exact owned formula-version inputs. Generated `AnalysisRequest`, `AnalysisResult` and redacted `SharedAnalysisResult` describe explicit view/alignment/normalization/lag, per-input provenance and bounded association. Dashboard request/result unions include analysis; existing comparison/correlation endpoints retain their original rules. See [the cross-domain guide](cross-domain-analysis.md).

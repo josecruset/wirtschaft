@@ -49,12 +49,25 @@ export function exportRows(
     values.forEach((v, i) =>
       rows.push([
         "display",
-        p.values ? String(m.inputs[i].series.id) : "derived",
+        p.values
+          ? m.formatVersion === 3
+            ? String(
+                (result.series as { kind: string; metadata: { id: string } }[])[
+                  i
+                ]!.kind === "derived"
+                  ? "derived"
+                  : (result.series as { metadata: { id: string } }[])[i]!
+                      .metadata.id,
+              )
+            : String(m.inputs[i].series.id)
+          : "derived",
         "",
         p.periodStart,
         p.periodEnd,
         v.value ?? "",
-        String(result.unit),
+        m.formatVersion === 3
+          ? String((result.series as { unit: string }[])[i]!.unit)
+          : String(result.unit),
         p.status ?? (v.value === null ? "gap" : "measured-or-index"),
         "",
         "",
@@ -63,6 +76,81 @@ export function exportRows(
         "",
       ]),
     );
+  }
+  if (m.formatVersion === 3) {
+    for (const pair of (
+      result.pairs as {
+        xPeriod: string;
+        yPeriod: string;
+        x: string;
+        y: string;
+      }[]
+    ).slice(offset, offset + limit))
+      rows.push([
+        "aligned-pair",
+        "",
+        "",
+        pair.xPeriod,
+        pair.yPeriod,
+        pair.x,
+        "X/Y; units in analysis metadata",
+        "pairwise-complete",
+        "",
+        "",
+        "",
+        "",
+        canonical(pair),
+      ]);
+    rows.push([
+      "analysis-metadata",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      canonical({
+        series: (
+          result.series as {
+            kind: string;
+            name: string;
+            unit: string;
+            axis: string;
+            steps: string[];
+            baseline: string | null;
+            mean: string | null;
+            standardDeviation: string | null;
+          }[]
+        ).map(
+          ({
+            kind,
+            name,
+            unit,
+            axis,
+            steps,
+            baseline,
+            mean,
+            standardDeviation,
+          }) => ({
+            kind,
+            name,
+            unit,
+            axis,
+            steps,
+            baseline,
+            mean,
+            standardDeviation,
+          }),
+        ),
+        association: result.association,
+        lagDefinition: result.lagDefinition,
+      }),
+    ]);
   }
   // Complete calculation evidence includes out-of-window lag/baseline observations,
   // explicit grids/gaps and original decimal strings. No latest data is queried.
@@ -116,17 +204,20 @@ export function exportRows(
     canonical({
       parameters: m.parameters,
       algorithm: m.algorithm,
-      selectionCutoff: m.selectionCutoff,
+      selectionCutoff: m.selectionCutoff ?? m.snapshotAt,
       versions: m.versions ?? [],
       semantics: m.semantics ?? {},
       offset,
       limit,
     }),
   ]);
-  for (const g of m.grid)
+  for (const g of m.grid ??
+    m.sourceGrids.flatMap((grid: object[], index: number) =>
+      grid.map((g) => ({ ...g, seriesId: m.inputs[index].series.id })),
+    ))
     rows.push([
       "grid",
-      "",
+      g.seriesId ?? "",
       "",
       g.periodStart,
       g.periodEnd,

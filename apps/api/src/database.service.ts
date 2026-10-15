@@ -40,7 +40,7 @@ export class DatabaseService implements OnModuleDestroy, OnModuleInit {
           pg_has_role(current_user,c.relowner,'MEMBER') OR has_table_privilege(current_user,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE')
           OR has_any_column_privilege(current_user,c.oid,'INSERT,UPDATE')
           OR (c.relkind='r' AND c.relname IN ('indicator','region','data_source','dataset','series','observation') AND (NOT c.relrowsecurity OR NOT c.relforcerowsecurity))
-          OR (c.relname NOT IN ('indicator','region','data_source','dataset','series','observation','observation_latest','public_observation_provenance') AND has_any_column_privilege(current_user,c.oid,'SELECT'))))
+          OR (c.relname NOT IN ('indicator','region','data_source','dataset','series','observation','observation_latest','public_observation_provenance','public_series_semantics') AND has_any_column_privilege(current_user,c.oid,'SELECT'))))
       AND has_table_privilege(current_user,'series','SELECT') AND has_table_privilege(current_user,'public_observation_provenance','SELECT') AS safe
       FROM pg_roles r WHERE r.rolname=session_user`);
     if (!result.rows[0]?.safe)

@@ -153,6 +153,7 @@ test("immutable manifest round-trip: exact levels/index arithmetic, gaps, source
       "TRUNCATE observation_manifest CASCADE",
     ])
       await assert.rejects(h.client.query(sql), (e) => e.code === "23514");
+    await rollback(h.url, "0009_cross_analysis.sql");
     await rollback(h.url, "0008_formula_capabilities.sql");
     await rollback(h.url, "0007_dashboard_capabilities.sql");
     await assert.rejects(
@@ -385,7 +386,7 @@ test("restricted roles: no public/auth direct manifest access, no raw/private im
         ).status,
         404,
       );
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 34);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 35);
     await h.client.query(`GRANT SELECT ON observation_manifest TO ${h.role}`);
     await assert.rejects(h.privateDb.assertRole());
     await h.client.query(

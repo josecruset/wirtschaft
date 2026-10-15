@@ -1,3 +1,4 @@
+import { replayAnalysis } from "../cross-analysis/model";
 import { BadRequestException } from "@nestjs/common";
 import type { ComparisonInput } from "../analysis/model";
 import {
@@ -161,6 +162,7 @@ export function replayEvidence(text: string, digest: string): string | null {
   try {
     const m = JSON.parse(text);
     if (m.formatVersion === 1) return replayManifest(text, digest);
+    if (m.formatVersion === 3) return replayAnalysis(text, digest);
     if (
       m.formatVersion !== 2 ||
       m.kind !== "formula-execution" ||

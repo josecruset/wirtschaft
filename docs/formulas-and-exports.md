@@ -1,6 +1,6 @@
 # Versioned formulas and exports — issue #10
 
-Implemented on the issue #9/#18 baseline (`main` 14b7f0d). This extends saved dashboards and observation manifests; the older issue guides describe their original baseline. Generated OpenAPI 3.1 is authoritative for implemented HTTP shapes. No cross-domain/scatter or automatic frequency alignment from issue #17 is implemented.
+Implemented on the issue #9/#18 baseline (`main` 14b7f0d). This extends saved dashboards and observation manifests; the older issue guides describe their original baseline. Generated OpenAPI 3.1 is authoritative for implemented HTTP shapes. Issue #17 now adds a separate [cross-domain/scatter and explicit frequency-alignment workflow](cross-domain-analysis.md), preserving this formula-v1 execution contract.
 
 ## Using formulas
 

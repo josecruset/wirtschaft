@@ -319,6 +319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/explore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Explicit cross-domain overlay, dual axes and scatter. 2–8 inputs; owner-session/Origin/CSRF required for exact private formula versions. Shared axis requires compatible dimensions; reviewed flows may sum, stocks use end-period; rates/indices cannot aggregate without weights. No interpolation, FX or regional aggregation. ±12 target calendar periods lag x(t), y(t+lag), pairwise complete Pearson. 3660 days, 2000 periods, 8000 observations, 128000 analysis work; 30 captures/min and 2 concurrent shared with dashboard captures. Original compare/correlation unchanged. No-store, 16 KiB JSON. */
+        post: operations["explore_cross_domain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/openapi.json": {
         parameters: {
             query?: never;
@@ -905,7 +922,7 @@ export interface components {
             /** @enum {string} */
             chartType: "line" | "table";
             layout: components["schemas"]["LayoutDto"];
-            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"];
+            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"] | components["schemas"]["AnalysisRequest"];
             /**
              * Format: uuid
              * @description Existing tile evidence only; omit when changing comparison parameters. Layout/title changes retain the original manifest.
@@ -914,7 +931,7 @@ export interface components {
             /** @enum {string} */
             state: "available" | "unavailable";
             checksum?: string;
-            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["FormulaResult"];
+            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["FormulaResult"] | components["schemas"]["AnalysisResult"];
         } & unknown;
         DashboardDto: {
             /** Format: uuid */
@@ -935,7 +952,7 @@ export interface components {
             /** @enum {string} */
             chartType: "line" | "table";
             layout: components["schemas"]["LayoutDto"];
-            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"];
+            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"] | components["schemas"]["AnalysisRequest"];
             /**
              * Format: uuid
              * @description Existing tile evidence only; omit when changing comparison parameters. Layout/title changes retain the original manifest.
@@ -995,7 +1012,7 @@ export interface components {
             layout: components["schemas"]["LayoutDto"];
             /** @enum {string} */
             state: "available" | "unavailable";
-            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["SharedFormulaResult"];
+            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["SharedFormulaResult"] | components["schemas"]["SharedAnalysisResult"];
         } & (unknown & unknown);
         SharedDashboardDto: {
             title: string;
@@ -1215,6 +1232,213 @@ export interface components {
                 unit: string;
             }[];
             periods: components["schemas"]["FormulaPeriod"][];
+            warnings: string[];
+        };
+        AnalysisSelection: {
+            /** @enum {string} */
+            axis: "left" | "right";
+            /** @enum {string} */
+            aggregation: "none" | "sum" | "end";
+            /** Format: uuid */
+            seriesId: string;
+            revisionNo?: number;
+            sourceVintage?: string;
+        } | {
+            /** @enum {string} */
+            axis: "left" | "right";
+            /** @enum {string} */
+            aggregation: "none" | "sum" | "end";
+            /** Format: uuid */
+            formulaVersionId: string;
+        };
+        AnalysisAlignment: {
+            /** @enum {string} */
+            policy: "exact" | "aggregate";
+            /** @enum {string} */
+            frequency: "daily" | "weekly" | "monthly" | "quarterly" | "annual";
+        };
+        AnalysisNormalization: {
+            /** @enum {string} */
+            method: "none" | "zscore";
+        } | {
+            /** @enum {string} */
+            method: "index";
+            /** Format: date */
+            basePeriod: string;
+        };
+        AnalysisRequest: {
+            /** @enum {string} */
+            kind: "analysis";
+            inputs: components["schemas"]["AnalysisSelection"][];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            asOf?: string;
+            /** @enum {string} */
+            mode: "overlay" | "dual-axis" | "scatter";
+            alignment: components["schemas"]["AnalysisAlignment"];
+            normalization: components["schemas"]["AnalysisNormalization"];
+            lag: number;
+            x: number;
+            y: number;
+            correlate: boolean;
+        };
+        AnalysisProfile: {
+            /** @enum {string} */
+            id: "cross-analysis-v1";
+            /** @enum {integer} */
+            precision: 60;
+            /** @enum {integer} */
+            places: 10;
+            /** @enum {string} */
+            rounding: "half-even";
+            /** @enum {string} */
+            missing: "complete-periods-and-pairwise";
+            /** @enum {integer} */
+            maxWork: 128000;
+        };
+        AnalysisSeries: {
+            index: number;
+            /** @enum {string} */
+            kind: "measurement" | "derived";
+            name: string;
+            unit: string;
+            /** @enum {string} */
+            axis: "left" | "right";
+            dimension: string;
+            frequency: string;
+            metadata: components["schemas"]["SeriesDto"];
+            review: components["schemas"]["FormulaSemantics"] | null;
+            formula: components["schemas"]["FormulaResult"] | null;
+            steps: string[];
+            baseline: string | null;
+            mean: string | null;
+            standardDeviation: string | null;
+        };
+        SharedAnalysisSeries: {
+            index: number;
+            /** @enum {string} */
+            kind: "measurement" | "derived";
+            name: string;
+            unit: string;
+            /** @enum {string} */
+            axis: "left" | "right";
+            dimension: string;
+            frequency: string;
+            metadata: components["schemas"]["SeriesDto"];
+            review: components["schemas"]["FormulaSemantics"] | null;
+            formula: {
+                /** @enum {string} */
+                kind: "derived";
+                unit: string;
+                steps: {
+                    operator: string;
+                    unit: string;
+                }[];
+            } | null;
+            steps: string[];
+            baseline: string | null;
+            mean: string | null;
+            standardDeviation: string | null;
+        };
+        AnalysisResult: {
+            /** @enum {string} */
+            kind: "analysis";
+            profile: components["schemas"]["AnalysisProfile"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            snapshotAt: string;
+            /** @enum {string} */
+            mode: "overlay" | "dual-axis" | "scatter";
+            alignment: components["schemas"]["AnalysisAlignment"];
+            normalization: components["schemas"]["AnalysisNormalization"];
+            lag: number;
+            lagDefinition: string;
+            x: number;
+            y: number;
+            series: components["schemas"]["AnalysisSeries"][];
+            periods: {
+                /** Format: date */
+                periodStart: string;
+                /** Format: date */
+                periodEnd: string;
+                values: {
+                    value: string | null;
+                    sourcePeriods: string[];
+                    missingReason: string | null;
+                }[];
+            }[];
+            pairs: {
+                /** Format: date */
+                xPeriod: string;
+                /** Format: date */
+                yPeriod: string;
+                x: string;
+                y: string;
+            }[];
+            association: {
+                pearson: string | null;
+                reason: string | null;
+                n: number;
+                candidatePairs: number;
+                missingPairs: number;
+                missingRule: string;
+            };
+            sources: components["schemas"]["FormulaSource"][];
+            warnings: string[];
+        };
+        SharedAnalysisResult: {
+            /** @enum {string} */
+            kind: "analysis";
+            profile: components["schemas"]["AnalysisProfile"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            snapshotAt: string;
+            /** @enum {string} */
+            mode: "overlay" | "dual-axis" | "scatter";
+            alignment: components["schemas"]["AnalysisAlignment"];
+            normalization: components["schemas"]["AnalysisNormalization"];
+            lag: number;
+            lagDefinition: string;
+            x: number;
+            y: number;
+            series: components["schemas"]["SharedAnalysisSeries"][];
+            periods: {
+                /** Format: date */
+                periodStart: string;
+                /** Format: date */
+                periodEnd: string;
+                values: {
+                    value: string | null;
+                    sourcePeriods: string[];
+                    missingReason: string | null;
+                }[];
+            }[];
+            pairs: {
+                /** Format: date */
+                xPeriod: string;
+                /** Format: date */
+                yPeriod: string;
+                x: string;
+                y: string;
+            }[];
+            association: {
+                pearson: string | null;
+                reason: string | null;
+                n: number;
+                candidatePairs: number;
+                missingPairs: number;
+                missingRule: string;
+            };
+            sources: components["schemas"]["FormulaSource"][];
             warnings: string[];
         };
     };
@@ -2964,6 +3188,130 @@ export interface operations {
                 };
             };
             /** @description Database unavailable or unsafe restricted role */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    explore_cross_domain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisResult"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Bounded computation, incompatible semantics or inaccessible data; generic missing/foreign response */
             503: {
                 headers: {
                     "Cache-Control"?: "no-store";

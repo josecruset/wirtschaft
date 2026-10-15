@@ -138,6 +138,61 @@ export class FormulaService {
       return result;
     });
   }
+  async analysisContext<T>(
+    session: { secret: string; csrf?: string },
+    roots: string[],
+    run: (
+      versions: FormulaVersion[],
+      calendars: Record<string, string>,
+    ) => Promise<T>,
+  ) {
+    return this.execution.run(() =>
+      this.db().transaction(async (c) => {
+        const args = roots.map((root) => [
+          digest(session.secret),
+          session.csrf ? digest(session.csrf) : null,
+          "resolve",
+          root,
+          null,
+          {},
+        ]);
+        const resolved: {
+          versions: FormulaVersion[];
+          calendar: string;
+          error?: string;
+        }[] = [];
+        for (const a of args)
+          resolved.push(
+            this.checked(
+              await this.db().call<{
+                versions: FormulaVersion[];
+                calendar: string;
+                error?: string;
+              }>(c, a),
+            ),
+          );
+        const versions = [
+          ...new Map(
+            resolved.flatMap((r) => r.versions).map((v) => [v.id, v]),
+          ).values(),
+        ];
+        if (versions.length > 8) throw new NotFoundException();
+        const result = await run(
+          versions,
+          Object.fromEntries(
+            roots.map((root, i) => [root, resolved[i]!.calendar]),
+          ),
+        );
+        for (let i = 0; i < args.length; i++)
+          if (
+            canonical(this.checked(await this.db().call(c, args[i]!))) !==
+            canonical(resolved[i])
+          )
+            throw new NotFoundException();
+        return result;
+      }),
+    );
+  }
   async preview(r: AuthRequest, raw: unknown) {
     const session = await this.auth.resourceSession(r, true);
     return JSON.parse(

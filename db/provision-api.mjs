@@ -39,7 +39,7 @@ export async function provisionPublicApi(connectionString, user, password) {
     const identifier = '"' + schema.replaceAll('"', '""') + '"';
     await client.query(`GRANT USAGE ON SCHEMA ${identifier} TO "${user}"`);
     await client.query(
-      `GRANT SELECT ON indicator,region,data_source,dataset,series,observation,observation_latest,public_observation_provenance TO "${user}"`,
+      `GRANT SELECT ON indicator,region,data_source,dataset,series,observation,observation_latest,public_observation_provenance,public_series_semantics TO "${user}"`,
     );
     await client.query(
       `ALTER ROLE "${user}" SET default_transaction_read_only=on`,

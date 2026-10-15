@@ -412,6 +412,7 @@ test("formula versions serialize concurrent If-Match writes and enforce retained
     const again = (await h.request("/formulas/" + f.id)).body;
     assert.equal(again.versions.length, 20);
     assert.equal(again.version, doc.version);
+    await rollback(h.url, "0009_cross_analysis.sql");
     await assert.rejects(
       rollback(h.url, "0008_formula_capabilities.sql"),
       /Formula evidence/,
@@ -803,7 +804,7 @@ test("formula capabilities: private immutable versions, IDOR, pinned correction 
 test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves and immutable composite provenance", () =>
   harness(async (h) => {
     assert.deepEqual(DASHBOARD_SIGNATURES, DASHBOARD_FUNCTIONS);
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 34);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 35);
     const d = await h.create(),
       second = await h.create("Second");
     let s = await h.save(d, [h.tile(), { ...h.tile(), chartType: "table" }]);
@@ -857,6 +858,7 @@ test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves 
       ),
       (e) => e.code === "23503",
     );
+    await rollback(h.url, "0009_cross_analysis.sql");
     await rollback(h.url, "0008_formula_capabilities.sql");
     await assert.rejects(
       rollback(h.url, "0007_dashboard_capabilities.sql"),
@@ -1638,4 +1640,539 @@ test("authorization is rechecked after pinned calculation: revoked owner session
     );
     assert.equal(r.status, 404);
     assert.equal(r.body.charts, undefined);
+  }));
+
+// Issue #17: reuse the actual independent LOGIN/HTTP/owner harness above.
+const { crossAnalysisFixtures } =
+  await import("../fixtures/cross-analysis.mjs");
+async function crossFixture(h) {
+  const rows = await crossAnalysisFixtures(h.client),
+    ids = Object.fromEntries(rows.map((r) => [r.key, r.id]));
+  const req = (a = "births", b = "crime", patch = {}) => ({
+    kind: "analysis",
+    inputs: [a, b].map((key) => ({
+      seriesId: ids[key],
+      axis: "left",
+      aggregation: "none",
+    })),
+    from: "2021-01-01",
+    to: "2025-01-01",
+    mode: "scatter",
+    alignment: { policy: "exact", frequency: "monthly" },
+    normalization: { method: "none" },
+    lag: 0,
+    x: 0,
+    y: 1,
+    correlate: true,
+    ...patch,
+  });
+  return { ids, req };
+}
+test("cross-analysis: real restricted HTTP supports independent measures, explicit modes, missingness, reviewed annual stock/flow and safe frequency refusals", () =>
+  harness(async (h) => {
+    const { req, ids } = await crossFixture(h);
+    const doc = createDocument(h.app),
+      ajv = new Ajv({ strict: false });
+    addFormats(ajv);
+    const validate = ajv.compile({
+      $ref: "#/components/schemas/AnalysisResult",
+      components: doc.components,
+    });
+    const post = async (body, status = 200, who = null) => {
+      const r = await h.request("/analysis/explore", "POST", body, null, who);
+      assert.equal(r.status, status, JSON.stringify(r.body));
+      if (status === 200)
+        assert.ok(validate(r.body), JSON.stringify(validate.errors));
+      return r.body;
+    };
+    const r = await post(req());
+    assert.equal(r.association.n, 47);
+    assert.equal(r.association.missingPairs, 1);
+    assert.equal(r.series[0].kind, "measurement");
+    assert.equal(r.sources[1].observations.length, 48);
+    assert.equal(
+      (await post(req("births", "crime", { mode: "overlay" }), 422)).code,
+      "incompatible_axis",
+    );
+    const dual = req("births", "crime", { mode: "dual-axis" });
+    dual.inputs[1].axis = "right";
+    await post(dual);
+    await post(
+      req("births", "crime", {
+        mode: "overlay",
+        normalization: { method: "index", basePeriod: "2021-01-01" },
+      }),
+    );
+    const annual = req("births", "annual", {
+      alignment: { policy: "aggregate", frequency: "annual" },
+    });
+    annual.inputs[0].aggregation = "sum";
+    const annualResult = await post(annual);
+    assert.equal(annualResult.periods.length, 4);
+    assert.equal(annualResult.periods[0].values[0].value, "1332.0000000000");
+    const stock = req("stock", "annual", {
+      alignment: { policy: "aggregate", frequency: "annual" },
+    });
+    stock.inputs[0].aggregation = "end";
+    assert.equal(
+      (await post(stock)).periods[0].values[0].value,
+      "122.0000000000",
+    );
+    const rate = req("unemployment", "annual", {
+      alignment: { policy: "aggregate", frequency: "annual" },
+    });
+    rate.inputs[0].aggregation = "sum";
+    assert.equal((await post(rate, 422)).code, "weights_required");
+    await post(req("annual", "births"), 422);
+    await post(req("quarterly", "annual"), 422);
+    const quarter = req("quarterly", "annual", {
+      alignment: { policy: "aggregate", frequency: "annual" },
+    });
+    quarter.inputs[0].aggregation = "sum";
+    await post(quarter);
+    await h.client.query(
+      "UPDATE dataset SET is_public=false WHERE id=(SELECT dataset_id FROM series WHERE id=$1)",
+      [ids.crime],
+    );
+    await post(req(), 404);
+    assert.equal(
+      (
+        await h.publicDb.pool.query(
+          "SELECT * FROM public_series_semantics WHERE series_id=$1",
+          [ids.births],
+        )
+      ).rows.length,
+      0,
+    );
+    await assert.rejects(
+      h.publicDb.pool.query("SELECT * FROM series_semantics"),
+      (e) => e.code === "42501",
+    );
+  }));
+test("cross-analysis: pinned dashboard revisions and exports survive corrections, reject foreign IDs and withhold retractions, changed licenses and revoked shares", () =>
+  harness(async (h) => {
+    const { req, ids } = await crossFixture(h),
+      d = await h.create("Synthetic cross-domain dashboard");
+    const body = req("births", "crime", { lag: 1 });
+    const t = h.tile(body);
+    let save = await h.save(d, [t]);
+    assert.equal(save.status, 200, JSON.stringify(save.body));
+    let saved = (await h.request("/dashboards/" + d.id)).body;
+    const original = saved.charts[0].result;
+    assert.equal(original.profile.id, "cross-analysis-v1");
+    assert.equal(original.pairs[0].yPeriod, "2021-02-01");
+    const m = (
+      await h.client.query(
+        "SELECT canonical_payload FROM observation_manifest WHERE id=$1",
+        [saved.charts[0].manifestId],
+      )
+    ).rows[0];
+    assert.equal(JSON.parse(m.canonical_payload).formatVersion, 3);
+    await assert.rejects(
+      rollback(h.url, "0009_cross_analysis.sql"),
+      /Cross-analysis evidence exists/,
+    );
+    await h.client.query(
+      "INSERT INTO observation(series_id,period_start,period_end,value,revision_no,source_vintage) VALUES($1,'2021-01-01','2021-02-01',999,2,'synthetic-correction')",
+      [ids.births],
+    );
+    assert.deepEqual(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].result,
+      original,
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id, "GET", null, null, h.bob)).status,
+      404,
+    );
+    assert.equal(
+      (
+        await h.request(
+          "/dashboards/" + d.id + "/exports",
+          "POST",
+          {
+            revisionNo: saved.revisionNo,
+            chartId: t.id,
+            format: "csv",
+            offset: 0,
+            limit: 24,
+          },
+          null,
+          h.bob,
+        )
+      ).status,
+      404,
+    );
+    const exported = await h.request(
+      "/dashboards/" + d.id + "/exports",
+      "POST",
+      {
+        revisionNo: saved.revisionNo,
+        chartId: t.id,
+        format: "csv",
+        offset: 0,
+        limit: 24,
+      },
+    );
+    assert.equal(exported.status, 200);
+    assert.ok(exported.body.toString().includes("100.0000000000"));
+    assert.ok(!exported.body.toString().includes("999.0000000000"));
+    const publicVersion = await h.request(
+      "/dashboards/" + d.id + "/publication",
+      "POST",
+      { revisionNo: saved.revisionNo, visibility: "public" },
+      saved.version,
+    );
+    assert.equal(publicVersion.status, 200, JSON.stringify(publicVersion.body));
+    const shared = await h.request(
+      "/public/dashboards/" + d.id,
+      "GET",
+      null,
+      null,
+      null,
+    );
+    assert.equal(shared.body.charts[0].state, "available");
+    assert.ok(!JSON.stringify(shared.body).includes("manifestId"));
+    const share = await h.request(
+      "/dashboards/" + d.id + "/shares",
+      "POST",
+      { revisionNo: saved.revisionNo, days: 1 },
+      publicVersion.body.version,
+    );
+    assert.equal(share.status, 200, JSON.stringify(share.body));
+    assert.equal(
+      (
+        await h.request(
+          "/shares/resolve",
+          "POST",
+          { token: share.body.token },
+          null,
+          null,
+        )
+      ).status,
+      200,
+    );
+    await h.request(
+      "/dashboards/" + d.id + "/shares/" + share.body.id,
+      "DELETE",
+      {},
+      share.body.version,
+    );
+    assert.equal(
+      (
+        await h.request(
+          "/shares/resolve",
+          "POST",
+          { token: share.body.token },
+          null,
+          null,
+        )
+      ).status,
+      404,
+    );
+    await h.client.query(
+      "UPDATE data_source SET license_name='Withdrawn synthetic license' WHERE id=(SELECT d.data_source_id FROM dataset d JOIN series s ON s.dataset_id=d.id WHERE s.id=$1)",
+      [ids.births],
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+    await h.client.query(
+      "UPDATE data_source SET license_name='Synthetic fixtures only' WHERE id=(SELECT d.data_source_id FROM dataset d JOIN series s ON s.dataset_id=d.id WHERE s.id=$1)",
+      [ids.births],
+    );
+    await h.client.query(
+      "INSERT INTO observation(series_id,period_start,period_end,value,data_status,status_reason,revision_no,source_vintage) VALUES($1,'2021-01-01','2021-02-01',NULL,'retracted','Synthetic withdrawal',3,'synthetic-retraction')",
+      [ids.births],
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+    assert.equal(
+      (await h.request("/public/dashboards/" + d.id, "GET", null, null, null))
+        .body.charts[0].state,
+      "unavailable",
+    );
+  }));
+test("cross-analysis: private formula-v1 versions use owner session/CSRF, exact denominator semantics, redacted sharing and revocation", () =>
+  harness(async (h) => {
+    const { req, ids } = await crossFixture(h);
+    const formula = {
+      name: "Private synthetic spending per person",
+      spec: {
+        formatVersion: 1,
+        ast: {
+          op: "per_capita",
+          left: { op: "input", name: "s" },
+          right: { op: "input", name: "p" },
+        },
+        bindings: {
+          s: { seriesId: ids.spending },
+          p: { seriesId: ids.population },
+        },
+      },
+    };
+    const created = await h.request("/formulas", "POST", formula);
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const f = created.body;
+    const r = req();
+    r.inputs[0] = {
+      formulaVersionId: f.versions[0].id,
+      axis: "left",
+      aggregation: "none",
+    };
+    assert.equal(
+      (await h.request("/analysis/explore", "POST", r, null, null)).status,
+      401,
+    );
+    assert.equal(
+      (await h.request("/analysis/explore", "POST", r, null, h.bob)).status,
+      404,
+    );
+    assert.equal(
+      (
+        await h.request("/analysis/explore", "POST", r, null, h.alice, {
+          "X-CSRF-Token": "forged",
+        })
+      ).status,
+      403,
+    );
+    const preview = await h.request("/analysis/explore", "POST", r);
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.periods[0].values[0].value, "100.0000000000");
+    assert.equal(preview.body.series[0].unit, "EUR/person (nominal)");
+    const d = await h.create("Private synthetic derived comparison");
+    const saved = await h.save(d, [h.tile(r)]);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const dashboard = saved.body;
+    const approved = await h.request(
+      "/formulas/" + f.id + "/result-sharing",
+      "POST",
+      { resultSharing: true },
+      f.version,
+    );
+    assert.equal(approved.status, 200);
+    const published = await h.request(
+      "/dashboards/" + d.id + "/publication",
+      "POST",
+      { revisionNo: dashboard.revisionNo, visibility: "public" },
+      dashboard.version,
+    );
+    assert.equal(published.status, 200, JSON.stringify(published.body));
+    const shared = (
+      await h.request("/public/dashboards/" + d.id, "GET", null, null, null)
+    ).body;
+    assert.equal(shared.charts[0].state, "available");
+    const text = JSON.stringify(shared);
+    assert.ok(!text.includes(f.versions[0].id));
+    assert.ok(!text.includes("bindings"));
+    assert.ok(!text.includes(formula.name));
+    await h.request(
+      "/formulas/" + f.id + "/result-sharing",
+      "POST",
+      { resultSharing: false },
+      approved.body.version,
+    );
+    assert.equal(
+      (await h.request("/public/dashboards/" + d.id, "GET", null, null, null))
+        .body.charts[0].state,
+      "unavailable",
+    );
+    await h.client.query(
+      "UPDATE indicator SET definition=definition||' synthetic correction' WHERE id=(SELECT indicator_id FROM series WHERE id=$1)",
+      [ids.spending],
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+  }));
+test("cross-analysis: negative authorization, malformed requests and shared capture limits cannot be bypassed with forged headers", () =>
+  harness(async (h) => {
+    const { req } = await crossFixture(h);
+    for (const bad of [
+      req("births", "crime", { lag: 13 }),
+      req("births", "crime", {
+        alignment: { policy: "interpolate", frequency: "monthly" },
+      }),
+      { ...req(), ownerUserId: h.account.first },
+      req("births", "crime", { to: "2050-01-01" }),
+    ])
+      assert.equal(
+        (await h.request("/analysis/explore", "POST", bad)).status,
+        400,
+      );
+    const foreign = req();
+    foreign.inputs[0].seriesId = randomUUID();
+    assert.equal(
+      (
+        await h.request("/analysis/explore", "POST", foreign, null, null, {
+          "X-User-Id": h.account.first,
+          "X-Admin": "true",
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (await h.request("/analysis/explore?owner=forged", "POST", req())).status,
+      400,
+    );
+    for (let i = 0; i < 29; i++) {
+      const r = await h.request(
+        "/analysis/explore",
+        "POST",
+        req(),
+        null,
+        null,
+        { "X-Forwarded-For": `192.0.2.${i}` },
+      );
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+    }
+    const denied = await h.request("/analysis/explore", "POST", req());
+    assert.equal(denied.status, 429);
+    assert.equal(denied.headers.get("cache-control"), "no-store");
+    const d = await h.create("Capture-budget test");
+    assert.equal((await h.save(d, [h.tile(req())])).status, 429);
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts.length,
+      0,
+    );
+  }));
+test("cross-analysis: multiple formula roots keep exact dependency ordering, scale conversions, price bases and every transitive share approval", () =>
+  harness(async (h) => {
+    const { req, ids } = await crossFixture(h);
+    const create = async (name, op, left, right) => {
+      const r = await h.request("/formulas", "POST", {
+        name,
+        spec: {
+          formatVersion: 1,
+          ast: {
+            op,
+            left: { op: "input", name: "a" },
+            right: { op: "input", name: "b" },
+          },
+          bindings: { a: left, b: right },
+        },
+      });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      return r.body;
+    };
+    const a = await create(
+      "Synthetic share-sensitive denominator",
+      "per_capita",
+      { seriesId: ids.spending },
+      { seriesId: ids.population },
+    );
+    const b = await create(
+      "Synthetic GDP percentage",
+      "percent_gdp",
+      { seriesId: ids.spending },
+      { seriesId: ids.gdp },
+    );
+    const c = await create(
+      "Synthetic deflated per capita",
+      "deflate",
+      { formulaVersionId: a.versions[0].id },
+      { seriesId: ids.prices },
+    );
+    const request = req();
+    request.inputs = [
+      { formulaVersionId: c.versions[0].id, axis: "left", aggregation: "none" },
+      { formulaVersionId: b.versions[0].id, axis: "left", aggregation: "none" },
+    ];
+    const preview = await h.request("/analysis/explore", "POST", request);
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.periods[0].values[0].value, "100.0000000000");
+    assert.equal(preview.body.periods[0].values[1].value, "1.0000000000");
+    assert.match(preview.body.series[0].unit, /real; Preise 2020/);
+    const d = await h.create("Synthetic transitive comparison"),
+      saved = await h.save(d, [h.tile(request)]);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const publication = {
+      revisionNo: saved.body.revisionNo,
+      visibility: "public",
+    };
+    assert.equal(
+      (
+        await h.request(
+          "/dashboards/" + d.id + "/publication",
+          "POST",
+          publication,
+          saved.body.version,
+        )
+      ).status,
+      404,
+    );
+    for (const f of [b, c])
+      assert.equal(
+        (
+          await h.request(
+            "/formulas/" + f.id + "/result-sharing",
+            "POST",
+            { resultSharing: true },
+            f.version,
+          )
+        ).status,
+        200,
+      );
+    assert.equal(
+      (
+        await h.request(
+          "/dashboards/" + d.id + "/publication",
+          "POST",
+          publication,
+          saved.body.version,
+        )
+      ).status,
+      404,
+    );
+    const approved = await h.request(
+      "/formulas/" + a.id + "/result-sharing",
+      "POST",
+      { resultSharing: true },
+      a.version,
+    );
+    assert.equal(approved.status, 200);
+    assert.equal(
+      (
+        await h.request(
+          "/dashboards/" + d.id + "/publication",
+          "POST",
+          publication,
+          saved.body.version,
+        )
+      ).status,
+      200,
+    );
+    const shared = await h.request(
+      "/public/dashboards/" + d.id,
+      "GET",
+      null,
+      null,
+      null,
+    );
+    assert.equal(shared.body.charts[0].state, "available");
+    assert.ok(!JSON.stringify(shared.body).includes(a.versions[0].id));
+    await h.request(
+      "/formulas/" + a.id + "/result-sharing",
+      "POST",
+      { resultSharing: false },
+      approved.body.version,
+    );
+    assert.equal(
+      (await h.request("/public/dashboards/" + d.id, "GET", null, null, null))
+        .body.charts[0].state,
+      "unavailable",
+    );
+    // Runtime checks reject helper privilege drift without leaking private definitions.
+    await h.client.query(
+      "REVOKE EXECUTE ON FUNCTION analysis_manifest_valid(jsonb,uuid,boolean) FROM wirtschaft_dashboard_executor",
+    );
+    assert.equal((await h.request("/dashboards/" + d.id)).status, 503);
+    await h.client.query(
+      "GRANT EXECUTE ON FUNCTION analysis_manifest_valid(jsonb,uuid,boolean) TO wirtschaft_dashboard_executor",
+    );
+    await h.db.assertRole();
+    await h.formulaDb.assertRole();
   }));

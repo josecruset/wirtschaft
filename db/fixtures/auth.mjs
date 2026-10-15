@@ -15,6 +15,7 @@ try {
   for (const [username, email] of [
     ["browser_fixture", "browser@example.invalid"],
     ["formula_fixture", "formula@example.invalid"],
+    ["analysis_fixture", "analysis@example.invalid"],
   ])
     await client.query(
       "INSERT INTO app_user(username,email,password_hash,email_verified_at) VALUES($1,$2,$3,now()) ON CONFLICT DO NOTHING",

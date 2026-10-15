@@ -1,3 +1,4 @@
+import { AnalysisChart } from "./AnalysisChart";
 import { useState } from "react";
 import type { components } from "@wirtschaft/contracts";
 import { ComparisonChart } from "./ComparisonChart";
@@ -6,7 +7,9 @@ import { csrf } from "./Account";
 type Result =
   | components["schemas"]["ComparisonResponseDto"]
   | components["schemas"]["FormulaResult"]
-  | components["schemas"]["SharedFormulaResult"];
+  | components["schemas"]["SharedFormulaResult"]
+  | components["schemas"]["AnalysisResult"]
+  | components["schemas"]["SharedAnalysisResult"];
 export function ChartResult({
   result,
   chartType,
@@ -69,7 +72,13 @@ export function ChartResult({
   }
   return (
     <>
-      {"kind" in result ? (
+      {"kind" in result && result.kind === "analysis" ? (
+        <AnalysisChart
+          result={result}
+          chartType={chartType}
+          onWindowChange={setOffset}
+        />
+      ) : "kind" in result ? (
         <FormulaChart
           result={result}
           chartType={chartType}
