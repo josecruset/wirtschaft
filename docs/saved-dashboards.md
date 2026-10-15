@@ -1,5 +1,7 @@
 # Saved dashboards, revisions and sharing — issue #9
 
+Issue #10 extends this baseline with formula-execution manifests, private versioned formulas, reviewed result sharing and owner-only CSV/XLSX exports. See [formulas and exports](formulas-and-exports.md) for the current additive permissions and format changes.
+
 The anonymous catalog/comparison remains accessible without registration. Verified active accounts can now create/list/rename/save/delete several personal dashboards, configure up to eight line/table tiles, change title/layout/series/window/mode/base period and reload exact saved results. The existing renderer remains reusable; additional chart renderers, formulas, exports and arbitrary transformations are separate work. No issue #10/#17, external SMTP integration or staging deployment is included.
 
 ## Configuration and evidence

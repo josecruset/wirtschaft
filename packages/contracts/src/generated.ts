@@ -285,6 +285,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analysis/correlation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Anonymous bounded Pearson/covariance for exactly two series passing the existing same-indicator comparison rules. 0–12 canonical-period lag; pairwise exclusion, at least 3 complete pairs, constant series rejected. Covariance divides by N. No cross-domain alignment, scatterplots, interpolation or causal claims. Shares existing public capacity. */
+        post: operations["correlate_compatible_series"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/analysis/compare": {
         parameters: {
             query?: never;
@@ -312,6 +329,77 @@ export interface paths {
         get: operations["get_openapi"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        get: operations["list_formulas"];
+        put?: never;
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        post: operations["create_formula"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        post: operations["preview_formula"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        get: operations["get_formula"];
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        put: operations["version_formula"];
+        post?: never;
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        delete: operations["delete_formula"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/formulas/{id}/result-sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Private owner-scoped formula definitions and immutable versions. AST v1 only; 8 levels/64 nodes/version, 8 dependency versions, 8 public input series, 2000 periods/8000 observations, 128000 cell operations. Decimal precision 60, half-even at 10 places. No eval, dynamic SQL or interpolation. 20 retained formulas/owner and 20 versions/formula; deletion retains evidence. Sharing explicitly permits redacted pinned results only, never definitions. Independent process limits: 120 reads/30 writes per minute, 2 concurrent; no forwarded identities. No-store. */
+        post: operations["share_formula_results"];
         delete?: never;
         options?: never;
         head?: never;
@@ -383,6 +471,23 @@ export interface paths {
         get: operations["get_dashboard_revision"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboards/{id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Owner-only exact pinned chart/revision export. Display rows use the explicitly selected offset/limit; evidence rows include all original observations (including lag/baseline), gaps, provenance, formula versions and algorithm. No latest fallback. Max 2 MiB, 18000 records, 32767 chars/cell. CSV spreadsheet triggers receive a documented literal apostrophe; import value columns as text. XLSX contains only explicit text cells, no executable formulas, macros or external relationships. Existing private quota, Origin and session CSRF apply. */
+        post: operations["export_dashboard_chart"];
         delete?: never;
         options?: never;
         head?: never;
@@ -800,7 +905,7 @@ export interface components {
             /** @enum {string} */
             chartType: "line" | "table";
             layout: components["schemas"]["LayoutDto"];
-            request: components["schemas"]["ComparisonRequestDto"];
+            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"];
             /**
              * Format: uuid
              * @description Existing tile evidence only; omit when changing comparison parameters. Layout/title changes retain the original manifest.
@@ -809,8 +914,7 @@ export interface components {
             /** @enum {string} */
             state: "available" | "unavailable";
             checksum?: string;
-            /** @description Exact pinned result only when current publication/license/retraction rules permit it. No latest/asOf fallback. */
-            result?: components["schemas"]["ComparisonResponseDto"];
+            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["FormulaResult"];
         } & unknown;
         DashboardDto: {
             /** Format: uuid */
@@ -831,7 +935,7 @@ export interface components {
             /** @enum {string} */
             chartType: "line" | "table";
             layout: components["schemas"]["LayoutDto"];
-            request: components["schemas"]["ComparisonRequestDto"];
+            request: components["schemas"]["ComparisonRequestDto"] | components["schemas"]["FormulaRequest"];
             /**
              * Format: uuid
              * @description Existing tile evidence only; omit when changing comparison parameters. Layout/title changes retain the original manifest.
@@ -891,13 +995,227 @@ export interface components {
             layout: components["schemas"]["LayoutDto"];
             /** @enum {string} */
             state: "available" | "unavailable";
-            result?: components["schemas"]["ComparisonResponseDto"];
+            result?: components["schemas"]["ComparisonResponseDto"] | components["schemas"]["SharedFormulaResult"];
         } & (unknown & unknown);
         SharedDashboardDto: {
             title: string;
             description: string;
             revisionNo: number;
             charts: components["schemas"]["SharedTileDto"][];
+        };
+        FormulaSemantics: {
+            /** @enum {string} */
+            kind: "quantity" | "currency" | "index" | "rate";
+            /** @enum {string} */
+            role: "ordinary" | "population" | "gdp" | "price_index";
+            currency: string | null;
+            /** @enum {string} */
+            scale: "1" | "10" | "100" | "1000" | "1000000" | "1000000000";
+            /** @enum {string} */
+            priceBasis: "nominal" | "real" | "none";
+            /** @enum {string} */
+            periodBasis: "average" | "total" | "end" | "index";
+            citation: string;
+        };
+        CorrelationResult: {
+            pearson: string;
+            covariance: string;
+            covarianceDefinition: string;
+            n: number;
+            lag: number;
+            lagDefinition: string;
+            candidatePairs: number;
+            missingPairs: number;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            frequency: string;
+            unit: string;
+            /** Format: date-time */
+            snapshotAt: string;
+            warning: string;
+        };
+        /** @description Closed recursive AST, depth <=8 and <=64 nodes including leaves. Unknown keys/operators forbidden. Inputs reference declared bindings. Decimal constants are dimensionless strings; typed arithmetic and reviewed denominator semantics enforced before evaluation. */
+        FormulaExpr: {
+            /** @enum {string} */
+            op: "input";
+            name: string;
+        } | {
+            /** @enum {string} */
+            op: "decimal";
+            value: string;
+        } | {
+            /** @enum {string} */
+            op: "add" | "subtract" | "multiply" | "divide" | "per_capita" | "percent_gdp" | "deflate";
+            left: components["schemas"]["FormulaExpr"];
+            right: components["schemas"]["FormulaExpr"];
+        } | {
+            /** @enum {string} */
+            op: "change";
+            value: components["schemas"]["FormulaExpr"];
+            lag: number;
+        } | {
+            /** @enum {string} */
+            op: "rebase";
+            value: components["schemas"]["FormulaExpr"];
+            /** Format: date */
+            basePeriod: string;
+        };
+        FormulaSpec: {
+            /** @enum {integer} */
+            formatVersion: 1;
+            ast: components["schemas"]["FormulaExpr"];
+            bindings: {
+                [key: string]: {
+                    /** Format: uuid */
+                    seriesId: string;
+                } | {
+                    /** Format: uuid */
+                    formulaVersionId: string;
+                };
+            };
+        };
+        FormulaWrite: {
+            name: string;
+            spec: components["schemas"]["FormulaSpec"];
+        };
+        FormulaVersion: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formulaId: string;
+            versionNo: number;
+            name: string;
+            spec: components["schemas"]["FormulaSpec"];
+        };
+        FormulaDocument: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            version: number;
+            resultSharing: boolean;
+            versions: components["schemas"]["FormulaVersion"][];
+        };
+        FormulaList: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                version: number;
+                resultSharing: boolean;
+                versions: {
+                    /** Format: uuid */
+                    id: string;
+                    versionNo: number;
+                }[];
+            }[];
+            usage: {
+                formulas: number;
+                /** @enum {integer} */
+                formulaLimit: 20;
+                /** @enum {integer} */
+                versionLimit: 20;
+            };
+        };
+        FormulaRequest: {
+            /** @enum {string} */
+            kind: "formula";
+            /** Format: uuid */
+            formulaVersionId: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
+        FormulaSharing: {
+            /** @description Explicit approval of redacted computed results in separately reviewed dashboard shares; all dependencies also require approval. Definitions remain private. Revocation withholds shared formula tiles. */
+            resultSharing: boolean;
+        };
+        EmptyFormulaBody: Record<string, never>;
+        FormulaProfile: {
+            /** @enum {string} */
+            id: "formula-v1";
+            /** @enum {integer} */
+            precision: 60;
+            /** @enum {integer} */
+            places: 10;
+            /** @enum {string} */
+            rounding: "half-even";
+            /** @enum {string} */
+            missing: "propagate";
+            /** @enum {integer} */
+            maxDepth: 8;
+            /** @enum {integer} */
+            maxNodes: 64;
+            /** @enum {integer} */
+            maxVersions: 8;
+            /** @enum {integer} */
+            maxWork: 128000;
+        };
+        FormulaSource: {
+            series: components["schemas"]["SeriesDto"];
+            observations: components["schemas"]["ObservationDto"][];
+        };
+        FormulaStep: {
+            /** Format: uuid */
+            versionId: string;
+            operator: string;
+            unit: string;
+        };
+        FormulaPeriod: {
+            /** Format: date */
+            periodStart: string;
+            /** Format: date */
+            periodEnd: string;
+            value: string | null;
+            /** @enum {string} */
+            status: "derived" | "missing-input-or-baseline";
+        };
+        FormulaResult: {
+            /** @enum {string} */
+            kind: "derived";
+            name: string;
+            /** Format: uuid */
+            formulaVersionId: string;
+            versionNo: number;
+            profile: components["schemas"]["FormulaProfile"];
+            definitions: components["schemas"]["FormulaVersion"][];
+            semantics: {
+                [key: string]: components["schemas"]["FormulaSemantics"];
+            };
+            unit: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            snapshotAt: string;
+            sources: components["schemas"]["FormulaSource"][];
+            steps: components["schemas"]["FormulaStep"][];
+            periods: components["schemas"]["FormulaPeriod"][];
+            warnings: string[];
+        };
+        SharedFormulaResult: {
+            /** @enum {string} */
+            kind: "derived";
+            name: string;
+            versionNo: number;
+            profile: components["schemas"]["FormulaProfile"];
+            unit: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date-time */
+            snapshotAt: string;
+            sources: components["schemas"]["FormulaSource"][];
+            steps: {
+                operator: string;
+                unit: string;
+            }[];
+            periods: components["schemas"]["FormulaPeriod"][];
+            warnings: string[];
         };
     };
     responses: never;
@@ -2447,6 +2765,110 @@ export interface operations {
             };
         };
     };
+    correlate_compatible_series: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    request: components["schemas"]["ComparisonRequestDto"];
+                    lag: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationResult"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Incompatible definitions/calendar/unit, insufficient pairs or constant series */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; bounded anonymous analysis and existing public capacity apply */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     compare_public_series: {
         parameters: {
             query?: never;
@@ -2574,6 +2996,964 @@ export interface operations {
                         info: Record<string, never>;
                         paths: Record<string, never>;
                     };
+                };
+            };
+        };
+    };
+    list_formulas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaList"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_formula: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaDocument"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    preview_formula: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaResult"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    get_formula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaDocument"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    version_formula: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaWrite"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaDocument"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    delete_formula: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmptyFormulaBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaDocument"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    share_formula_results: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+                "If-Match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormulaSharing"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormulaDocument"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; 404 for missing/foreign/unavailable, 409 for stale version or quota */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
                 };
             };
         };
@@ -3388,6 +4768,128 @@ export interface operations {
             /** @description Sanitized problem */
             503: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    export_dashboard_chart: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    revisionNo: number;
+                    /** Format: uuid */
+                    chartId: string;
+                    /** @enum {string} */
+                    format: "csv" | "xlsx";
+                    offset: number;
+                    limit: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Download; no-store; attachment filename contains no user data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Missing/foreign/unavailable chart or revision */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Export byte/cell budget exceeded */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized problem; owner session, Origin, CSRF and private capacity required */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
                     [name: string]: unknown;
                 };
                 content: {

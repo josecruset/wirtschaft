@@ -30,6 +30,20 @@ async function main() {
     )
   )
     throw new Error("Independent dashboard configuration required");
+  if (
+    !process.env.FORMULA_DATABASE_URL ||
+    [
+      process.env.DATABASE_URL,
+      process.env.AUTH_DATABASE_URL,
+      process.env.MANIFEST_DATABASE_URL,
+      process.env.DASHBOARD_DATABASE_URL,
+    ].some(
+      (url) =>
+        new URL(url!).username ===
+        new URL(process.env.FORMULA_DATABASE_URL!).username,
+    )
+  )
+    throw new Error("Independent formula configuration required");
   const port = Number(process.env.PORT ?? 3000);
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error("Invalid PORT");

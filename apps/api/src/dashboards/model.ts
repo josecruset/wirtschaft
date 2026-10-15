@@ -1,3 +1,4 @@
+import { parseFormulaRequest, type FormulaRequest } from "../formulas/manifest";
 import { BadRequestException } from "@nestjs/common";
 import { parseComparison, type ComparisonRequest } from "../analysis/model";
 import { uuid } from "../statistics/query";
@@ -6,7 +7,7 @@ export interface Tile {
   title: string;
   chartType: "line" | "table";
   layout: { x: number; y: number; w: number; h: number };
-  request: ComparisonRequest;
+  request: ComparisonRequest | FormulaRequest;
   manifestId?: string;
   state?: "available" | "unavailable";
   payload?: string;
@@ -81,7 +82,10 @@ export function configuration(raw: unknown) {
       title: label(t.title),
       chartType: t.chartType as "line" | "table",
       layout,
-      request: parseComparison(t.request),
+      request:
+        t.request && typeof t.request === "object" && "kind" in t.request
+          ? parseFormulaRequest(t.request)
+          : parseComparison(t.request),
       ...(t.manifestId !== undefined
         ? { manifestId: uuid(String(t.manifestId)) }
         : {}),

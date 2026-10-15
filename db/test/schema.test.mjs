@@ -68,7 +68,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           [schema],
         )
       ).rows.map((row) => row.tablename);
-      assert.equal(actual.length, 23);
+      assert.equal(actual.length, 26);
       assert.deepEqual(
         actual,
         [
@@ -78,6 +78,9 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           "observation_lineage",
           "observation_manifest",
           "dashboard_revision_manifest",
+          "formula_dependency",
+          "formula_manifest_version",
+          "series_semantics",
         ].sort(),
       );
       const snapshot = async () =>
@@ -92,6 +95,10 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
       await assert.rejects(
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
+      );
+      assert.equal(
+        await rollback(url, "0008_formula_capabilities.sql"),
+        "0008_formula_capabilities.sql",
       );
       assert.equal(
         await rollback(url, "0007_dashboard_capabilities.sql"),
@@ -131,7 +138,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 7);
+      assert.equal(await migrate(url), 8);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },
@@ -626,7 +633,7 @@ test("composite FKs prevent cross-owner versions/charts/formulas and publication
     );
     await rejected(
       client.query("DELETE FROM formula WHERE id=$1", [a.formula]),
-      "23503",
+      "23514",
     );
     await rejected(
       client.query("DELETE FROM app_user WHERE id=$1", [first]),

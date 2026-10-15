@@ -1,3 +1,5 @@
+import { CorrelationPanel } from "./CorrelationPanel";
+import { Formulas, type FormulaRequest } from "./Formulas";
 import { useEffect, useState } from "react";
 import {
   QueryClient,
@@ -460,12 +462,10 @@ export function Explorer() {
               Ansicht
               <select
                 value={config.chartType}
-                onChange={(e) =>
-                  setConfig((c) => ({
-                    ...c,
-                    chartType: e.target.value as "line" | "table",
-                  }))
-                }
+                onChange={(e) => {
+                  const chartType = e.currentTarget.value as "line" | "table";
+                  setConfig((c) => ({ ...c, chartType }));
+                }}
               >
                 <option value="line">Liniendiagramm und Tabelle</option>
                 <option value="table">Nur Tabelle</option>
@@ -512,9 +512,18 @@ export function Explorer() {
           </section>
         )
       )}
-      <Dashboards
+      {comparison.data && submitted && (
+        <CorrelationPanel
+          key={"correlation:" + JSON.stringify(submitted)}
+          request={submitted}
+        />
+      )}
+      <PersonalWorkspace
         key={userId ?? "anonymous"}
         authenticated={userId !== null}
+        series={series.data?.pages.flatMap((p) => p.items) ?? []}
+        from={config.from}
+        to={config.to}
         candidate={comparison.data && submitted ? submitted : null}
         onEdit={(c) => {
           setConfig(c);
@@ -526,5 +535,41 @@ export function Explorer() {
         gespeichert. Quelle und Methodik sind Teil jedes Ergebnisses.
       </footer>
     </main>
+  );
+}
+
+function PersonalWorkspace({
+  authenticated,
+  series,
+  from,
+  to,
+  candidate,
+  onEdit,
+}: {
+  authenticated: boolean;
+  series: Series[];
+  from: string;
+  to: string;
+  candidate: ComparisonRequest | null;
+  onEdit: (c: ChartConfiguration) => void;
+}) {
+  const [formulaCandidate, setFormulaCandidate] =
+    useState<FormulaRequest | null>(null);
+  return (
+    <>
+      <Formulas
+        authenticated={authenticated}
+        series={series}
+        from={from}
+        to={to}
+        onCandidate={setFormulaCandidate}
+      />
+      <Dashboards
+        authenticated={authenticated}
+        candidate={candidate}
+        formulaCandidate={formulaCandidate}
+        onEdit={onEdit}
+      />
+    </>
   );
 }

@@ -1,4 +1,7 @@
+import { correlation } from "./correlation";
+import { object, integer } from "../dashboards/model";
 import {
+  applyDecorators,
   Body,
   Controller,
   Headers,
@@ -29,6 +32,74 @@ export class ComparisonController {
   constructor(
     @Inject(StatisticsService) private readonly statistics: StatisticsService,
   ) {}
+  @Post("correlation")
+  @HttpCode(200)
+  @ApiOperation({
+    operationId: "correlate_compatible_series",
+    description:
+      "Anonymous bounded Pearson/covariance for exactly two series passing the existing same-indicator comparison rules. 0–12 canonical-period lag; pairwise exclusion, at least 3 complete pairs, constant series rejected. Covariance divides by N. No cross-domain alignment, scatterplots, interpolation or causal claims. Shares existing public capacity.",
+  })
+  @ApiBody({
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["request", "lag"],
+      properties: {
+        request: { $ref: getSchemaPath(ComparisonRequestDto) },
+        lag: { type: "integer", minimum: 0, maximum: 12 },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 200,
+    schema: { $ref: "#/components/schemas/CorrelationResult" },
+  })
+  @ApiResponse({
+    status: 422,
+    description:
+      "Incompatible definitions/calendar/unit, insufficient pairs or constant series",
+  })
+  @applyDecorators(
+    ...[400, 404, 413, 415, 429, 500, 503].map((status) =>
+      ApiResponse({
+        status,
+        description:
+          "Sanitized problem; bounded anonymous analysis and existing public capacity apply",
+        headers: {
+          "Cache-Control": { schema: { type: "string", enum: ["no-store"] } },
+          ...(status === 429
+            ? { "Retry-After": { schema: { type: "integer", minimum: 1 } } }
+            : {}),
+        },
+        content: {
+          "application/problem+json": {
+            schema: { $ref: getSchemaPath(ProblemResponse) },
+          },
+        },
+      }),
+    ),
+  )
+  async correlate(
+    @Body() raw: unknown,
+    @Headers("content-type") type: string | undefined,
+    @Query() query: Record<string, unknown>,
+  ) {
+    if (!/^application\/json(?:\s*;|$)/i.test(type ?? ""))
+      throw new UnsupportedMediaTypeException();
+    if (Object.keys(query).length) invalid();
+    const b = object(raw, ["request", "lag"]),
+      lag = integer(b.lag, 0, 12),
+      request = parseComparison(b.request);
+    if (request.series.length !== 2) invalid();
+    const snapshot = await this.statistics.comparisonInputs(
+      request.series,
+      request,
+    );
+    return correlation(
+      alignComparison(request, snapshot.inputs, snapshot.snapshotAt),
+      lag,
+    );
+  }
   @Post("compare")
   @HttpCode(200)
   @ApiConsumes("application/json")

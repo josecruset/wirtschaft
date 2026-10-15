@@ -85,13 +85,18 @@ export function chartOption(result: Comparison) {
 export function ComparisonChart({
   result,
   chartType,
+  onWindowChange,
 }: {
   result: Comparison;
   chartType: "line" | "table";
+  onWindowChange?: (offset: number) => void;
 }) {
   const titleId = useId();
   const element = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  useEffect(() => {
+    onWindowChange?.(page * 24);
+  }, [page, onWindowChange]);
   useEffect(() => {
     if (chartType !== "line" || !element.current) return;
     const chart = init(element.current, undefined, { renderer: "svg" });

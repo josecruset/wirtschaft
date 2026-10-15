@@ -2,13 +2,13 @@
 
 A platform for exploring official economic, demographic and social statistics and comparing regions with reproducible charts.
 
-**Current implementation: bootstrap, database foundation, HICP import, public API, anonymous comparison explorer and account authentication and internal immutable observation manifests.** NestJS API readiness, React/Vite comparison explorer, idle TypeScript worker, PostgreSQL, generated OpenAPI 3.1/types, reviewed migrations/ORM mapping, bounded Eurostat DE/ES HICP import CLI and CI are runnable. Public catalog/observation reads and bounded anonymous comparison are implemented; verified registration/login, secure sessions and password reset are implemented; dashboards and formulas are future issues. The repository is private; a project license has not been selected.
+**Current implementation: public statistics/comparison, verified accounts, immutable observation manifests, personal versioned dashboards, safe versioned formulas and CSV/XLSX export.** NestJS API, React/Vite explorer/editor, PostgreSQL, bounded Eurostat HICP importer, generated OpenAPI 3.1/types and CI are runnable. Anonymous public access remains available; persistent resources use independently restricted, owner-scoped capabilities. Read [the formula/export guide](docs/formulas-and-exports.md) for execution rules, immutable replay, permissions, quotas and limitations. The repository is private; a project license has not been selected.
 
 ## Requirements and installation
 
 - Node.js 22.13+ within the 22 LTS line; pnpm 10.34.7 (pinned in `packageManager`).
 - Docker Engine and Docker Compose **2.24.4+** (staging overrides use `!reset`/`!override`).
-- Git; no paid services, API keys, SSH access or externally sourced data needed.
+- Git; Python 3 for independent CSV/ZIP/XML test validation only (not application/formula execution). No paid services, API keys, SSH access or externally sourced data needed.
 
 ```sh
 corepack enable
@@ -18,13 +18,13 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD`, `MANIFEST_DB_PASSWORD` and `DASHBOARD_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
+Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD`, `MANIFEST_DB_PASSWORD`, `DASHBOARD_DB_PASSWORD` and `FORMULA_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
 
 ```sh
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the six reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions separate restricted public-statistics, authentication and manifest logins. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the eight reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -48,7 +48,7 @@ Do not use `down -v` on persistent data. The worker reports `mode: idle` and imp
 | `openapi/generated.json`                        | Generated and validated implemented OpenAPI 3.1 contract                                                      |
 | `openapi/openapi.json`, `db/schema.sql`, `docs` | Original future specifications, including known review gaps; not runtime claims                               |
 
-The generated runtime contract documents only implemented routes; public sections of the future planning contract are synchronized. Unimplemented dashboard/formula/admin resources return 404, including with forged identity headers/cookies. Authentication is documented in [the account guide](docs/authentication.md); owner-scoped authorization tests must accompany future dashboard/formula implementations. HTTP security headers are enabled and cross-origin access is not enabled. Public statistics have a global capacity of 1,200 requests/minute per API process and a separate eight-request concurrency cap; this is not a per-client quota. Client IP/forwarded headers do not control these budgets; see the public API guide for production trust/capacity boundaries.
+The generated runtime contract documents only implemented routes; public sections of the future planning contract are synchronized. Unimplemented administrative resources return 404, including with forged identity headers/cookies. Authentication is documented in [the account guide](docs/authentication.md), dashboards in [the dashboard guide](docs/saved-dashboards.md), and formula permissions/execution/export in [the formula guide](docs/formulas-and-exports.md). HTTP security headers are enabled and cross-origin access is not enabled. Public statistics have a global capacity of 1,200 requests/minute per API process and a separate eight-request concurrency cap; this is not a per-client quota. Client IP/forwarded headers do not control these budgets; see the public API guide for production trust/capacity boundaries.
 
 API OpenAPI generation uses Nest decorators ([Nest documentation](https://docs.nestjs.com/openapi/introduction)). DTOs, queries and errors generate the OpenAPI contract. Null unions/measurement conditions use explicit 3.1 JSON Schema; Swagger Parser and real HTTP/Ajv response tests validate it, and openapi-typescript generates shared types. Implemented public portions of the planning contract stay synchronized.
 
@@ -160,6 +160,6 @@ curl --fail 'http://127.0.0.1:8080/api/v1/series?region=DE&frequency=monthly&uni
 curl --fail 'http://127.0.0.1:8080/api/v1/series/ACTUAL-UUID/observations?from=2024-01-01&to=2024-04-01'
 ```
 
-Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents eight GET routes and the comparison POST, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Account authentication and internal observation manifests are implemented; saved dashboards remain future work.
+Observations use exact decimal strings/null, explicit status/reason, source attribution and immutable revision/vintage references. Pagination pins a knowledge-time cutoff and identity watermark; optional as-of/exact revision selectors are bounded. HICP index levels remain index levels (base 2025=100), with comparability/history warnings. The generated OpenAPI JSON documents all implemented catalog, comparison/correlation, account, dashboard/sharing, formula and export routes, filters, limits and errors. See [the anonymous comparison guide](docs/anonymous-comparison.md) for setup, synthetic demo fixtures, comparison rules, index calculation and browser tests. Verified accounts, immutable manifests and saved dashboards/formulas are implemented; see their linked guides for permission and retention limits.
 
 Personal multi-chart dashboards, immutable configuration revisions, owner-bound manifests and reviewed public/token shares are implemented in issue #9. See [saved dashboards, bounds and retention](docs/saved-dashboards.md).

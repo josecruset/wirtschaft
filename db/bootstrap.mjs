@@ -1,3 +1,4 @@
+import { provisionFormula } from "./provision-formula.mjs";
 import { migrate } from "./migrate.mjs";
 import { provisionPublicApi } from "./provision-api.mjs";
 import { provisionAuth } from "./provision-auth.mjs";
@@ -40,6 +41,20 @@ try {
     process.env.DATABASE_URL,
     process.env.DASHBOARD_DB_USER,
     process.env.DASHBOARD_DB_PASSWORD,
+  );
+  if (
+    [
+      process.env.API_DB_USER,
+      process.env.AUTH_DB_USER,
+      process.env.MANIFEST_DB_USER,
+      process.env.DASHBOARD_DB_USER,
+    ].includes(process.env.FORMULA_DB_USER)
+  )
+    throw new Error("Distinct formula role required");
+  await provisionFormula(
+    process.env.DATABASE_URL,
+    process.env.FORMULA_DB_USER,
+    process.env.FORMULA_DB_PASSWORD,
   );
   console.log("Migrations and separate public/authentication roles ready");
 } catch {

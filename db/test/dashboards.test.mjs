@@ -1,3 +1,7 @@
+import { provisionManifest } from "../provision-manifest.mjs";
+import Ajv from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { provisionFormula } from "../provision-formula.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -49,6 +53,7 @@ async function harness(run, limits = {}) {
         provisionPublicApi,
         provisionAuth,
         provisionDashboard,
+        provisionFormula,
       ]) {
         const role = "dash_test_" + randomUUID().replaceAll("-", "");
         ctx.roles.push(role);
@@ -61,6 +66,10 @@ async function harness(run, limits = {}) {
       const publicDb = new DatabaseService(urls[0], ctx.schema),
         authDb = new AuthDatabase(urls[1], ctx.schema),
         db = new DashboardDatabase(urls[2], ctx.schema);
+      const {
+        FormulaDatabase,
+      } = require("../../apps/api/dist/formulas/database.js");
+      const formulaDb = new FormulaDatabase(urls[3], ctx.schema);
       const auth = new AuthService(
         authDb,
         authConfig({
@@ -72,6 +81,7 @@ async function harness(run, limits = {}) {
       const app = await createApp(publicDb, {
         authService: auth,
         dashboardDatabase: db,
+        formulaDatabase: formulaDb,
         ...limits,
       });
       try {
@@ -113,16 +123,17 @@ async function harness(run, limits = {}) {
                 },
               },
               (res) => {
-                let data = "";
-                res.setEncoding("utf8");
+                const chunks = [];
                 res.on("data", (chunk) => {
-                  data += chunk;
+                  chunks.push(Buffer.from(chunk));
                 });
                 res.on("end", () =>
                   resolve({
                     status: res.statusCode,
                     headers: new globalThis.Headers(res.headers),
-                    body: data ? JSON.parse(data) : {},
+                    body: /json/.test(String(res.headers["content-type"]))
+                      ? JSON.parse(Buffer.concat(chunks).toString())
+                      : Buffer.concat(chunks),
                   }),
                 );
               },
@@ -167,6 +178,7 @@ async function harness(run, limits = {}) {
           bob,
           actor,
           db,
+          formulaDb,
           authDb,
           publicDb,
           request,
@@ -194,10 +206,604 @@ function input(t) {
     manifestId: t.manifestId,
   };
 }
+function contract(h, name, body) {
+  const document = createDocument(h.app),
+    ajv = new Ajv({ strict: false, allErrors: true });
+  addFormats(ajv);
+  const validate = ajv.compile({
+    ...document.components.schemas[name],
+    components: document.components,
+  });
+  assert.equal(validate(body), true, JSON.stringify(validate.errors));
+}
+test("reviewed units are bound to source semantics: value corrections replay, changed definitions require operator re-review", () =>
+  harness(async (h) => {
+    const metadata = {
+      kind: "index",
+      role: "ordinary",
+      currency: null,
+      scale: "1",
+      priceBasis: "none",
+      periodBasis: "index",
+      citation: "Synthetic reviewed definition",
+    };
+    await h.client.query(
+      "INSERT INTO series_semantics(series_id,metadata) VALUES($1,$2)",
+      [h.rows[0].id, metadata],
+    );
+    const fingerprint = (
+      await h.client.query(
+        "SELECT source_fingerprint FROM series_semantics WHERE series_id=$1",
+        [h.rows[0].id],
+      )
+    ).rows[0].source_fingerprint;
+    assert.match(fingerprint, /^[0-9a-f]{64}$/);
+    const f = (await h.request("/formulas", "POST", formulaWrite(h.rows[0].id)))
+      .body;
+    const req = {
+        kind: "formula",
+        formulaVersionId: f.versions[0].id,
+        from: "2024-01-01",
+        to: "2024-04-01",
+      },
+      d = await h.create();
+    assert.equal((await h.save(d, [h.tile(req)])).status, 200);
+    const original = (await h.request("/dashboards/" + d.id)).body.charts[0]
+      .result;
+    await h.client.query(
+      "INSERT INTO observation(series_id,period_start,period_end,value,revision_no,source_vintage) VALUES($1,'2024-01-01','2024-02-01',234,2,'correction')",
+      [h.rows[0].id],
+    );
+    assert.deepEqual(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].result,
+      original,
+    );
+    await assert.rejects(
+      h.client.query("UPDATE series SET unit='percent' WHERE id=$1", [
+        h.rows[0].id,
+      ]),
+      (e) => e.code === "23514",
+    );
+    await h.client.query(
+      "UPDATE indicator SET definition=definition||' (reviewed correction)' WHERE id=(SELECT indicator_id FROM series WHERE id=$1)",
+      [h.rows[0].id],
+    );
+    assert.equal(
+      (await h.request("/formulas/preview", "POST", req)).status,
+      404,
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+    await h.client.query(
+      "UPDATE series_semantics SET metadata=$2 WHERE series_id=$1",
+      [
+        h.rows[0].id,
+        { ...metadata, citation: "Synthetic explicit operator re-review" },
+      ],
+    );
+    const preview = await h.request("/formulas/preview", "POST", req);
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.unit, "index");
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+  }));
+const formulaWrite = (seriesId, name = "Synthetic private formula") => ({
+  name,
+  spec: {
+    formatVersion: 1,
+    ast: { op: "input", name: "x" },
+    bindings: { x: { seriesId } },
+  },
+});
+test("formula security: actual LOGIN cannot read private tables/helpers, forge owner GUC or bypass mutation CSRF; drift fails closed", () =>
+  harness(async (h) => {
+    const made = await h.request(
+      "/formulas",
+      "POST",
+      formulaWrite(h.rows[0].id),
+    );
+    assert.equal(made.status, 200);
+    for (const sql of [
+      "SELECT * FROM formula",
+      "SELECT * FROM app_user",
+      "SELECT * FROM formula_dependency",
+      "SELECT formula_versions(NULL,NULL)",
+      "SELECT formula_manifest_valid('{}',NULL,false)",
+      "SELECT formula_manifest_save(NULL,NULL,'{}')",
+    ])
+      await assert.rejects(
+        h.formulaDb.pool.query(sql),
+        (e) => e.code === "42501",
+      );
+    const forged = await h.formulaDb
+      .transaction(async (c) => {
+        await c.query("SELECT set_config('wirtschaft.user_id',$1,true)", [
+          h.account.first,
+        ]);
+        return h.formulaDb.call(c, [
+          digest(h.bob.session),
+          null,
+          "get",
+          made.body.id,
+          null,
+          {},
+        ]);
+      })
+      .then(
+        () => null,
+        (e) => e,
+      );
+    assert.equal(forged.status, 404);
+    const noCsrf = await h.formulaDb.transaction((c) =>
+      h.formulaDb.call(c, [
+        digest(h.alice.session),
+        null,
+        "delete",
+        made.body.id,
+        made.body.version,
+        {},
+      ]),
+    );
+    assert.deepEqual(noCsrf, { error: "unauthorized" });
+    for (const extra of [
+      { "X-CSRF-Token": "" },
+      { Origin: "https://example.invalid" },
+    ])
+      assert.equal(
+        (
+          await h.request(
+            "/formulas",
+            "POST",
+            formulaWrite(h.rows[0].id),
+            null,
+            h.alice,
+            extra,
+          )
+        ).status,
+        403,
+      );
+    assert.equal(
+      (
+        await h.request("/formulas", "GET", null, null, null, {
+          "X-User-Id": h.account.first,
+          "X-Admin": "true",
+          Authorization: "Bearer forged",
+        })
+      ).status,
+      401,
+    );
+    const role = (await h.formulaDb.pool.query("SELECT current_user AS name"))
+      .rows[0].name;
+    await h.client.query(`GRANT SELECT ON formula TO "${role}"`);
+    await assert.rejects(h.formulaDb.assertRole(), /Unsafe formula role/);
+    assert.equal((await h.request("/formulas")).status, 503);
+    await h.client.query(`REVOKE SELECT ON formula FROM "${role}"`);
+    await h.formulaDb.assertRole();
+  }));
+test("formula versions serialize concurrent If-Match writes and enforce retained version capacity without partial changes", () =>
+  harness(async (h) => {
+    const body = formulaWrite(h.rows[0].id),
+      f = (await h.request("/formulas", "POST", body)).body;
+    const race = await Promise.all(
+      ["A", "B"].map((name) =>
+        h.request("/formulas/" + f.id, "PUT", { ...body, name }, f.version),
+      ),
+    );
+    assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+    let doc = race.find((r) => r.status === 200).body;
+    assert.equal(doc.versions.length, 2);
+    for (let i = 2; i < 20; i++) {
+      const r = await h.request(
+        "/formulas/" + f.id,
+        "PUT",
+        { ...body, name: "Version " + (i + 1) },
+        doc.version,
+      );
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      doc = r.body;
+    }
+    const full = await h.request("/formulas/" + f.id, "PUT", body, doc.version);
+    assert.equal(full.status, 409);
+    assert.equal(full.body.code, "storage_limit");
+    const again = (await h.request("/formulas/" + f.id)).body;
+    assert.equal(again.versions.length, 20);
+    assert.equal(again.version, doc.version);
+    await assert.rejects(
+      rollback(h.url, "0008_formula_capabilities.sql"),
+      /Formula evidence/,
+    );
+  }));
+test("formula root quotas retain deletions and reject unauthorized sources atomically", () =>
+  harness(async (h) => {
+    const body = formulaWrite(h.rows[0].id);
+    await h.client.query("UPDATE dataset SET is_public=false");
+    assert.equal((await h.request("/formulas", "POST", body)).status, 404);
+    assert.equal((await h.request("/formulas")).body.usage.formulas, 0);
+    await h.client.query("UPDATE dataset SET is_public=true");
+    const first = (await h.request("/formulas", "POST", body)).body;
+    assert.equal(
+      (await h.request("/formulas/" + first.id, "DELETE", {}, first.version))
+        .status,
+      200,
+    );
+    for (let i = 1; i < 20; i++)
+      assert.equal(
+        (
+          await h.request("/formulas", "POST", {
+            ...body,
+            name: "Formula " + i,
+          })
+        ).status,
+        200,
+      );
+    const denied = await h.request("/formulas", "POST", body);
+    assert.equal(denied.status, 409);
+    assert.equal(denied.body.code, "storage_limit");
+    const list = (await h.request("/formulas")).body;
+    assert.equal(list.items.length, 19);
+    assert.equal(list.usage.formulas, 20);
+  }));
+test("derived dependencies pin versions, reject cycles/foreign input, require transitive sharing and withhold withdrawn source revisions", () =>
+  harness(async (h) => {
+    const a = (
+      await h.request(
+        "/formulas",
+        "POST",
+        formulaWrite(h.rows[0].id, "Private denominator"),
+      )
+    ).body;
+    const bBody = {
+      name: "Private derived",
+      spec: {
+        formatVersion: 1,
+        ast: {
+          op: "multiply",
+          left: { op: "input", name: "x" },
+          right: { op: "decimal", value: "2" },
+        },
+        bindings: { x: { formulaVersionId: a.versions[0].id } },
+      },
+    };
+    assert.equal(
+      (await h.request("/formulas", "POST", bBody, null, h.bob)).status,
+      404,
+    );
+    const b = (await h.request("/formulas", "POST", bBody)).body;
+    const cyclic = {
+      ...bBody,
+      spec: {
+        ...bBody.spec,
+        bindings: { x: { formulaVersionId: b.versions[0].id } },
+      },
+    };
+    assert.equal(
+      (await h.request("/formulas/" + a.id, "PUT", cyclic, a.version)).status,
+      404,
+    );
+    assert.equal(
+      (await h.request("/formulas/" + a.id)).body.version,
+      a.version,
+    );
+    const d = await h.create(),
+      saved = await h.save(d, [
+        h.tile({
+          kind: "formula",
+          formulaVersionId: b.versions[0].id,
+          from: "2024-01-01",
+          to: "2024-04-01",
+        }),
+      ]);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    const loaded = (await h.request("/dashboards/" + d.id)).body;
+    await h.request(
+      `/formulas/${b.id}/result-sharing`,
+      "POST",
+      { resultSharing: true },
+      b.version,
+    );
+    assert.equal(
+      (
+        await h.request(
+          `/dashboards/${d.id}/shares`,
+          "POST",
+          { revisionNo: loaded.revisionNo, days: 1 },
+          loaded.version,
+        )
+      ).status,
+      404,
+    );
+    const opted = await h.request(
+      `/formulas/${a.id}/result-sharing`,
+      "POST",
+      { resultSharing: true },
+      a.version,
+    );
+    assert.equal(opted.status, 200);
+    const share = await h.request(
+      `/dashboards/${d.id}/shares`,
+      "POST",
+      { revisionNo: loaded.revisionNo, days: 1 },
+      loaded.version,
+    );
+    assert.equal(share.status, 200, JSON.stringify(share.body));
+    await h.client.query(
+      "INSERT INTO observation(series_id,period_start,period_end,value,revision_no,source_vintage,data_status,status_reason) VALUES($1,'2024-01-01','2024-02-01',NULL,2,'withdrawn','retracted','Synthetic source withdrawal')",
+      [h.rows[0].id],
+    );
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+    assert.equal(
+      (
+        await h.request(
+          "/shares/resolve",
+          "POST",
+          { token: share.body.token },
+          null,
+          null,
+        )
+      ).body.charts[0].state,
+      "unavailable",
+    );
+    assert.equal(
+      (
+        await h.request(`/dashboards/${d.id}/exports`, "POST", {
+          revisionNo: loaded.revisionNo,
+          chartId: loaded.charts[0].id,
+          format: "csv",
+          offset: 0,
+          limit: 24,
+        })
+      ).status,
+      404,
+    );
+  }));
+test("formula capabilities: private immutable versions, IDOR, pinned correction replay and explicit redacted result sharing", () =>
+  harness(async (h) => {
+    await h.formulaDb.assertRole();
+    const write = (multiplier) => ({
+      name: "Private definition",
+      spec: {
+        formatVersion: 1,
+        ast: {
+          op: "multiply",
+          left: { op: "input", name: "x" },
+          right: { op: "decimal", value: multiplier },
+        },
+        bindings: { x: { seriesId: h.rows[0].id } },
+      },
+    });
+    assert.equal(
+      (await h.request("/formulas", "POST", write("2"), null, null)).status,
+      401,
+    );
+    const created = await h.request("/formulas", "POST", write("2"));
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const f = created.body;
+    contract(h, "FormulaDocument", f);
+    assert.equal(f.versions.length, 1);
+    assert.equal(
+      (await h.request("/formulas/" + f.id, "GET", null, null, h.bob)).status,
+      404,
+    );
+    const req = {
+      kind: "formula",
+      formulaVersionId: f.versions[0].id,
+      from: "2024-01-01",
+      to: "2024-04-01",
+    };
+    assert.equal(
+      (await h.request("/formulas/preview", "POST", req, null, h.bob)).status,
+      404,
+    );
+    const preview = await h.request("/formulas/preview", "POST", req);
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.kind, "derived");
+    contract(h, "FormulaResult", preview.body);
+    const d = await h.create("Formula dashboard");
+    const saved = await h.save(d, [h.tile(req)]);
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    let loaded = (await h.request("/dashboards/" + d.id)).body;
+    const original = JSON.stringify(loaded.charts[0].result);
+    // The old #18 LOGIN retains only comparison-v1 save/load, never formula definitions.
+    const manifestRole =
+      "manifest_boundary_" + randomUUID().replaceAll("-", "");
+    h.roles.push(manifestRole);
+    await provisionManifest(h.url, manifestRole, "fixture-only-not-a-secret");
+    const manifestUrl = new URL(h.url);
+    manifestUrl.username = manifestRole;
+    manifestUrl.password = "fixture-only-not-a-secret";
+    const {
+        ManifestDatabase,
+      } = require("../../apps/api/dist/manifests/database.js"),
+      manifestDb = new ManifestDatabase(manifestUrl.toString(), h.schema);
+    try {
+      await manifestDb.assertRole();
+      const payload = (
+        await h.client.query(
+          "SELECT canonical_payload FROM observation_manifest WHERE id=$1",
+          [loaded.charts[0].manifestId],
+        )
+      ).rows[0].canonical_payload;
+      const boundary = await manifestDb.transaction(async (c) => [
+        await manifestDb.call(c, "manifest_load(text,uuid,boolean)", [
+          digest(h.alice.session),
+          loaded.charts[0].manifestId,
+          true,
+        ]),
+        await manifestDb.call(c, "manifest_save(text,text,text)", [
+          digest(h.alice.session),
+          digest(h.alice.csrf),
+          payload,
+        ]),
+      ]);
+      assert.deepEqual(boundary, [null, null]);
+    } finally {
+      await manifestDb.onModuleDestroy();
+    }
+
+    const exportBody = {
+      revisionNo: loaded.revisionNo,
+      chartId: loaded.charts[0].id,
+      format: "csv",
+      offset: 0,
+      limit: 24,
+    };
+    const csv = await h.request(
+      `/dashboards/${d.id}/exports`,
+      "POST",
+      exportBody,
+    );
+    assert.equal(csv.status, 200, JSON.stringify(csv.body));
+    assert.match(csv.headers.get("content-type"), /text\/csv/);
+    assert.ok(
+      csv.body.toString().includes(loaded.charts[0].result.periods[0].value),
+    );
+    assert.ok(csv.body.toString().includes('"parameters"'));
+    const xlsx = await h.request(`/dashboards/${d.id}/exports`, "POST", {
+      ...exportBody,
+      format: "xlsx",
+    });
+    assert.equal(xlsx.status, 200);
+    assert.equal(xlsx.body.readUInt32LE(0), 0x04034b50);
+    assert.equal(
+      (
+        await h.request(
+          `/dashboards/${d.id}/exports`,
+          "POST",
+          exportBody,
+          null,
+          h.bob,
+        )
+      ).status,
+      404,
+    );
+    assert.equal(
+      (
+        await h.request(
+          `/dashboards/${d.id}/exports`,
+          "POST",
+          exportBody,
+          null,
+          null,
+        )
+      ).status,
+      401,
+    );
+
+    assert.equal(loaded.charts[0].state, "available");
+    for (const table of [
+      "formula_version",
+      "formula_input",
+      "formula_manifest_version",
+    ]) {
+      await assert.rejects(
+        h.client.query(`UPDATE ${table} SET owner_user_id=owner_user_id`),
+        (e) => e.code === "23514",
+      );
+      await assert.rejects(
+        h.client.query(`TRUNCATE ${table} CASCADE`),
+        (e) => e.code === "23514",
+      );
+    }
+    const changed = await h.request(
+      "/formulas/" + f.id,
+      "PUT",
+      write("3"),
+      f.version,
+    );
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal(changed.body.versions.length, 2);
+    assert.equal(
+      (await h.request("/formulas/" + f.id, "PUT", write("4"), f.version))
+        .status,
+      409,
+    );
+    await h.client.query(
+      "INSERT INTO observation(series_id,period_start,period_end,value,revision_no,source_vintage) VALUES($1,'2024-01-01','2024-02-01',333,2,'formula-correction')",
+      [h.rows[0].id],
+    );
+    loaded = (await h.request("/dashboards/" + d.id)).body;
+    assert.equal(JSON.stringify(loaded.charts[0].result), original);
+    assert.equal(
+      (
+        await h.request(
+          `/dashboards/${d.id}/shares`,
+          "POST",
+          { revisionNo: loaded.revisionNo, days: 1 },
+          loaded.version,
+        )
+      ).status,
+      404,
+    );
+    const opted = await h.request(
+      `/formulas/${f.id}/result-sharing`,
+      "POST",
+      { resultSharing: true },
+      changed.body.version,
+    );
+    assert.equal(opted.status, 200, JSON.stringify(opted.body));
+    const shared = await h.request(
+      `/dashboards/${d.id}/shares`,
+      "POST",
+      { revisionNo: loaded.revisionNo, days: 1 },
+      loaded.version,
+    );
+    assert.equal(shared.status, 200, JSON.stringify(shared.body));
+    const read = await h.request(
+      "/shares/resolve",
+      "POST",
+      { token: shared.body.token },
+      null,
+      null,
+    );
+    assert.equal(read.status, 200);
+    assert.equal(read.body.charts[0].state, "available");
+    contract(h, "SharedDashboardDto", read.body);
+    const serialized = JSON.stringify(read.body);
+    for (const privateValue of [
+      f.id,
+      f.versions[0].id,
+      "Private definition",
+      "formulaVersionId",
+      '"bindings":',
+      '"ast":',
+    ])
+      assert.ok(!serialized.includes(privateValue), privateValue);
+    await h.request(
+      `/formulas/${f.id}/result-sharing`,
+      "POST",
+      { resultSharing: false },
+      opted.body.version,
+    );
+    assert.equal(
+      (
+        await h.request(
+          "/shares/resolve",
+          "POST",
+          { token: shared.body.token },
+          null,
+          null,
+        )
+      ).body.charts[0].state,
+      "unavailable",
+    );
+    // Source withdrawal hides private evidence too; no replacement latest calculation.
+    await h.client.query("UPDATE dataset SET is_public=false");
+    assert.equal(
+      (await h.request("/dashboards/" + d.id)).body.charts[0].state,
+      "unavailable",
+    );
+  }));
 test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves and immutable composite provenance", () =>
   harness(async (h) => {
     assert.deepEqual(DASHBOARD_SIGNATURES, DASHBOARD_FUNCTIONS);
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 28);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 34);
     const d = await h.create(),
       second = await h.create("Second");
     let s = await h.save(d, [h.tile(), { ...h.tile(), chartType: "table" }]);
@@ -251,6 +857,7 @@ test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves 
       ),
       (e) => e.code === "23503",
     );
+    await rollback(h.url, "0008_formula_capabilities.sql");
     await assert.rejects(
       rollback(h.url, "0007_dashboard_capabilities.sql"),
       /Dashboard ownership or evidence exists/,
