@@ -26,7 +26,7 @@
     "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
     "db:provision:api": "node db/provision-api.mjs",
     "test:e2e": "playwright test",
-    "test:staging": "node scripts/smoke-staging.mjs"
+    "test:staging": "node scripts/smoke-staging.mjs && node scripts/smoke-traefik.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
