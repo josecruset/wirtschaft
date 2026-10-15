@@ -24,7 +24,7 @@ Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`,
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the nine reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the ten reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -165,3 +165,7 @@ Observations use exact decimal strings/null, explicit status/reason, source attr
 Personal multi-chart dashboards, immutable configuration revisions, owner-bound manifests and reviewed public/token shares are implemented in issue #9. See [saved dashboards, bounds and retention](docs/saved-dashboards.md).
 
 Issue #17 adds freely configured cross-domain analysis, scatterplots, explicit dual axes, normalization, target-calendar lag and conservative reviewed stock/flow frequency alignment. See [the analytical workflow, persistence and statistical limits](docs/cross-domain-analysis.md). Existing same-indicator comparison/correlation rules are unchanged. Synthetic cross-domain fixtures are test-only; no additional live-source coverage or staging deployment is implied.
+
+## Verified official source expansion (#25)
+
+The shared importer supports Eurostat monthly unemployment (SA/NSA), annual Jan-1 population and fertility for DE/ES/published EU/euro-area aggregates, plus direct BLS US CPS unemployment. Imports remain private, with a separate owner-approved operator publication path. See [source/method/license decision table](docs/sources/catalog.md), [exact retrieval and discrepancy inventory](docs/sources/retrieval-inventory.json), [live local acceptance evidence](docs/sources/live-acceptance.json), and [import/publication/withdrawal runbook](docs/sources/official-import-runbook.md). Migration0010 extends the existing audit envelope; no deployment is included.

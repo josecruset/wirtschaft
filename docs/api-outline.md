@@ -38,3 +38,7 @@ The generated OpenAPI 3.1 document now includes owner-scoped GET/POST `/api/v1/f
 ## Implemented cross-domain analysis (issue #17)
 
 `POST /api/v1/analysis/explore` supports anonymous measurement analysis and authenticated exact owned formula-version inputs. Generated `AnalysisRequest`, `AnalysisResult` and redacted `SharedAnalysisResult` describe explicit view/alignment/normalization/lag, per-input provenance and bounded association. Dashboard request/result unions include analysis; existing comparison/correlation endpoints retain their original rules. See [the cross-domain guide](cross-domain-analysis.md).
+
+## Official source expansion (#25)
+
+The [reviewed source catalog](sources/catalog.md) and [operator runbook](sources/official-import-runbook.md) document real Eurostat labour/demographic families and the distinct BLS US definition. Data enters the existing catalog/observation/provenance APIs only after separate operator approval; new import CLI calls cannot publish. Existing #17 analysis/formula/dashboard contracts and revision/access rules are unchanged. Jan-1 population is not approved as an average-population denominator. No staging/public release is performed by this implementation.

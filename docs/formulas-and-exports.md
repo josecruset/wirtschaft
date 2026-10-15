@@ -55,3 +55,7 @@ Run `pnpm test`, `pnpm test:db`, `pnpm test:compose`, `pnpm lint`, `pnpm typeche
 No staging access/deployment, merge or issue #17 work is part of this implementation.
 
 Synthetic browser evidence, captured without account/password/share fields: [desktop](screenshots/formulas-desktop.png), [mobile](screenshots/formulas-mobile.png).
+
+## Official source expansion (#25)
+
+The [reviewed source catalog](sources/catalog.md) and [operator runbook](sources/official-import-runbook.md) document real Eurostat labour/demographic families and the distinct BLS US definition. Data enters the existing catalog/observation/provenance APIs only after separate operator approval; new import CLI calls cannot publish. Existing #17 analysis/formula/dashboard contracts and revision/access rules are unchanged. Jan-1 population is not approved as an average-population denominator. No staging/public release is performed by this implementation.

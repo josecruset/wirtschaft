@@ -8,7 +8,7 @@ export const METADATA_URL =
   "https://ec.europa.eu/eurostat/cache/metadata/en/prc_hicp_esms.htm";
 export const DOI = "https://doi.org/10.2908/PRC_HICP_MINR";
 export const MAX_BYTES = 2 * 1024 * 1024;
-export type Region = "DE" | "ES";
+export type Region = "DE" | "ES" | "EU27_2020" | "EA20" | "EA21" | "US";
 export class ImportError extends Error {
   constructor(public readonly code: string) {
     super(code);
@@ -135,7 +135,7 @@ export function strictJson(raw: string): unknown {
   }
 }
 type ObjectValue = Record<string, unknown>;
-function object(value: unknown): ObjectValue {
+export function object(value: unknown): ObjectValue {
   check(
     value && typeof value === "object" && !Array.isArray(value),
     "invalid_structure",
@@ -155,6 +155,17 @@ export function parsePayload(
   raw: string,
   region: Region,
   expectedMonths: string[],
+  selection: {
+    dataset: string;
+    dimensions: Record<string, string>;
+    max: number;
+    annual?: boolean;
+    integer?: boolean;
+  } = {
+    dataset: DATASET,
+    dimensions: { freq: "M", unit: "I25", coicop18: "TOTAL", geo: region },
+    max: 1e9,
+  },
 ) {
   const data = object(strictJson(raw));
   check(
@@ -165,32 +176,28 @@ export function parsePayload(
   );
   check(
     JSON.stringify(data.id) ===
-      JSON.stringify(["freq", "unit", "coicop18", "geo", "time"]),
+      JSON.stringify([...Object.keys(selection.dimensions), "time"]),
     "dimension_mismatch",
   );
   check(
     Array.isArray(data.size) &&
-      data.size.length === 5 &&
-      data.size.slice(0, 4).every((n) => n === 1),
+      data.size.length === Object.keys(selection.dimensions).length + 1 &&
+      data.size.slice(0, -1).every((n) => n === 1),
     "dimension_mismatch",
   );
   const dims = object(data.dimension);
   const indices: Record<string, ObjectValue> = {};
-  for (const name of ["freq", "unit", "coicop18", "geo", "time"])
+  for (const name of [...Object.keys(selection.dimensions), "time"])
     indices[name] = object(object(object(dims[name]).category).index);
-  for (const [name, code] of [
-    ["freq", "M"],
-    ["unit", "I25"],
-    ["coicop18", "TOTAL"],
-    ["geo", region],
-  ] as const)
+  for (const [name, code] of Object.entries(selection.dimensions))
     check(
       JSON.stringify(indices[name]) === JSON.stringify({ [code]: 0 }),
       "dimension_mismatch",
     );
   const time = object(indices.time);
   check(
-    Object.keys(time).length === data.size[4] && Object.keys(time).length > 0,
+    Object.keys(time).length === data.size[data.size.length - 1] &&
+      Object.keys(time).length > 0,
     "invalid_time_dimension",
   );
   const positions = new Set<number>();
@@ -200,7 +207,7 @@ export function parsePayload(
         typeof position === "number" &&
         Number.isInteger(position) &&
         position >= 0 &&
-        position < data.size[4] &&
+        position < data.size[data.size.length - 1] &&
         !positions.has(position),
       "invalid_time_dimension",
     );
@@ -232,7 +239,8 @@ export function parsePayload(
   check(Date.parse(updated) <= Date.now(), "future_source_update");
   const extension = object(data.extension);
   check(
-    extension.id === "PRC_HICP_MINR" && extension.agencyId === "ESTAT",
+    extension.id === selection.dataset.toUpperCase() &&
+      extension.agencyId === "ESTAT",
     "source_identity",
   );
   const rows = expectedMonths.map((month) => {
@@ -256,7 +264,8 @@ export function parsePayload(
         (typeof rawValue === "number" &&
           Number.isFinite(rawValue) &&
           rawValue >= 0 &&
-          rawValue <= 1e9 &&
+          rawValue <= selection.max &&
+          (!selection.integer || Number.isSafeInteger(rawValue)) &&
           /^\d+(?:\.\d{1,10})?$/.test(String(rawValue))),
       "invalid_value",
     );
@@ -283,7 +292,15 @@ export function parsePayload(
     const contentHash = digest(
       JSON.stringify([month, value, status, reason, flags]),
     );
-    return { region, month, value, status, reason, flags, contentHash };
+    return {
+      region,
+      month: selection.annual ? month + "-01" : month,
+      value,
+      status,
+      reason,
+      flags,
+      contentHash,
+    };
   });
   return { updated, rows };
 }
