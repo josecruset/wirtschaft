@@ -9,7 +9,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks: [backend]
     healthcheck:
-      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      test:
+        [
+          CMD-SHELL,
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -22,6 +26,8 @@ services:
       target: migrate
     environment:
       DATABASE_URL: postgresql://${DB_USER:-wirtschaft}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
+      WORKER_DB_USER: ${WORKER_DB_USER:-wirtschaft_worker}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?Set independent WORKER_DB_PASSWORD}
       API_DB_USER: ${API_DB_USER:-wirtschaft_api}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?Set a separate protected API_DB_PASSWORD}
       FORMULA_DB_USER: ${FORMULA_DB_USER:-wirtschaft_formula}
@@ -93,7 +99,7 @@ services:
       dockerfile: Dockerfile.services
       target: worker
     environment:
-      DATABASE_URL: postgresql://${DB_USER:-wirtschaft}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
+      DATABASE_URL: postgresql://${WORKER_DB_USER:-wirtschaft_worker}:${WORKER_DB_PASSWORD:?Set WORKER_DB_PASSWORD}@db:5432/${DB_NAME:-wirtschaft}
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [backend]

@@ -1,45 +1,166 @@
-# Manual template only. Requires Compose >= 2.24.4 for !reset.
+# Standalone private-staging template. Never merge with the development manifest.
+# All images/paths/ports must be reviewed after separately authorized Phase B discovery.
 services:
-  db-test:
-    build: !reset null
+  db:
+    image: ${POSTGRES_IMAGE:?Pin approved PostgreSQL 17 image digest}
+    environment:
+      POSTGRES_USER: ${DB_USER:?Set bootstrap DB user}
+      POSTGRES_DB: ${DB_NAME:?Set database name}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1
   migrate:
-    build: !reset null
-    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/migrate:${IMAGE_TAG:?Choose an immutable commit tag}
+    image: ${MIGRATE_IMAGE:?Pin approved migration image digest}
+    user: ${APP_UID:?Set non-root secret-file UID}:${APP_GID:?Set GID}
+    command: [node, /app/runtime.cjs, bootstrap]
+    environment:
+      DATABASE_URL_FILE: /run/secrets/bootstrap_url
+      API_DB_USER: ${API_DB_USER:?Set independent principal}
+      AUTH_DB_USER: ${AUTH_DB_USER:?Set independent principal}
+      MANIFEST_DB_USER: ${MANIFEST_DB_USER:?Set independent principal}
+      DASHBOARD_DB_USER: ${DASHBOARD_DB_USER:?Set independent principal}
+      FORMULA_DB_USER: ${FORMULA_DB_USER:?Set independent principal}
+      WORKER_DB_USER: ${WORKER_DB_USER:?Set independent principal}
+      IMPORTER_DB_USER: ${IMPORTER_DB_USER:?Set independent offline principal}
+    secrets: [bootstrap_url, runtime_passwords]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
     read_only: true
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 256m
     cpus: 0.5
+    restart: "no"
   api:
+    image: ${API_IMAGE:?Pin approved API image digest}
+    user: ${APP_UID:?Set UID}:${APP_GID:?Set GID}
+    command: [node, /app/runtime.cjs, api]
     environment:
+      DATABASE_URL_FILE: /run/secrets/api_url
+      AUTH_DATABASE_URL_FILE: /run/secrets/auth_url
+      MANIFEST_DATABASE_URL_FILE: /run/secrets/manifest_url
+      DASHBOARD_DATABASE_URL_FILE: /run/secrets/dashboard_url
+      FORMULA_DATABASE_URL_FILE: /run/secrets/formula_url
       AUTH_MODE: https
-      AUTH_PUBLIC_ORIGIN: ${AUTH_PUBLIC_ORIGIN:?Set the verified HTTPS public origin}
-    build: !reset null
-    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/api:${IMAGE_TAG:?Choose an immutable commit tag}
+      AUTH_PUBLIC_ORIGIN: https://wirtschaft.cruset.com
+      AUTH_MAIL_MODE: disabled
+      PORT: "3000"
+    secrets: [api_url, auth_url, manifest_url, dashboard_url, formula_url]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
     read_only: true
+    tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    init: true
     mem_limit: 512m
     cpus: 1
+    restart: unless-stopped
   worker:
-    build: !reset null
-    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/worker:${IMAGE_TAG:?Choose an immutable commit tag}
+    image: ${WORKER_IMAGE:?Pin approved worker image digest}
+    user: ${APP_UID:?Set UID}:${APP_GID:?Set GID}
+    command: [node, /app/runtime.cjs, worker]
+    environment:
+      DATABASE_URL_FILE: /run/secrets/worker_url
+    secrets: [worker_url]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3002/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 20
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    init: true
     mem_limit: 256m
     cpus: 0.5
+    restart: unless-stopped
+  importer:
+    profiles: [operator]
+    image: ${WORKER_IMAGE:?Pin approved worker image digest}
+    user: ${APP_UID:?Set UID}:${APP_GID:?Set GID}
+    entrypoint: [node, /app/runtime.cjs, importer]
+    environment:
+      DATABASE_URL_FILE: /run/secrets/importer_url
+    secrets: [importer_url]
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
   web:
-    build: !reset null
-    image: ${IMAGE_PREFIX:?Choose an authorized registry namespace}/web:${IMAGE_TAG:?Choose an immutable commit tag}
-    ports: !override
-      - "127.0.0.1:${STAGING_WEB_PORT:?Choose a verified unused loopback proxy port}:8080"
+    image: ${WEB_IMAGE:?Pin approved frontend image digest}
+    ports:
+      [
+        "127.0.0.1:${STAGING_WEB_PORT:?Select unused loopback upstream after inventory}:8080",
+      ]
+    networks: [edge, backend]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/healthz]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 128m
     cpus: 0.5
-  db:
-    mem_limit: 1g
-    cpus: 1
+    restart: unless-stopped
+networks:
+  edge: {}
+  backend: { internal: true }
+volumes:
+  postgres_data: {}
+secrets:
+  postgres_password:
+    {
+      file: "${SECRET_DIR:?Set protected absolute secret directory}/postgres_password",
+    }
+  bootstrap_url: { file: "${SECRET_DIR}/bootstrap_url" }
+  runtime_passwords: { file: "${SECRET_DIR}/runtime_passwords" }
+  api_url: { file: "${SECRET_DIR}/api_url" }
+  auth_url: { file: "${SECRET_DIR}/auth_url" }
+  manifest_url: { file: "${SECRET_DIR}/manifest_url" }
+  dashboard_url: { file: "${SECRET_DIR}/dashboard_url" }
+  formula_url: { file: "${SECRET_DIR}/formula_url" }
+  worker_url: { file: "${SECRET_DIR}/worker_url" }
+  importer_url: { file: "${SECRET_DIR}/importer_url" }

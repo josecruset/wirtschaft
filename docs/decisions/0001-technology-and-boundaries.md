@@ -44,3 +44,16 @@ Wirtschaft is a statistics-focused, web-based, self-service analysis tool for pr
 
 ## Consequences
 The owner approved the proposed TypeScript/NestJS + React/Vite + PostgreSQL stack and container-based staging deployment on 2026-10-14. Codex bootstrap issue #3 should create the modular monolith and Docker Compose setup, including a staging deployment template, without assuming access to the host. Review of PR #1 and the database schema in issue #2 remains outstanding. No real infrastructure has been provisioned or contacted by this decision.
+
+## Issue #11 Phase A clarification (2026-10-15)
+
+The owner's target origin is `https://wirtschaft.cruset.com`; supplied DNS target
+`207.180.215.74` remains unverified. SSH alias `staging` retains its configured user.
+The staging manifest is standalone rather than an overlay, avoiding inheritance
+of development builds and environment credentials. Mounted secret files, distinct
+operation logins, a private all-route HTTPS gate, authenticated encrypted backups
+and isolated owner/ACL-preserving restore drills are prepared locally. No host
+access, certificate issuance or deployment is authorized by this preparation.
+Read-only inventory (B) and deployment (C) each require separate owner authorization.
+Public registration remains gated by issues #20/#23. See the current
+[staging guide](../deployment-staging.md) and [operator sequence](../bootstrap-operations.md).

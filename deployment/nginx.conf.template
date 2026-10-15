@@ -1,0 +1,38 @@
+# Include in the EXISTING Nginx http context only after owner-approved inventory.
+# No installation/reload command is run by the renderer. All listener/path values are reviewed inputs.
+server {
+    listen @@HTTP_LISTEN@@;
+    server_name wirtschaft.cruset.com;
+    access_log off;
+    error_log /dev/stderr crit;
+    return 308 https://wirtschaft.cruset.com$request_uri;
+}
+server {
+    listen @@HTTPS_LISTEN@@ ssl;
+    server_name wirtschaft.cruset.com;
+    server_tokens off;
+    if ($host != wirtschaft.cruset.com) { return 444; }
+    ssl_certificate @@CERTIFICATE@@;
+    ssl_certificate_key @@CERTIFICATE_KEY@@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_tickets off;
+    auth_basic "Private Wirtschaft staging";
+    auth_basic_user_file @@AUTH_FILE@@;
+    access_log off;
+    error_log /dev/stderr crit;
+    add_header Strict-Transport-Security "max-age=300" always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Content-Type-Options nosniff always;
+    client_max_body_size 16k;
+    location / {
+        proxy_pass http://127.0.0.1:@@UPSTREAM_PORT@@;
+        proxy_set_header Host wirtschaft.cruset.com;
+        proxy_set_header Authorization "";
+        proxy_set_header Forwarded "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Real-IP "";
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 15s;
+    }
+}

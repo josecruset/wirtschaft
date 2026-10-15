@@ -25,7 +25,8 @@
     "import:official": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
     "import:hicp": "pnpm --filter @wirtschaft/worker build && node apps/worker/dist/import/cli.js",
     "db:provision:api": "node db/provision-api.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:staging": "node scripts/smoke-staging.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",

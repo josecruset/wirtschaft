@@ -1,3 +1,4 @@
+import { provisionOperations } from "./provision-operations.mjs";
 import { provisionFormula } from "./provision-formula.mjs";
 import { migrate } from "./migrate.mjs";
 import { provisionPublicApi } from "./provision-api.mjs";
@@ -5,6 +6,21 @@ import { provisionAuth } from "./provision-auth.mjs";
 import { provisionManifest } from "./provision-manifest.mjs";
 import { provisionDashboard } from "./provision-dashboard.mjs";
 try {
+  const roles = [
+    "API",
+    "AUTH",
+    "MANIFEST",
+    "DASHBOARD",
+    "FORMULA",
+    ...(process.env.WORKER_DB_USER ? ["WORKER"] : []),
+    ...(process.env.IMPORTER_DB_USER ? ["IMPORTER"] : []),
+  ].map((n) => process.env[n + "_DB_USER"]);
+  if (
+    roles.some((r) => !r) ||
+    new Set(roles).size !== roles.length ||
+    roles.includes(new URL(process.env.DATABASE_URL).username)
+  )
+    throw new Error("Distinct bootstrap and runtime principals required");
   await migrate(process.env.DATABASE_URL);
   await provisionPublicApi(
     process.env.DATABASE_URL,
@@ -56,6 +72,13 @@ try {
     process.env.FORMULA_DB_USER,
     process.env.FORMULA_DB_PASSWORD,
   );
+  if (process.env.WORKER_DB_USER)
+    await provisionOperations(process.env.DATABASE_URL, {
+      worker: process.env.WORKER_DB_USER,
+      workerPassword: process.env.WORKER_DB_PASSWORD,
+      importer: process.env.IMPORTER_DB_USER,
+      importerPassword: process.env.IMPORTER_DB_PASSWORD,
+    });
   console.log("Migrations and separate public/authentication roles ready");
 } catch {
   console.error(

@@ -7,7 +7,7 @@ A platform for exploring official economic, demographic and social statistics an
 ## Requirements and installation
 
 - Node.js 22.13+ within the 22 LTS line; pnpm 10.34.7 (pinned in `packageManager`).
-- Docker Engine and Docker Compose **2.24.4+** (staging overrides use `!reset`/`!override`).
+- Docker Engine and Docker Compose **2.24.4+**; staging uses a separate standalone manifest.
 - Git; Python 3 for independent CSV/ZIP/XML test validation only (not application/formula execution). No paid services, API keys, SSH access or externally sourced data needed.
 
 ```sh
@@ -18,13 +18,13 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD`, `MANIFEST_DB_PASSWORD`, `DASHBOARD_DB_PASSWORD` and `FORMULA_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
+Replace the placeholders `POSTGRES_PASSWORD` and the separate `API_DB_PASSWORD`, `AUTH_DB_PASSWORD`, `MANIFEST_DB_PASSWORD`, `DASHBOARD_DB_PASSWORD` `FORMULA_DB_PASSWORD` and independent `WORKER_DB_PASSWORD` in `.env` with a locally generated, URL-safe password (hex works). Do not reuse the public test fixture on staging. Never commit `.env` or print expanded configuration containing real secrets. Changing the password in `.env` does not change an already initialized PostgreSQL volume's password.
 
 ```sh
 docker compose --env-file .env up -d --build --wait --wait-timeout 180
 ```
 
-Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the ten reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins. Fixtures are never seeded automatically.
+Open [the local app](http://127.0.0.1:8080); choose `WEB_PORT` in `.env` if occupied. Only the web entrypoint binds to loopback. API, worker and DB have no host ports; web proxies `/api/v1` to API on the internal network. Named PostgreSQL storage survives container restarts. `migrate` completes before API/worker startup; it applies the ten reviewed migrations in `db/migrations`, **not** the draft `db/schema.sql`, then provisions five separate restricted public-statistics, authentication, manifest, dashboard and formula logins plus an idle worker login. Fixtures are never seeded automatically.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -169,3 +169,12 @@ Issue #17 adds freely configured cross-domain analysis, scatterplots, explicit d
 ## Verified official source expansion (#25)
 
 The shared importer supports Eurostat monthly unemployment (SA/NSA), annual Jan-1 population and fertility for DE/ES/published EU/euro-area aggregates, plus direct BLS US CPS unemployment. Imports remain private, with a separate owner-approved operator publication path. See [source/method/license decision table](docs/sources/catalog.md), [exact retrieval and discrepancy inventory](docs/sources/retrieval-inventory.json), [live local acceptance evidence](docs/sources/live-acceptance.json), and [import/publication/withdrawal runbook](docs/sources/official-import-runbook.md). Migration0010 extends the existing audit envelope; no deployment is included.
+
+### Issue #11 Phase A — private staging preparation
+
+Use [the staging guide](docs/deployment-staging.md) and
+[operator sequence](docs/bootstrap-operations.md). `compose.staging.yaml` is now
+standalone; do not merge it with the development manifest.
+`pnpm test:staging` runs local isolated HTTPS/backup/restore checks after the
+ordinary Compose images have been built. No SSH or deployment workflow is added.
+The target origin is wirtschaft.cruset.com; infrastructure remains unverified.
