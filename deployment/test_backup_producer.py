@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 from backup_maintenance import atomic_json, read_json, ActiveSessionError
 
@@ -143,6 +143,17 @@ class ProducerTests(ProducerFixture):
         self.assertTrue(any('start' in c for c in calls))
         self.assertFalse(self.producer.state.exists())
         self.assertFalse(list((self.backups / 'ready').iterdir()))
+
+    def test_SIGTERM_during_spawn_reaps_child_before_recovery(self):
+        child = Mock(pid=12345)
+        def spawn(*args, **kwargs):
+            self.producer.on_signal(signal.SIGTERM, None)
+            return child
+        with patch.object(p.subprocess, 'Popen', side_effect=spawn), patch.object(p.os, 'killpg') as kill, self.assertRaises(p.Interrupted):
+            self.producer.call(['private-fixture-only'], {}, 10)
+        kill.assert_called_once_with(child.pid, signal.SIGTERM)
+        child.wait.assert_called_once_with(timeout=5)
+        child.communicate.assert_not_called()
 
     def test_success_publishes_only_after_confirmed_resume(self):
         calls, mock = self.fixture_call('api\n')

@@ -36,11 +36,12 @@ class Producer:
         self.state = root / 'run/producer-resume.json'
         self.interrupted = False
         self.recovering = False
+        self.spawning = False
         self.owner = os.environ.get('INVOCATION_ID') or uuid.uuid4().hex
 
     def on_signal(self, number, frame):
         self.interrupted = True
-        if not self.recovering:
+        if not self.recovering and not self.spawning:
             raise Interrupted('capture interrupted')
 
     @contextlib.contextmanager
@@ -90,14 +91,26 @@ class Producer:
     def call(self, command, env, timeout, out=None, capture=False):
         # Every child has its own process group. On timeout or signal, reap the
         # entire child group before recovery; no abandoned writer/snapshot child.
-        p = subprocess.Popen(command, env=env, stdout=subprocess.PIPE if capture else out,
-                             stderr=subprocess.STDOUT, text=capture, start_new_session=True)
+        p = None
         try:
+            # Defer a signal during Popen until its process handle is assigned.
+            # Otherwise a TERM between spawn and the try block can orphan a
+            # still-running stop command that races the writer restart.
+            self.spawning = True
+            try:
+                p = subprocess.Popen(command, env=env, stdout=subprocess.PIPE if capture else out,
+                                     stderr=subprocess.STDOUT, text=capture, start_new_session=True)
+            finally:
+                self.spawning = False
+            if self.interrupted and not self.recovering:
+                raise Interrupted('capture interrupted during spawn')
             value, _ = p.communicate(timeout=timeout)
             if p.returncode:
                 raise subprocess.CalledProcessError(p.returncode, command)
             return value
         except BaseException:
+            if p is None:
+                raise
             try:
                 os.killpg(p.pid, signal.SIGTERM)
             except ProcessLookupError:

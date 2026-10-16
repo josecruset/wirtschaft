@@ -52,9 +52,10 @@ s=m.Maintenance('/fixture/project','/fixture/backups')
             self.assertIn(name, ledger['files'])
             self.assertEqual(len(ledger['sessions']), 1)
             self.assertFalse((root / 'project/evidence/offsite-active.json').exists())
-            # Fresh catalog + two distinct real operations: no reused identity.
+            # A second real operation with no changes returns CLI code 1,
+            # while its JSON result remains Success. Both must consume new IDs.
             run = subprocess.run(command, text=True, capture_output=True, timeout=180)
-            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertIn(run.returncode, [0, 1], run.stdout + run.stderr)
             ledger = json.loads((root / 'project/evidence/offsite-receipts.json').read_text())
             self.assertEqual(len(ledger['sessions']), 2)
             self.assertEqual(len(list((root / 'project/evidence').glob('offsite-session-*.json'))), 2)
