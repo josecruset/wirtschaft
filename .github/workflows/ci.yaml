@@ -38,6 +38,10 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Backup recovery on actual systemd timeout and cgroup kill
+        run: sudo env WIRTSCHAFT_SYSTEMD_TEST=1 python3 -m unittest discover -s deployment -p 'test_systemd_recovery.py' -v
+      - name: Duplicati 2.2 required/after session handoff (isolated file backend)
+        run: python3 -m unittest discover -s deployment -p 'test_duplicati_session.py' -v
       - run: pnpm openapi:check
       - run: git diff --exit-code -- openapi/generated.json openapi/openapi.json packages/contracts/src/generated.ts
       - run: pnpm db:validate

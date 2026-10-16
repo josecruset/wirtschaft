@@ -1,0 +1,13 @@
+[Unit]
+Description=Wirtschaft local and dedicated SFTP backup capacity monitor
+After=docker.service network-online.target
+OnFailure=wirtschaft-backup-alert.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /srv/wirtschaft/bin/backup_maintenance.py monitor
+TimeoutStartSec=120
+Nice=10
+IOSchedulingClass=idle
