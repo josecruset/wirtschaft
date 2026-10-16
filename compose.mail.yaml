@@ -1,0 +1,25 @@
+# Opt in only after the real SMTP/account release checks. No new host port.
+services:
+  api:
+    environment:
+      AUTH_MAIL_MODE: smtp
+      AUTH_SMTP_CONFIG_FILE: /run/secrets/smtp_config
+      AUTH_OUTBOX_KEY_FILE: /run/secrets/auth_outbox_key
+    secrets:
+      [
+        api_url,
+        auth_url,
+        manifest_url,
+        dashboard_url,
+        formula_url,
+        smtp_config,
+        auth_outbox_key,
+      ]
+    networks: [backend, account_egress]
+    stop_grace_period: 30s
+networks:
+  account_egress: {}
+secrets:
+  smtp_config:
+    { file: "${SECRET_DIR:?Protected portal secret directory}/smtp.json" }
+  auth_outbox_key: { file: "${SECRET_DIR}/auth_outbox_key" }

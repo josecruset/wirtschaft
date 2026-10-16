@@ -136,6 +136,8 @@ export const formulaSchemas: Record<string, SchemaObject> = {
     usage: obj({
       formulas: { type: "integer", minimum: 0, maximum: 20 },
       formulaLimit: { type: "integer", enum: [20] },
+      archivedFormulas: { type: "integer", minimum: 0 },
+      formulaHistoryLimit: { type: "integer", enum: [1000] },
       versionLimit: { type: "integer", enum: [20] },
     }),
   }),

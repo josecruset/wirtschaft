@@ -269,12 +269,14 @@ export function Dashboards({
       <h2 id="dashboards-heading">Meine Dashboards</h2>
       {list && (
         <p role="status">
-          Speicher: {list.usage.dashboards}/{list.usage.dashboardLimit}{" "}
-          Dashboards · {list.usage.manifests}/{list.usage.manifestLimit}{" "}
-          unveränderliche Datenmanifeste ·{" "}
+          Speicher: {list.usage.dashboards}/{list.usage.dashboardLimit} aktive
+          Dashboards · {list.usage.archivedDashboards} archiviert (maximal{" "}
+          {list.usage.dashboardHistoryLimit} insgesamt) · {list.usage.manifests}
+          /{list.usage.manifestLimit} unveränderliche Datenmanifeste ·{" "}
           {(list.usage.manifestBytes / 1048576).toFixed(2)} MiB. Maximal 8 MiB
           je Manifest, 8 Diagramme und 50 Revisionen je Dashboard. Löschen gibt
-          keine Revisionsbelege frei.
+          einen aktiven Dashboardplatz frei; unveränderliche Revisionsbelege und
+          deren getrennte Grenzen bleiben erhalten.
         </p>
       )}
       <form

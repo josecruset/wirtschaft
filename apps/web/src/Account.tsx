@@ -1,3 +1,4 @@
+import { AccountManagement } from "./AccountManagement";
 import { useEffect, useState, type FormEvent } from "react";
 type User = {
   id: string;
@@ -133,7 +134,7 @@ export function Account({
         setMessage("Passwort geändert. Melden Sie sich erneut an.");
       } else
         setMessage(
-          "Anfrage angenommen. Falls die Voraussetzungen erfüllt sind, erhalten Sie bei eingerichteter E-Mail-Zustellung einen Link. Prüfen Sie auch Ihren Spam-Ordner.",
+          "Anfrage angenommen. Falls die Voraussetzungen erfüllt sind, senden wir Ihnen einen Link. Prüfen Sie auch Ihren Spam-Ordner. Falls nach einigen Minuten nichts ankommt, können Sie über E-Mail erneut bestätigen bzw. Passwort vergessen einen neuen Link anfordern.",
         );
     } catch {
       setMessage(
@@ -190,6 +191,15 @@ export function Account({
       </p>
       {user ? (
         <div>
+          <AccountManagement
+            getCsrf={csrf}
+            onClosed={() => {
+              setUser(null);
+              setMessage(
+                "Konto geschlossen und Löschantrag erfasst. Die vollständige Datenlöschung wird gesondert bestätigt.",
+              );
+            }}
+          />
           <p>
             Angemeldet als <strong>{user.username}</strong> · E-Mail bestätigt
           </p>

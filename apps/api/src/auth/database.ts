@@ -9,6 +9,13 @@ export const AUTH_SIGNATURES = [
   "auth_rotate_session(text,text,text,text)",
   "auth_revoke_sessions(text,text,boolean)",
   "auth_consume_token(text,text,text)",
+  "auth_mail_register(text,text,text,text,text)",
+  "auth_mail_issue(text,text,text,text)",
+  "auth_mail_claim(uuid)",
+  "auth_mail_finish(uuid,uuid,boolean,text)",
+  "auth_mail_stats()",
+  "auth_account_export(text,text,text)",
+  "auth_close_account(text,text,text)",
 ] as const;
 export class AuthDatabase {
   readonly pool: Pool;
@@ -49,14 +56,14 @@ export class AuthDatabase {
       AND NOT has_schema_privilege('wirtschaft_auth_executor',$2,'CREATE')
       AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member='wirtschaft_auth_executor'::regrole)
       AND NOT EXISTS(SELECT FROM tables c WHERE
-        CASE WHEN c.relname IN ('app_user','auth_session','auth_one_time_token')
+        CASE WHEN c.relname IN ('dashboard','dashboard_revision','dashboard_share_link','formula','formula_version','observation_manifest') THEN has_table_privilege('wirtschaft_auth_executor',c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') WHEN c.relname='auth_mail_outbox' THEN has_table_privilege('wirtschaft_auth_executor',c.oid,'TRUNCATE,REFERENCES,TRIGGER') WHEN c.relname IN ('app_user','auth_session','auth_one_time_token')
           THEN has_table_privilege('wirtschaft_auth_executor',c.oid,'DELETE,TRUNCATE,REFERENCES,TRIGGER')
           ELSE has_any_column_privilege('wirtschaft_auth_executor',c.oid,'SELECT,INSERT,UPDATE,REFERENCES') OR has_table_privilege('wirtschaft_auth_executor',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END)
       AND NOT EXISTS(SELECT FROM sequences c WHERE has_sequence_privilege('wirtschaft_auth_executor',c.oid,'USAGE,SELECT,UPDATE'))
       AND NOT EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=$2 AND p.prosecdef AND has_function_privilege(current_user,p.oid,'EXECUTE') AND p.oid NOT IN (SELECT unnest($1::regprocedure[])::oid))
       AND (SELECT count(*) FROM pg_proc p WHERE p.oid IN (SELECT unnest($1::regprocedure[])::oid) AND p.prosecdef AND p.proowner='wirtschaft_auth_executor'::regrole AND has_function_privilege(current_user,p.oid,'EXECUTE')
-        AND replace(array_to_string(p.proconfig,','),' ','')=$3)=8
-      AND (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=$2 AND c.relname IN ('app_user','auth_session','auth_one_time_token') AND c.relrowsecurity AND c.relforcerowsecurity)=3 AS safe
+        AND replace(array_to_string(p.proconfig,','),' ','')=$3)=15
+      AND (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=$2 AND c.relname IN ('app_user','auth_session','auth_one_time_token','auth_mail_outbox','dashboard','dashboard_revision','dashboard_share_link','formula','formula_version','observation_manifest') AND c.relrowsecurity AND c.relforcerowsecurity)=10 AS safe
       FROM pg_roles r WHERE r.rolname=session_user`,
       [
         signatures,

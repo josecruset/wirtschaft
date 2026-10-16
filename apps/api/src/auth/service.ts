@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
+import { DurableMailDispatcher, sealMail } from "./outbox";
 import { performance } from "node:perf_hooks";
 import type { AuthConfig } from "./config";
 import { AuthDatabase } from "./database";
@@ -57,6 +58,7 @@ function cookie(
 export class AuthService implements OnModuleInit, OnModuleDestroy {
   readonly limits: IdentityLimits;
   readonly mail?: MailDispatcher;
+  readonly durableMail?: DurableMailDispatcher;
   private dummy = "";
   constructor(
     readonly database?: AuthDatabase,
@@ -67,16 +69,24 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     this.limits = new IdentityLimits(identityLimit);
     const configured =
       provider ?? (config ? configuredMail(config) : undefined);
-    if (configured) this.mail = new MailDispatcher(configured);
+    if (configured && config?.mailMode === "smtp" && database)
+      this.durableMail = new DurableMailDispatcher(
+        database,
+        configured,
+        config,
+      );
+    else if (configured) this.mail = new MailDispatcher(configured);
   }
   async onModuleInit() {
     if (this.database) {
       await this.database.assertRole();
       this.dummy = await hashPassword(opaqueToken());
+      this.durableMail?.start();
     }
   }
   async onModuleDestroy() {
     this.mail?.close();
+    await this.durableMail?.close();
     await this.database?.close();
   }
   private enabled(): AuthDatabase {
@@ -110,20 +120,21 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   }
   private usableMail() {
-    if (!this.mail) throw new ServiceUnavailableException();
+    if (!this.mail && !this.durableMail)
+      throw new ServiceUnavailableException();
   }
-  private send(
+  private message(
     mail: string,
     purpose: "verify_email" | "reset_password",
     secret: string,
   ) {
     const lifetime = purpose === "verify_email" ? 86400000 : 1800000;
-    this.mail!.enqueue({
+    return {
       to: mail,
       purpose,
       link: `${this.config!.publicOrigin}/#${purpose === "verify_email" ? "verify" : "reset"}=${secret}`,
       expiresAt: Date.now() + lifetime,
-    });
+    };
   }
   async register(raw: unknown) {
     this.usableMail();
@@ -136,11 +147,25 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
     this.limits.check([name, mail]);
     const phc = await hashPassword(pass),
       secret = opaqueToken();
-    const created = await db.call<boolean>(
-      "auth_register(text,text,text,text)",
-      [name, mail, phc, digest(secret)],
-    );
-    if (created) this.send(mail, "verify_email", secret);
+    const message = this.message(mail, "verify_email", secret);
+    const created = this.durableMail
+      ? await db.call<boolean>("auth_mail_register(text,text,text,text,text)", [
+          name,
+          mail,
+          phc,
+          digest(secret),
+          sealMail(message, this.config!.outboxKey!),
+        ])
+      : await db.call<boolean>("auth_register(text,text,text,text)", [
+          name,
+          mail,
+          phc,
+          digest(secret),
+        ]);
+    if (created) {
+      if (this.durableMail) this.durableMail.kick();
+      else this.mail!.enqueue(message);
+    }
     await this.uniform(start);
     return { status: "accepted" as const }; // Identical for duplicate username/email; no account enumeration.
   }
@@ -152,14 +177,23 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       mail = email(b.email!);
     this.limits.check([mail]);
     const secret = opaqueToken();
-    if (
-      await db.call<boolean>("auth_issue_token(text,text,text)", [
-        mail,
-        purpose,
-        digest(secret),
-      ])
-    )
-      this.send(mail, purpose, secret);
+    const message = this.message(mail, purpose, secret);
+    const issued = this.durableMail
+      ? await db.call<boolean>("auth_mail_issue(text,text,text,text)", [
+          mail,
+          purpose,
+          digest(secret),
+          sealMail(message, this.config!.outboxKey!),
+        ])
+      : await db.call<boolean>("auth_issue_token(text,text,text)", [
+          mail,
+          purpose,
+          digest(secret),
+        ]);
+    if (issued) {
+      if (this.durableMail) this.durableMail.kick();
+      else this.mail!.enqueue(message);
+    }
     await this.uniform(start);
     return { status: "accepted" as const };
   }
@@ -299,6 +333,65 @@ export class AuthService implements OnModuleInit, OnModuleDestroy {
       !(await this.enabled().call<boolean>(
         "auth_revoke_sessions(text,text,boolean)",
         [digest(secret), digest(csrf), all],
+      ))
+    )
+      throw new UnauthorizedException();
+    this.clearCookies(response);
+  }
+  async exportAccount(raw: unknown, request: AuthRequest) {
+    const b = body(raw, ["section", "cursor"], ["section"]);
+    if (
+      ![
+        "account",
+        "dashboards",
+        "dashboard_revisions",
+        "shares",
+        "formulas",
+        "formula_versions",
+        "manifests",
+      ].includes(b.section!) ||
+      (b.cursor !== undefined &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
+          b.cursor,
+        ))
+    )
+      throw new BadRequestException();
+    const { secret } = await this.mutationSession(request);
+    const page = await this.enabled().call<{
+      section: string;
+      items: Record<string, unknown>[];
+      nextCursor: string | null;
+    } | null>("auth_account_export(text,text,text)", [
+      digest(secret),
+      b.section,
+      b.cursor ?? null,
+    ]);
+    if (!page) throw new UnauthorizedException();
+    return page;
+  }
+  async closeAccount(
+    raw: unknown,
+    request: AuthRequest,
+    response: AuthResponse,
+  ) {
+    const b = body(raw, ["password"]),
+      pass = password(b.password!);
+    const { secret, csrf } = await this.mutationSession(request);
+    const user = await this.me(request);
+    this.limits.check([user.id]);
+    const credential = await this.enabled().call<{
+      passwordHash: string;
+    } | null>("auth_credentials(text)", [user.email]);
+    if (
+      !credential ||
+      !approvedHash(credential.passwordHash) ||
+      !(await checkPassword(credential.passwordHash, pass))
+    )
+      throw new UnauthorizedException();
+    if (
+      !(await this.enabled().call<boolean>(
+        "auth_close_account(text,text,text)",
+        [digest(secret), digest(csrf), credential.passwordHash],
       ))
     )
       throw new UnauthorizedException();

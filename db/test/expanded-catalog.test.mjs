@@ -144,6 +144,8 @@ test("expanded import is private, atomic, append-only and idempotent under the r
         ).rows[0].is_public,
         false,
       );
+      await rollback(ctx.url, "0014_account_controls.sql");
+      await rollback(ctx.url, "0013_auth_mail_outbox.sql");
       await rollback(ctx.url, "0012_catalog_constraint_form.sql");
       await assert.rejects(
         rollback(ctx.url, "0011_reviewed_catalog.sql"),

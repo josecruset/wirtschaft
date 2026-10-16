@@ -1,3 +1,4 @@
+import { indicatorNote } from "./indicatorNotes";
 import { useEffect, useRef, useState, useId } from "react";
 import { init, use } from "echarts/core";
 import { LineChart } from "echarts/charts";
@@ -249,7 +250,10 @@ export function ComparisonChart({
               <h3>
                 {s.region.name} · {s.indicator.name}
               </h3>
-              <p>{s.indicator.definition}</p>
+              <p>{indicatorNote(s.indicator)}</p>
+              <p className="muted">
+                Amtliche Originaldefinition: {s.indicator.definition}
+              </p>
               <dl>
                 <dt>Einheit / Basis</dt>
                 <dd>

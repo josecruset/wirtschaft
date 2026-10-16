@@ -16,7 +16,7 @@ import {
   provisionDashboard,
   DASHBOARD_FUNCTIONS,
 } from "../provision-dashboard.mjs";
-import { rollback } from "../migrate.mjs";
+import { rollback, migrate } from "../migrate.mjs";
 const require = createRequire(import.meta.url);
 const { createApp, createDocument } = require("../../apps/api/dist/app.js");
 const { DatabaseService } = require("../../apps/api/dist/database.service.js");
@@ -412,6 +412,8 @@ test("formula versions serialize concurrent If-Match writes and enforce retained
     const again = (await h.request("/formulas/" + f.id)).body;
     assert.equal(again.versions.length, 20);
     assert.equal(again.version, doc.version);
+    await rollback(h.url, "0014_account_controls.sql");
+    await rollback(h.url, "0013_auth_mail_outbox.sql");
     await rollback(h.url, "0012_catalog_constraint_form.sql");
     await rollback(h.url, "0011_reviewed_catalog.sql");
     await rollback(h.url, "0010_official_families.sql");
@@ -421,7 +423,7 @@ test("formula versions serialize concurrent If-Match writes and enforce retained
       /Formula evidence/,
     );
   }));
-test("formula root quotas retain deletions and reject unauthorized sources atomically", () =>
+test("formula active quota is freed by deletion while historical evidence is retained", () =>
   harness(async (h) => {
     const body = formulaWrite(h.rows[0].id);
     await h.client.query("UPDATE dataset SET is_public=false");
@@ -434,7 +436,7 @@ test("formula root quotas retain deletions and reject unauthorized sources atomi
         .status,
       200,
     );
-    for (let i = 1; i < 20; i++)
+    for (let i = 1; i <= 20; i++)
       assert.equal(
         (
           await h.request("/formulas", "POST", {
@@ -448,7 +450,8 @@ test("formula root quotas retain deletions and reject unauthorized sources atomi
     assert.equal(denied.status, 409);
     assert.equal(denied.body.code, "storage_limit");
     const list = (await h.request("/formulas")).body;
-    assert.equal(list.items.length, 19);
+    assert.equal(list.items.length, 20);
+    assert.equal(list.usage.archivedFormulas, 1);
     assert.equal(list.usage.formulas, 20);
   }));
 test("derived dependencies pin versions, reject cycles/foreign input, require transitive sharing and withhold withdrawn source revisions", () =>
@@ -807,7 +810,7 @@ test("formula capabilities: private immutable versions, IDOR, pinned correction 
 test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves and immutable composite provenance", () =>
   harness(async (h) => {
     assert.deepEqual(DASHBOARD_SIGNATURES, DASHBOARD_FUNCTIONS);
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 35);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 37);
     const d = await h.create(),
       second = await h.create("Second");
     let s = await h.save(d, [h.tile(), { ...h.tile(), chartType: "table" }]);
@@ -861,6 +864,8 @@ test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves 
       ),
       (e) => e.code === "23503",
     );
+    await rollback(h.url, "0014_account_controls.sql");
+    await rollback(h.url, "0013_auth_mail_outbox.sql");
     await rollback(h.url, "0012_catalog_constraint_form.sql");
     await rollback(h.url, "0011_reviewed_catalog.sql");
     await rollback(h.url, "0010_official_families.sql");
@@ -870,6 +875,18 @@ test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves 
       rollback(h.url, "0007_dashboard_capabilities.sql"),
       /Dashboard ownership or evidence exists/,
     );
+    await migrate(h.url);
+    await provisionAuth(
+      h.url,
+      new URL(h.authDb.pool.options.connectionString).username,
+      "dashboard-fixture-not-a-secret",
+    );
+    await provisionFormula(
+      h.url,
+      new URL(h.formulaDb.pool.options.connectionString).username,
+      "dashboard-fixture-not-a-secret",
+    );
+    // Current API requires the current auth capability contract after the rollback refusal check.
     assert.equal(
       (
         await h.request(
@@ -1394,6 +1411,12 @@ test("bounded manifest/revision/share/dashboard quotas are atomic and retain evi
       (await h.request("/dashboards/" + d.id, "DELETE", {}, d.version)).status,
       200,
     );
+    assert.equal((await h.request("/dashboards")).body.usage.dashboards, 9);
+    assert.equal(
+      (await h.request("/dashboards")).body.usage.archivedDashboards,
+      1,
+    );
+    await h.create("Replacement after deletion");
     assert.equal((await h.request("/dashboards")).body.usage.dashboards, 10);
     assert.equal((await h.request("/dashboards")).body.usage.manifests, 20);
   }));
@@ -1774,6 +1797,8 @@ test("cross-analysis: pinned dashboard revisions and exports survive corrections
       )
     ).rows[0];
     assert.equal(JSON.parse(m.canonical_payload).formatVersion, 3);
+    await rollback(h.url, "0014_account_controls.sql");
+    await rollback(h.url, "0013_auth_mail_outbox.sql");
     await rollback(h.url, "0012_catalog_constraint_form.sql");
     await rollback(h.url, "0011_reviewed_catalog.sql");
     await rollback(h.url, "0010_official_families.sql");
@@ -1781,6 +1806,13 @@ test("cross-analysis: pinned dashboard revisions and exports survive corrections
       rollback(h.url, "0009_cross_analysis.sql"),
       /Cross-analysis evidence exists/,
     );
+    await migrate(h.url);
+    await provisionAuth(
+      h.url,
+      new URL(h.authDb.pool.options.connectionString).username,
+      "dashboard-fixture-not-a-secret",
+    );
+    // Restore current account capabilities before continuing current-runtime HTTP checks.
     await h.client.query(
       "INSERT INTO observation(series_id,period_start,period_end,value,revision_no,source_vintage) VALUES($1,'2021-01-01','2021-02-01',999,2,'synthetic-correction')",
       [ids.births],
@@ -2184,4 +2216,73 @@ test("cross-analysis: multiple formula roots keep exact dependency ordering, sca
     );
     await h.db.assertRole();
     await h.formulaDb.assertRole();
+  }));
+
+test("account closure immediately revokes real public/share resolutions and exports only owner evidence without share secrets", () =>
+  harness(async (h) => {
+    let d = await h.create("Closure fixture");
+    d = (await h.save(d, [h.tile()])).body;
+    const share = await h.request(
+      "/dashboards/" + d.id + "/shares",
+      "POST",
+      { revisionNo: d.revisionNo, days: 1 },
+      d.version,
+    );
+    assert.equal(share.status, 200);
+    d.version = share.body.version;
+    const publication = await h.request(
+      "/dashboards/" + d.id + "/publication",
+      "POST",
+      { visibility: "public", revisionNo: d.revisionNo },
+      d.version,
+    );
+    assert.equal(publication.status, 200);
+    const resolve = () =>
+      h.request(
+        "/shares/resolve",
+        "POST",
+        { token: share.body.token },
+        null,
+        null,
+      );
+    const publicRead = () =>
+      h.request("/public/dashboards/" + d.id, "GET", undefined, null, null);
+    assert.equal((await resolve()).status, 200);
+    assert.equal((await publicRead()).status, 200);
+    for (const section of [
+      "account",
+      "dashboards",
+      "dashboard_revisions",
+      "shares",
+      "formulas",
+      "formula_versions",
+      "manifests",
+    ]) {
+      const page = await h.request("/auth/export-account", "POST", { section });
+      assert.equal(page.status, 200, JSON.stringify(page.body));
+      assert.ok(!JSON.stringify(page.body).includes(share.body.token));
+      assert.ok(!JSON.stringify(page.body).includes(digest(share.body.token)));
+      assert.ok(!JSON.stringify(page.body).includes(h.account.second));
+    }
+    const expected = (
+      await h.client.query("SELECT password_hash FROM app_user WHERE id=$1", [
+        h.account.first,
+      ])
+    ).rows[0].password_hash;
+    assert.equal(
+      await h.authDb.call("auth_close_account(text,text,text)", [
+        digest(h.alice.session),
+        digest(h.alice.csrf),
+        expected,
+      ]),
+      true,
+    );
+    assert.equal((await resolve()).status, 404);
+    assert.equal((await publicRead()).status, 404);
+    assert.equal((await h.request("/dashboards/" + d.id)).status, 401);
+    assert.equal(
+      (await h.client.query("SELECT count(*)::int n FROM observation_manifest"))
+        .rows[0].n,
+      1,
+    );
   }));

@@ -143,7 +143,7 @@ try {
     ]),
   );
   const before = snapshot(e);
-  assert.equal(before.ledger.length, 12);
+  assert.equal(before.ledger.length, 14);
   // Native database authorization, independent of edge and HTTP identity.
   assert.equal(
     sql(`SET ROLE ${e.WORKER_DB_USER}; SELECT 1; RESET ROLE;`).trim(),

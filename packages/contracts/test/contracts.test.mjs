@@ -39,6 +39,8 @@ test("generated public contract preserves health and exact decimal/revision meta
       "/api/v1/formulas/{id}/result-sharing",
       "/api/v1/dashboards/{id}/exports",
       "/api/v1/auth/register",
+      "/api/v1/auth/export-account",
+      "/api/v1/auth/close-account",
       "/api/v1/auth/login",
       "/api/v1/auth/refresh",
       "/api/v1/auth/logout",
