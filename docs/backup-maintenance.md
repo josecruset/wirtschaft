@@ -23,7 +23,7 @@ files may be removed only with a matching filename, size and SHA256 receipt. The
 current verified archive is never removed. Unconfirmed or changed files are
 retained and capacity alarms take precedence over destructive cleanup. Failed
 backups do not authorize rotation or deletion. Rotation cannot overlap the
-producer; both use its project-specific lock.
+producer; both use its project-specific lock and check a durable active-transfer reservation. See [the P1 correction and staging containment report](pr34-p1-review.md) before installing this revision.
 
 Before a backup, already confirmed old files are removed from the source, so
 daily Duplicati versions stop accumulating all historical source archives.
@@ -48,19 +48,38 @@ python3 /source/srv/wirtschaft/bin/backup_maintenance.py after --host-prefix /so
 
 Set **only this job's** `run-script-result-output-format=Json`. The official
 [Duplicati script interface](https://docs.duplicati.com/automation-and-integration/scripts)
-supplies the parsed result and temporary result file. The module requires a real,
-non-interrupted, non-dry-run `Success` with zero warnings/errors, the correct
-operation/source/name/target, matching prepared file hashes, and matching run
-timestamps before recording receipts. Restore, test and list operations do not
-rotate anything. Do not print the environment, result logs or settings: Duplicati
-may include credentials there.
+supplies the parsed result and temporary result file. The required hook creates
+an immutable `offsite-session-<id>.json` and durable `offsite-active.json`, then
+echoes `--backup-name=Wirtschaft-Staging:<id>`. The per-operation options
+dictionary passes this identity to the after hook; the saved job name is unchanged.
+The old shared `offsite-pending.json` is no longer consulted. Keep the ordinary
+before hook as a no-op so it cannot overwrite this binding. Duplicati 2.2 caches
+the after-script path before the required hook, so changing that path in hook
+output would not bind a session; the supported option dictionary is intentional.
 
-When upgrading an installation without receipts, the operator may bootstrap them
-with `accept-restore` only after independently restoring **every named archive**
-from the dedicated offsite target without local blocks and comparing all bytes.
-The protected `/srv/wirtschaft/evidence/independent-offsite-proof.json` records
-those names, hashes, sizes, the actual backup finish time and restore time. This
-is a root-operated acceptance path, not an application/API permission.
+All source files remain reserved between hook processes. New preparation,
+producer capture/publication, rotation and restore-bootstrap are refused while
+a session is active. The after hook requires the exact active ID, a real,
+non-interrupted, non-dry-run `Success` with zero warnings/errors, matching complete
+file inventory and filesystem identities, operation/source/target and timestamps.
+Receipts and once-only session/result consumption are one atomic ledger write;
+then the reservation is removed and rotation may proceed. Missing IDs, fresh
+replays and swapped results are refused. Protected manifests remain for audit.
+Do not print environments, raw result logs or settings: they may contain secrets.
+
+Failed, timed-out, malformed and orphan sessions remain reserved; no clock/PID
+heuristic releases them. The monitor alarms on reservations older than two hours.
+Offline reconciliation requires quiescing the own scheduler, proving all related
+operations/continuing hooks stopped, verifying every reserved file and recording
+an operator decision. An interrupted session never receives a success receipt.
+A crash after receipt commit also remains blocked and its result stays consumed.
+Do not simply remove an old active marker while Duplicati could still be reading.
+
+The root-only `accept-restore` path requires an independent byte-for-byte offsite
+restore proof, refuses an active transfer, and consumes each proof only once.
+It cannot be used to unlock a transfer. Preserve historical proofs and receipts
+on upgrade; independently revalidate receipts from the vulnerable implementation.
+Only an approved coordinated upgrade may replace the old hooks and producers.
 
 ## Capacity monitoring and alarms
 
@@ -92,7 +111,17 @@ dedicated per-account quota. The monitor does not enforce a write-time filesyste
 quota. The versioned `deployment/produce-backup.py` calls `capacity` before stopping any writers to refuse
 starting a capture when current local capacity is already critical. A future
 capture can exceed its estimate; failed captures remain unpublished and services
-must be resumed by the producer's `finally` path.
+are recovered from a protected record persisted before stopping any writer.
+The producer records only previously running own `api`/`worker` container IDs,
+checks their project/service labels and restarts those exact existing containers.
+No dependency or initially stopped service is started. SIGTERM/SIGINT cancel and
+reap child groups, then restore the recorded writers. Both versioned producer
+units require `ExecStopPost=...produce-backup.py --resume-only`, a separate
+180-second cleanup budget and the shared lock/invocation checks. This handles
+systemd timeouts and SIGKILL even when Python cannot run `finally`. Recovery is
+idempotent; failures retain the record, block new captures and trigger OnFailure.
+The bounded backup/verify work fits the 15-minute start budget with recovery
+reserve. No publication occurs after a failed capture or failed recovery.
 
 Alerts use the existing **Wirtschaft-only** mail helper and SMTP configuration.
 Identical alerts are throttled to once per six hours, changed reasons alert
@@ -109,7 +138,7 @@ receipt confirmation is a separate acceptance step.
 ```sh
 python3 -m unittest discover -s deployment -p 'test_backup_*.py' -v
 node --test scripts/backup-maintenance.test.mjs
-systemd-analyze verify /etc/systemd/system/wirtschaft-backup-storage.service /etc/systemd/system/wirtschaft-backup-storage.timer
+systemd-analyze verify deployment/wirtschaft-backup.service deployment/wirtschaft-backup-fallback.service deployment/wirtschaft-backup-storage.service deployment/wirtschaft-backup-storage.timer
 ```
 
 Tests exercise actual fixture file moves/deletions, missing receipts, last-good
@@ -120,7 +149,7 @@ and absolute next-run times, independently restored real PostgreSQL evidence,
 and before/after hashes of all other jobs' definitions/options/sources/filters
 and schedules. Do not close #31 on synthetic tests alone.
 
-Rollback disables only the new monitor timer and restores only the Wirtschaft
+Rollback requires quiescing the own workflow and resolving active transfer/recovery records first; do not mix hook/producer versions. It disables only the new monitor timer and restores only the Wirtschaft
 job's previous own hook paths and required preflight. Retain `local`, `ready`,
 receipts, archives and the database volume; do not reverse a database migration,
 restart Duplicati or alter another job. Local rollback archives may be returned

@@ -35,25 +35,27 @@ class RotationTests(unittest.TestCase):
             "sha256": self.files[self.latest]["sha256"], "commit": "a" * 40,
             "createdAt": m.now().isoformat()})
 
+    def prepare(self):
+        session = self.service.prepare()
+        self.sid = session["id"]
+        return session
+
     def test_confirmed_rotation_retains_latest_and_six_previous(self):
-        with self.service.lock():
-            result = self.service.rotate({"files": dict(self.files)})
+        result = self.service.rotate({"files": dict(self.files)})
         self.assertEqual(list(self.service.ready.iterdir()), [self.service.ready / self.latest])
         self.assertEqual(len(list(self.service.local.iterdir())), 6)
         self.assertEqual(len(result["deleted"]), 3)
         self.assertNotIn(self.latest, result["deleted"])
 
     def test_no_receipt_no_move_or_delete_even_over_limit(self):
-        with self.service.lock():
-            result = self.service.rotate({"files": {}})
+        result = self.service.rotate({"files": {}})
         self.assertEqual(len(list(self.service.ready.iterdir())), 10)
         self.assertEqual(result["moved"] + result["deleted"], [])
 
     def test_changed_bytes_are_not_authorized_by_old_receipt(self):
         old = sorted(self.files)[0]
         (self.service.ready / old).write_bytes(b"changed")
-        with self.service.lock():
-            self.service.rotate({"files": dict(self.files)})
+        self.service.rotate({"files": dict(self.files)})
         self.assertTrue((self.service.ready / old).is_file())
 
     def test_latest_missing_or_changed_refuses_all_rotation(self):
@@ -80,7 +82,7 @@ class RotationTests(unittest.TestCase):
     def test_untrusted_metadata_permissions_rejected(self):
         p = self.root / "evidence/latest-backup.json"
         p.chmod(0o644)
-        with self.assertRaises(ValueError): self.service.prepare()
+        with self.assertRaises(ValueError): self.prepare()
 
     def result(self, **changes):
         d = {"MainOperation": "Backup", "ParsedResult": "Success", "Dryrun": False,
@@ -90,32 +92,32 @@ class RotationTests(unittest.TestCase):
         return {"Data": d, "Exception": None}
 
     def test_real_success_receipt_then_idempotent_rotation(self):
-        self.service.prepare()
-        self.service.confirm(self.result(), "Success")
+        self.prepare()
+        self.service.confirm(self.result(), "Success", self.sid)
         self.assertEqual(len(list(self.service.local.iterdir())), 6)
-        result = self.service.prepare()
+        result = self.prepare()
         self.assertEqual(len(result["files"]), 1)
         self.assertEqual(len(self.service.receipts()["files"]), 7)
 
     def test_dry_run_warning_interrupted_and_replayed_result_do_not_authorize_deletion(self):
+        self.prepare()
         for changes in [{"Dryrun": True}, {"WarningsActualLength": 1}, {"Interrupted": True},
                         {"ParsedResult": "Warning"}, {"MainOperation": "Restore"},
                         {"BeginTime": (m.now() - dt.timedelta(days=1)).isoformat()}]:
             with self.subTest(changes=changes):
-                self.service.prepare()
-                with self.assertRaises(ValueError): self.service.confirm(self.result(**changes), "Success")
+                with self.assertRaises(ValueError): self.service.confirm(self.result(**changes), "Success", self.sid)
                 self.assertEqual(len(list(self.service.ready.iterdir())), 10)
                 self.assertFalse(self.service.receipts()["files"])
 
     def test_source_modified_after_preparation_refuses_receipt(self):
-        self.service.prepare()
+        self.prepare()
         (self.service.ready / sorted(self.files)[0]).write_bytes(b"changed")
-        with self.assertRaises(ValueError): self.service.confirm(self.result(), "Success")
+        with self.assertRaises(ValueError): self.service.confirm(self.result(), "Success", self.sid)
         self.assertEqual(len(list(self.service.ready.iterdir())), 10)
 
     def test_concurrent_producer_lock_blocks_rotation(self):
         with self.service.lock():
-            with self.assertRaises(BlockingIOError): self.service.prepare()
+            with self.assertRaises(BlockingIOError): self.prepare()
 
     def test_foreign_job_and_foreign_source_are_rejected(self):
         for environ in [{"DUPLICATI__OPERATIONNAME": "Backup", "DUPLICATI__backup_name": "Foreign"},

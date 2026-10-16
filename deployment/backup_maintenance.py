@@ -52,6 +52,10 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
+class ActiveSessionError(RuntimeError):
+    """Fail closed until the exact transfer has completed or is reconciled offline."""
+
+
 def sync_dir(path):
     fd = os.open(path, os.O_RDONLY)
     try:
@@ -73,6 +77,25 @@ def atomic_json(path, data):
     sync_dir(path.parent)
 
 
+def exclusive_json(path, data):
+    """Publish complete immutable metadata without replacing an existing record."""
+    secure(path.parent, True)
+    temp = path.with_name("." + uuid.uuid4().hex + ".tmp")
+    try:
+        with temp.open("x") as f:
+            os.chmod(temp, 0o600)
+            json.dump(data, f, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.link(temp, path)  # atomic create-if-absent, never overwrite
+        temp.unlink()
+        sync_dir(path.parent)
+    finally:
+        if temp.exists():
+            temp.unlink()
+
+
 class Maintenance:
     def __init__(self, root, backups):
         self.root, self.backups = pathlib.Path(root), pathlib.Path(backups)
@@ -92,6 +115,24 @@ class Maintenance:
             yield
         finally:
             os.close(fd)
+
+    def assert_idle(self):
+        # Durable reservation, not a PID/lease: process death, reboot and hook
+        # timeout must never release files that Duplicati could still be reading.
+        p = self.evidence / "offsite-active.json"
+        if p.exists() or p.is_symlink():
+            read_json(p)
+            raise ActiveSessionError("offsite session requires completion or offline reconciliation")
+
+    def session_path(self, session_id):
+        if not isinstance(session_id, str) or not re.fullmatch("[0-9a-f]{32}", session_id):
+            raise ValueError("explicit session identity required")
+        return self.evidence / ("offsite-session-" + session_id + ".json")
+
+    def identities(self):
+        return {p.name: {k: getattr(secure(p), k) for k in
+                        ["st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns"]}
+                for p in self.ready.iterdir()}
 
     def inventory(self, directory):
         result = {}
@@ -118,7 +159,13 @@ class Maintenance:
         return read_json(p) if p.exists() else {"files": {}}
 
     def rotate(self, receipts):
-        """Only receipts with matching bytes permit moving or deleting a file."""
+        with self.lock():
+            self.assert_idle()
+            return self._rotate(receipts)
+
+    def _rotate(self, receipts):
+        """Caller holds the common lock; reservation must also be absent."""
+        self.assert_idle()
         latest, marker = self.latest()
         ready, local = self.inventory(self.ready), self.inventory(self.local)
         if latest not in ready or ready[latest]["sha256"] != marker["sha256"]:
@@ -159,57 +206,83 @@ class Maintenance:
 
     def prepare(self):
         with self.lock():
-            self.rotate(self.receipts())
-            snapshot = {"at": now().isoformat(), "files": self.inventory(self.ready)}
+            self.assert_idle()
+            self._rotate(self.receipts())
+            snapshot = {"id": uuid.uuid4().hex, "at": now().isoformat(),
+                        "files": self.inventory(self.ready), "identities": self.identities(),
+                        "job": "Wirtschaft-Staging"}
             if not snapshot["files"]:
                 raise ValueError("empty source")
-            atomic_json(self.evidence / "offsite-pending.json", snapshot)
+            exclusive_json(self.session_path(snapshot["id"]), snapshot)
+            exclusive_json(self.evidence / "offsite-active.json", {"id": snapshot["id"]})
             return snapshot
 
-    def confirm(self, result, parsed_result):
-        # Serializer is explicitly configured as Json in only this backup job.
+    def confirm(self, result, parsed_result, session_id=None):
+        # The per-operation backup-name is returned through Duplicati's options
+        # dictionary, not looked up from a mutable "latest pending" file.
+        path = self.session_path(session_id)
         d = result.get("Data", {})
         if (parsed_result != "Success" or result.get("Exception") is not None
                 or d.get("ParsedResult") != "Success" or d.get("MainOperation") != "Backup"
                 or d.get("Dryrun") is not False or d.get("Interrupted") is not False
                 or d.get("ErrorsActualLength") != 0 or d.get("WarningsActualLength") != 0):
-            raise ValueError("offsite success not proven")
+            raise ValueError("offsite success not proven; reservation retained")
+        digest = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
         with self.lock():
-            snapshot = read_json(self.evidence / "offsite-pending.json")
+            active = read_json(self.evidence / "offsite-active.json")
+            snapshot = read_json(path)
+            receipts = self.receipts()
+            sessions = receipts.setdefault("sessions", {})
+            if (active["id"] != session_id or snapshot["id"] != session_id
+                    or session_id in sessions
+                    or any(v.get("resultSHA256") == digest for v in sessions.values())):
+                raise ValueError("wrong or already consumed session/result")
             start, finish = timestamp(d["BeginTime"]), timestamp(d["EndTime"])
             prepared = timestamp(snapshot["at"])
             if not (abs((prepared - start).total_seconds()) < 600
                     and start <= finish and prepared <= finish <= now() + dt.timedelta(minutes=1)
                     and now() - finish < dt.timedelta(hours=1)):
                 raise ValueError("stale result or mismatched run")
-            inventory = self.inventory(self.ready)
-            if not snapshot["files"] or any(inventory.get(k) != v
-                                             for k, v in snapshot["files"].items()):
-                raise ValueError("source changed during offsite operation")
-            receipts = self.receipts()
+            if (self.inventory(self.ready) != snapshot["files"]
+                    or self.identities() != snapshot["identities"]):
+                raise ValueError("source identity changed during offsite operation")
             receipts["files"].update(snapshot["files"])
             receipts["lastBackupAt"] = finish.isoformat()
             receipts["confirmedAt"] = now().isoformat()
+            sessions[session_id] = {"status": "confirmed", "resultSHA256": digest,
+                                    "finishedAt": finish.isoformat(),
+                                    "confirmedAt": receipts["confirmedAt"]}
+            # Receipts and once-only consumption are ONE durable transaction.
+            # A crash before unlink leaves a blocked reservation; never infer
+            # that a missing process, old timestamp or warning permits release.
             atomic_json(self.evidence / "offsite-receipts.json", receipts)
-            return self.rotate(receipts)
+            (self.evidence / "offsite-active.json").unlink()
+            sync_dir(self.evidence)
+            return self._rotate(receipts)
 
     def accept_restore(self, proof):
-        """One-time bootstrap: operator has independently restored every byte."""
+        """Root-only bootstrap, also excluded for the entire active transfer."""
         age = now() - timestamp(proof["restoredAt"])
         if (proof.get("offsiteRestoreVerified") is not True
                 or not proof.get("files") or not dt.timedelta(0) <= age <= dt.timedelta(hours=1)
                 or timestamp(proof["backupFinishedAt"]) > timestamp(proof["restoredAt"])):
             raise ValueError("independent restore proof required")
+        digest = hashlib.sha256(json.dumps(proof, sort_keys=True).encode()).hexdigest()
         with self.lock():
+            self.assert_idle()
             available = {**self.inventory(self.local), **self.inventory(self.ready)}
             if any(available.get(k) != v for k, v in proof["files"].items()):
                 raise ValueError("restored bytes do not match")
             receipts = self.receipts()
+            proofs = receipts.setdefault("restoreProofs", [])
+            if digest in proofs:
+                raise ValueError("restore proof already consumed")
+            proofs.append(digest)
             receipts["files"].update(proof["files"])
             receipts["lastBackupAt"] = timestamp(proof["backupFinishedAt"]).isoformat()
             receipts["confirmedAt"] = now().isoformat()
             atomic_json(self.evidence / "offsite-receipts.json", receipts)
-            return self.rotate(receipts)
+            return self._rotate(receipts)
 
 
 def filesystem(path):
@@ -292,6 +365,11 @@ def monitor(maintenance, remote=None, test_alert=False):
         # transient hard link or partially published metadata.
         return {"deferred": "own backup workflow active"}
     issues = pressure(metrics, total, largest)
+    if (maintenance.evidence / "offsite-active.json").exists():
+        active = read_json(maintenance.evidence / "offsite-active.json")
+        session = read_json(maintenance.session_path(active["id"]))
+        if now() - timestamp(session["at"]) > dt.timedelta(hours=2):
+            issues.append("critical_unresolved_session")
     for name, value in [("snapshot", marker["createdAt"]),
                         ("offsite", receipts.get("lastBackupAt"))]:
         age = (now() - timestamp(value)).total_seconds() if value else float("inf")
@@ -337,8 +415,11 @@ def main():
     if args.action in ["before", "after"]:
         if os.environ.get("DUPLICATI__OPERATIONNAME", "").lower() != "backup":
             return
-        if os.environ.get("DUPLICATI__backup_name") != "Wirtschaft-Staging":
+        job = os.environ.get("DUPLICATI__backup_name", "")
+        if args.action == "before" and job != "Wirtschaft-Staging":
             raise ValueError("wrong backup job")
+        if args.action == "after" and not re.fullmatch("Wirtschaft-Staging:[0-9a-f]{32}", job):
+            raise ValueError("after hook lacks per-operation session identity")
         if os.environ.get("DUPLICATI__LOCALPATH", "").rstrip("/") != "/source/var/backups/wirtschaft/ready":
             raise ValueError("wrong source")
         storage = read_json(root / "config/backup-storage.json")
@@ -350,6 +431,10 @@ def main():
             raise ValueError("wrong dedicated offsite target")
         if args.action == "before":
             result = m.prepare()
+            # Supported option update, echoed by this required hook only. The
+            # cached after-script path cannot be changed by the before hook in
+            # Duplicati 2.2, but the options dictionary IS passed to that script.
+            print("--backup-name=Wirtschaft-Staging:" + result["id"])
         else:
             # The Duplicati temporary result is not a protected root-owned
             # metadata file. Read only that regular file, bounded in size.
@@ -357,10 +442,11 @@ def main():
             s = p.lstat()
             if not stat.S_ISREG(s.st_mode) or s.st_size > 4 * 1024 * 1024:
                 raise ValueError("invalid result file")
-            result = m.confirm(json.loads(p.read_text()), os.environ.get("DUPLICATI__PARSED_RESULT"))
+            result = m.confirm(json.loads(p.read_text()), os.environ.get("DUPLICATI__PARSED_RESULT"), job.split(":")[1])
     elif args.action == "accept-restore":
         result = m.accept_restore(read_json(root / "evidence/independent-offsite-proof.json"))
     elif args.action == "capacity":
+        m.assert_idle()
         total, largest = managed_usage(m.backups)
         issues = pressure(filesystem(m.backups), total, largest)
         if "critical_capacity" in issues:
