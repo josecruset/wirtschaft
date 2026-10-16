@@ -159,6 +159,7 @@ export function parsePayload(
     dataset: string;
     dimensions: Record<string, string>;
     max: number;
+    min?: number;
     annual?: boolean;
     integer?: boolean;
   } = {
@@ -263,10 +264,10 @@ export function parsePayload(
       absent ||
         (typeof rawValue === "number" &&
           Number.isFinite(rawValue) &&
-          rawValue >= 0 &&
+          rawValue >= (selection.min ?? 0) &&
           rawValue <= selection.max &&
           (!selection.integer || Number.isSafeInteger(rawValue)) &&
-          /^\d+(?:\.\d{1,10})?$/.test(String(rawValue))),
+          /^-?\d+(?:\.\d{1,10})?$/.test(String(rawValue))),
       "invalid_value",
     );
     check(!absent || !/[epi]/.test(flags), "flag_value_conflict");

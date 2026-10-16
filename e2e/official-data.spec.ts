@@ -3,7 +3,7 @@ test.use({ trace: "off", screenshot: "off", video: "off" });
 test("retained official Eurostat population and fertility show source values and noncausal scatter on desktop/mobile", async ({
   page,
 }, info) => {
-  await page.goto("/");
+  await page.goto("/explorer");
   await page
     .getByRole("combobox", { name: "Region", exact: true })
     .selectOption({ label: "Spain (ES)" });

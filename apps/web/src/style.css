@@ -1,6 +1,139 @@
 * {
   box-sizing: border-box;
 }
+.catalog-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin: 0 0 28px;
+}
+.catalog-stats > div {
+  background: white;
+  border: 1px solid #cedcdd;
+  border-radius: 12px;
+  padding: 18px 24px;
+  color: #536a73;
+}
+.catalog-stats strong {
+  display: block;
+  color: #0f766e;
+  font-size: 2.1rem;
+  line-height: 1.25;
+}
+.dashboard-tabs {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 24px 0;
+}
+.public-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  border-top: 1px solid #cedcdd;
+  padding: 24px 0;
+}
+.public-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.public-controls fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.public-controls fieldset input {
+  width: auto;
+}
+.public-metric {
+  margin: 24px 0;
+  background: white;
+  border: 1px solid #cedcdd;
+  border-radius: 12px;
+  padding: 24px;
+}
+.public-metric h2 {
+  font-size: 1.25rem;
+}
+.public-metric .chart {
+  height: 340px;
+}
+.public-metric .table-scroll {
+  max-height: 280px;
+  overflow: auto;
+}
+.public-metric details {
+  margin-top: 16px;
+}
+.public-catalog {
+  margin-top: 48px;
+  scroll-margin-top: 20px;
+}
+.catalog-filter-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+.indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.indicator-card {
+  background: white;
+  border: 1px solid #cedcdd;
+  border-radius: 12px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.indicator-card h3 {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+.indicator-card p {
+  font-size: 0.9rem;
+}
+.indicator-card details {
+  font-size: 0.85rem;
+  margin-top: 16px;
+}
+.public-portal footer {
+  margin-top: 40px;
+  border-top: 1px solid #cedcdd;
+  padding-top: 24px;
+}
+@media (max-width: 1000px) {
+  .catalog-filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .indicator-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .public-controls,
+  .indicator-grid {
+    grid-template-columns: 1fr;
+  }
+  .catalog-stats {
+    gap: 8px;
+  }
+  .catalog-stats > div {
+    padding: 12px;
+    font-size: 0.75rem;
+  }
+  .public-metric {
+    padding: 12px;
+  }
+  .public-portal .masthead {
+    flex-wrap: wrap;
+  }
+}
 .pilot .intro {
   max-width: 1000px;
   padding-bottom: 12px;

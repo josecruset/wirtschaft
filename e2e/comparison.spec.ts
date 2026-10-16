@@ -4,7 +4,7 @@ test("anonymous published DE/ES journey: filters, line/table, provenance, compat
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/explorer");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Wirtschafts- und Sozialdaten",
   );

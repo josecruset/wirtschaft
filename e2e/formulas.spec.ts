@@ -49,7 +49,7 @@ test("formula editor, immutable dashboard after corrections/version edits, CSV/X
   test.setTimeout(90000);
   fixture(info.project.name, "seed");
   try {
-    await page.goto("/");
+    await page.goto("/explorer");
     await page
       .getByText("Konto · Anmelden oder registrieren", { exact: true })
       .click();

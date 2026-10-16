@@ -18,7 +18,7 @@ test("personal two-dashboard/two-chart journey: exact reload, edit, history, rev
 }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/explorer");
   await page
     .getByText("Konto · Anmelden oder registrieren", { exact: true })
     .click();
@@ -186,7 +186,7 @@ test("personal two-dashboard/two-chart journey: exact reload, edit, history, rev
   });
   try {
     const shared = await context.newPage();
-    await shared.goto("/");
+    await shared.goto("/explorer");
     await shared.evaluate((fragment) => {
       window.location.hash = fragment;
     }, new URL(link).hash);

@@ -174,6 +174,7 @@ export function Account({
   };
   return (
     <details
+      id="konto"
       className="account"
       open={expanded}
       onToggle={(event) => setExpanded(event.currentTarget.open)}

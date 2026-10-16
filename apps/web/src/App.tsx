@@ -1,5 +1,6 @@
 import { CrossExplorer } from "./CrossExplorer";
 import { PilotDashboard } from "./PilotDashboard";
+import { PublicPortal } from "./PublicPortal";
 import type { AnalysisRequest } from "./AnalysisChart";
 import { CorrelationPanel } from "./CorrelationPanel";
 import { Formulas, type FormulaRequest } from "./Formulas";
@@ -67,7 +68,9 @@ export function App() {
   const [client] = useState(createClient);
   return (
     <QueryClientProvider client={client}>
-      {window.location.pathname === "/pilot" ? (
+      {window.location.pathname === "/" && !window.location.hash ? (
+        <PublicPortal />
+      ) : window.location.pathname === "/pilot" ? (
         <PilotDashboard />
       ) : (
         <Explorer />
@@ -89,7 +92,9 @@ export function Explorer() {
   const [selected, setSelected] = useState<Record<string, Series>>({});
   const [indicatorSearch, setIndicatorSearch] = useState("");
   const [regionSearch, setRegionSearch] = useState("");
-  const [indicatorId, setIndicatorId] = useState("");
+  const [indicatorId, setIndicatorId] = useState(
+    new URLSearchParams(window.location.search).get("indicator") ?? "",
+  );
   const [regionId, setRegionId] = useState("");
   const [frequency, setFrequency] = useState("");
   const [unit, setUnit] = useState("");
@@ -129,7 +134,7 @@ export function Explorer() {
           Wirtschaft<span>Öffentliche Statistik · Explorer</span>
         </a>
         <a href="/pilot" className="badge">
-          Pilot-Dashboard mit amtlichen Daten →
+          Monatliche Detailansichten →
         </a>
       </header>
       <Account onUserChange={setUserId} />

@@ -4,7 +4,7 @@ test.use({ trace: "off", screenshot: "off", video: "off" });
 test("German account flow: registration privacy, login, reload, refresh, revoke and anonymous catalog", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/explorer");
   await page
     .getByText("Konto · Anmelden oder registrieren", { exact: true })
     .click();
