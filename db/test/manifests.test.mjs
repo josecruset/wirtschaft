@@ -153,6 +153,7 @@ test("immutable manifest round-trip: exact levels/index arithmetic, gaps, source
       "TRUNCATE observation_manifest CASCADE",
     ])
       await assert.rejects(h.client.query(sql), (e) => e.code === "23514");
+    await rollback(h.url, "0012_catalog_constraint_form.sql");
     await rollback(h.url, "0011_reviewed_catalog.sql");
     await rollback(h.url, "0010_official_families.sql");
     await rollback(h.url, "0009_cross_analysis.sql");

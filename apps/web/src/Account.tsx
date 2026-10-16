@@ -48,6 +48,7 @@ export function Account({
   useEffect(() => {
     // One-time secrets remain in a fragment only until the form captures them.
     const fragment = new URLSearchParams(window.location.hash.slice(1));
+    if (window.location.hash === "#konto") setExpanded(true);
     const kind = fragment.has("verify")
       ? "verify"
       : fragment.has("reset")

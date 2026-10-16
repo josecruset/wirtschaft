@@ -86,9 +86,11 @@ export function ComparisonChart({
   result,
   chartType,
   onWindowChange,
+  compact = false,
 }: {
   result: Comparison;
   chartType: "line" | "table";
+  compact?: boolean;
   onWindowChange?: (offset: number) => void;
 }) {
   const titleId = useId();
@@ -157,75 +159,77 @@ export function ComparisonChart({
         exakte Dezimalwerte. Lücken werden weder interpoliert noch durch Null
         ersetzt.
       </p>
-      <h3>Datentabelle</h3>
-      <div
-        className="table-scroll"
-        tabIndex={0}
-        aria-label="Datentabelle horizontal scrollen"
-      >
-        <table>
-          <caption>
-            Werte in {result.unit};{" "}
-            {result.mode === "index"
-              ? `berechnet (${result.basePeriod}=100)`
-              : "gemessen"}
-            . Originalstatus und Revision je Wert.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Periodenbeginn</th>
-              {result.series.map((s) => (
-                <th key={s.metadata.id} scope="col">
-                  {seriesLabel(s.metadata)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {result.periods
-              .slice(currentPage * 24, (currentPage + 1) * 24)
-              .map((p) => (
-                <tr key={p.periodStart}>
-                  <th scope="row">{displayDate(p.periodStart)}</th>
-                  {p.values.map((v, i) => (
-                    <td key={result.series[i]!.metadata.id}>
-                      <strong>{v.value ?? "—"}</strong>
-                      <small>
-                        {v.observation
-                          ? `${v.observation.status} · Revision ${v.observation.revisionNo} · ${v.observation.sourceVintage}`
-                          : "keine Beobachtung"}
-                      </small>
-                      {v.observation?.statusReason && (
-                        <small>{v.observation.statusReason}</small>
-                      )}
-                      {result.mode === "index" && v.observation && (
-                        <small>Original: {v.observation.value ?? "—"}</small>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
-      <nav aria-label="Tabellenblätter">
-        <button
-          disabled={currentPage === 0}
-          onClick={() => setPage(currentPage - 1)}
+      <details open={!compact || chartType === "table"}>
+        <summary>Datentabelle · exakte Werte und Revisionen</summary>
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          aria-label="Datentabelle horizontal scrollen"
         >
-          Vorheriges Blatt
-        </button>
-        <span>
-          Blatt {currentPage + 1} von {pageCount}
-        </span>
-        <button
-          disabled={currentPage + 1 >= pageCount}
-          onClick={() => setPage(currentPage + 1)}
-        >
-          Nächstes Blatt
-        </button>
-      </nav>
-      <details open className="methodology">
+          <table>
+            <caption>
+              Werte in {result.unit};{" "}
+              {result.mode === "index"
+                ? `berechnet (${result.basePeriod}=100)`
+                : "gemessen"}
+              . Originalstatus und Revision je Wert.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Periodenbeginn</th>
+                {result.series.map((s) => (
+                  <th key={s.metadata.id} scope="col">
+                    {seriesLabel(s.metadata)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {result.periods
+                .slice(currentPage * 24, (currentPage + 1) * 24)
+                .map((p) => (
+                  <tr key={p.periodStart}>
+                    <th scope="row">{displayDate(p.periodStart)}</th>
+                    {p.values.map((v, i) => (
+                      <td key={result.series[i]!.metadata.id}>
+                        <strong>{v.value ?? "—"}</strong>
+                        <small>
+                          {v.observation
+                            ? `${v.observation.status} · Revision ${v.observation.revisionNo} · ${v.observation.sourceVintage}`
+                            : "keine Beobachtung"}
+                        </small>
+                        {v.observation?.statusReason && (
+                          <small>{v.observation.statusReason}</small>
+                        )}
+                        {result.mode === "index" && v.observation && (
+                          <small>Original: {v.observation.value ?? "—"}</small>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        <nav aria-label="Tabellenblätter">
+          <button
+            disabled={currentPage === 0}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            Vorheriges Blatt
+          </button>
+          <span>
+            Blatt {currentPage + 1} von {pageCount}
+          </span>
+          <button
+            disabled={currentPage + 1 >= pageCount}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            Nächstes Blatt
+          </button>
+        </nav>
+      </details>
+      <details open={!compact} className="methodology">
         <summary>Definitionen, Quellen und Vergleichsregeln</summary>
         <p>
           Datenstand (DB-Aufnahmezeit, UTC): {result.snapshotAt}. Eine

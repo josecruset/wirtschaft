@@ -639,3 +639,41 @@ footer {
 .analysis-result .source-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
 }
+
+/* Public landing controls must override the explorer's full-width primary action. */
+.public-portal .intro {
+  padding: 16px 0 12px;
+}
+.public-portal .intro h1 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  margin: 8px 0 12px;
+}
+.public-portal .masthead {
+  padding-bottom: 18px;
+}
+.public-portal .dashboard-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.public-portal .dashboard-tabs button {
+  width: auto;
+  padding: 10px 14px;
+  margin: 0;
+}
+.public-portal .public-controls {
+  padding: 16px;
+  gap: 24px;
+}
+.public-portal .public-controls label {
+  flex-direction: row;
+}
+.public-portal .public-controls .filters label {
+  flex-direction: column;
+}
+.public-portal .catalog-stats {
+  margin-bottom: 16px;
+}
+.public-portal .catalog-stats > div {
+  padding: 12px 20px;
+}

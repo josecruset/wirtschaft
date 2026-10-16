@@ -128,7 +128,7 @@ function MetricChart({
       {data.isFetching && <p role="status">Amtliche Werte werden geladen …</p>}
       {data.error && <p role="alert">{data.error.message}</p>}
       {data.data && !data.isFetching && (
-        <ComparisonChart result={data.data} chartType="line" />
+        <ComparisonChart result={data.data} chartType="line" compact />
       )}
     </section>
   );
@@ -140,9 +140,16 @@ export function PublicPortal() {
     staleTime: 300000,
   });
   const series = catalog.data ?? [];
-  const [dashboard, setDashboard] = useState("growth"),
+  const initialDashboard =
+    examples.find(
+      (e) =>
+        e.id === new URLSearchParams(window.location.search).get("dashboard"),
+    )?.id ?? "growth";
+  const [dashboard, setDashboard] = useState(initialDashboard),
     [custom, setCustom] = useState<string | null>(null);
-  const [countries, setCountries] = useState(["DE", "ES"]);
+  const [countries, setCountries] = useState(
+    initialDashboard === "labour" ? ["DE", "ES", "US"] : ["DE", "ES"],
+  );
   const [from, setFrom] = useState("2016-01-01"),
     [to, setTo] = useState("2026-01-01");
   const [q, setQ] = useState(""),
@@ -204,6 +211,10 @@ export function PublicPortal() {
             aria-pressed={!custom && dashboard === e.id}
             onClick={() => {
               setDashboard(e.id);
+              window.history.replaceState(null, "", `/?dashboard=${e.id}`);
+              setCountries(
+                e.id === "labour" ? ["DE", "ES", "US"] : ["DE", "ES"],
+              );
               setCustom(null);
               setFrom("2016-01-01");
               setTo("2026-01-01");

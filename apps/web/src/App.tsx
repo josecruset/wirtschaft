@@ -68,7 +68,8 @@ export function App() {
   const [client] = useState(createClient);
   return (
     <QueryClientProvider client={client}>
-      {window.location.pathname === "/" && !window.location.hash ? (
+      {window.location.pathname === "/" &&
+      !/^#(?:verify|reset)=/.test(window.location.hash) ? (
         <PublicPortal />
       ) : window.location.pathname === "/pilot" ? (
         <PilotDashboard />
