@@ -6,7 +6,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+beforeEach(() => window.history.replaceState({}, "", "/explorer"));
 import { App } from "./App";
 import { fixtureComparison, fixtureSeries, indicator } from "./test-fixtures";
 vi.mock("echarts/core", () => ({
@@ -16,6 +17,7 @@ vi.mock("echarts/core", () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState({}, "", "/");
 });
 function mockApi({ empty = false, status = 200 } = {}) {
   const fn = vi.fn(async (path: string, options?: RequestInit) => {

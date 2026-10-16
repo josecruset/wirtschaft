@@ -3,7 +3,7 @@ test.use({ trace: "off", screenshot: "off", video: "off" });
 test("synthetic cross-domain scatter, lag, dual axes, normalized overlay and explicit frequency rules on desktop/mobile", async ({
   page,
 }, info) => {
-  await page.goto("/");
+  await page.goto("/explorer");
   await page.getByRole("checkbox", { name: /Synthetic births/ }).check();
   await page.getByRole("checkbox", { name: /Synthetic theft/ }).check();
   await page.getByLabel("Arbeitsweise").selectOption("analysis");
@@ -88,7 +88,7 @@ test("owned formula version participates in a saved cross-domain dashboard and s
   page,
 }, info) => {
   test.setTimeout(90000);
-  await page.goto("/");
+  await page.goto("/explorer");
   await page
     .getByText("Konto · Anmelden oder registrieren", { exact: true })
     .click();

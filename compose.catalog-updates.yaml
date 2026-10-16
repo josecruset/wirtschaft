@@ -1,0 +1,11 @@
+# Explicit opt-in after per-family operator publication. Never opens a host port.
+services:
+  worker:
+    environment:
+      CATALOG_UPDATES: reviewed
+      CATALOG_IMPORT_URL_FILE: /run/secrets/importer_url
+    secrets: [worker_url, importer_url]
+    networks: [backend, catalog_egress]
+    stop_grace_period: 240s
+networks:
+  catalog_egress: {}

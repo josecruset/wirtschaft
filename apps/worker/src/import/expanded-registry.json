@@ -1,0 +1,1230 @@
+[
+  {
+    "id": "NY.GDP.MKTP.KD",
+    "provider": "WB",
+    "name": "Reales Bruttoinlandsprodukt",
+    "category": "Wirtschaftsleistung",
+    "unit": "USD (konstant 2015)",
+    "definition": "GDP (constant 2015 US$). Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.\nOriginal sources: Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2015,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "24063a666f0c5a4fa354db816e3ebe51cdaf767b598afd1400c7e06f09fe41fa",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2015 US$"
+    }
+  },
+  {
+    "id": "NY.GDP.MKTP.KD.ZG",
+    "provider": "WB",
+    "name": "Reales BIP-Wachstum",
+    "category": "Wirtschaftsleistung",
+    "unit": "% gegenüber Vorjahr",
+    "definition": "GDP growth (annual %). Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. This indicator denotes the percentage change over each previous year of the constant price (base year 2015) series in United States dollars.\nOriginal sources: Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "7e9545383367709c3bc0a41856bf48c9da90982478b3de9e974b00ca55ac25ca",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NY.GDP.PCAP.KD",
+    "provider": "WB",
+    "name": "Reales BIP je Einwohner",
+    "category": "Wirtschaftsleistung",
+    "unit": "USD je Person (konstant 2015)",
+    "definition": "GDP per capita (constant 2015 US$). Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. The core indicator has been divided by the general population to achieve a per capita estimate.This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.\nOriginal sources: Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2015,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "0a23aae65ae6283596b020484657443f6d4ebc7225a8137624f3f61d6c322b42",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2015 US$"
+    }
+  },
+  {
+    "id": "NE.CON.PRVT.KD",
+    "provider": "WB",
+    "name": "Privater Konsum, real",
+    "category": "Wirtschaftsleistung",
+    "unit": "USD (konstant 2015)",
+    "definition": "Households and NPISHs Final consumption expenditure (constant 2015 US$). This field includes expenditure on goods and services by the Household and NPISH sector for the direct satisfaction of human needs or wants, whether individual or collective. This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.\nOriginal sources: Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2015,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "c7d2060d1ba644f3184c0d433f4093cfcced2e053fa5a281f5851b6749be3d2c",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2015 US$"
+    }
+  },
+  {
+    "id": "NE.GDI.FTOT.ZS",
+    "provider": "WB",
+    "name": "Bruttoanlageinvestitionen",
+    "category": "Wirtschaftsleistung",
+    "unit": "% des BIP",
+    "definition": "Gross fixed capital formation (% of GDP). Gross fixed capital formation includes acquisitions less disposals of fixed assets during the accounting period, including certain specified expenditures on services that add to the value of non-produced assets. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "e5adbce1efb36537ab379a8e162b8d3f582c1f8dd59e765184ac4e86d9ff0247",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NE.EXP.GNFS.ZS",
+    "provider": "WB",
+    "name": "Exporte von Waren und Dienstleistungen",
+    "category": "Wirtschaftsleistung",
+    "unit": "% des BIP",
+    "definition": "Exports of goods and services (% of GDP). Exports of goods includes changes in the economic ownership of goods from residents of the compiling economy to non-residents, irrespective of physical movement of goods across national borders. Exports of services includes services provided by residents to non-residents. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "b844c41aa76e78e295e701c9e73272afc29abdd3be673bf7dcff948e01576c39",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NE.IMP.GNFS.ZS",
+    "provider": "WB",
+    "name": "Importe von Waren und Dienstleistungen",
+    "category": "Wirtschaftsleistung",
+    "unit": "% des BIP",
+    "definition": "Imports of goods and services (% of GDP). Imports of goods includes change in the economic ownership of goods from non-residents to\n\n\n\n\nresidents of the compiling economy, irrespective of physical movement of goods across national borders. Imports of services includes services provided by non-residents to residents. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "0dd950659af0b697327794c03c1156f2636a919fe94dadf32c335109d353df82",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NV.IND.MANF.ZS",
+    "provider": "WB",
+    "name": "Wertschöpfung im verarbeitenden Gewerbe",
+    "category": "Wirtschaftsleistung",
+    "unit": "% des BIP",
+    "definition": "Manufacturing, value added (% of GDP). Manufacturing includes industries classified in ISIC (Rev. 3) major division C and is defined as the physical or chemical transformation of materials or components into new products. Value added is the contribution to the economy by a producer or an industry or an institutional sector, which is estimated by the total value of output produced and deducting the total value of intermediate consumption of goods and services used to produce that output. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "ce2efd7586349f40d3e8ade5874d516fab77822c11ae1e14eba65ff2dcb18cfd",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "FP.CPI.TOTL.ZG",
+    "provider": "WB",
+    "name": "Verbraucherpreisinflation",
+    "category": "Preise",
+    "unit": "% gegenüber Vorjahr",
+    "definition": "Inflation, consumer prices (annual %). Inflation as measured by the consumer price index reflects the annual percentage change in the cost to the average consumer of acquiring a basket of goods and services that may be fixed or changed at specified intervals, such as yearly.\nOriginal sources: International Financial Statistics database, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "4a2443508fb74013180fbbdd2458b71d651911502ca07ae41477fb57be408bd1",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NY.GDP.DEFL.KD.ZG",
+    "provider": "WB",
+    "name": "BIP-Deflator, Veränderung",
+    "category": "Preise",
+    "unit": "% gegenüber Vorjahr",
+    "definition": "Inflation, GDP deflator (annual %). Inflation as measured by the annual growth rate of the GDP implicit deflator shows the rate of price change in the economy as a whole. The GDP implicit deflator is the ratio of GDP in current local currency to GDP in constant local currency.\nOriginal sources: Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "63f754a8810aa0d0febbd6dc0448a74834e0cbacffae5009a24a12e507d03c1f",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "SL.UEM.TOTL.ZS",
+    "provider": "WB",
+    "name": "Arbeitslosenquote, ILO-Modellschätzung",
+    "category": "Arbeitsmarkt",
+    "unit": "% der Erwerbsbevölkerung",
+    "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate). Unemployment refers to the share of the labor force that is without work but available for and seeking employment.\nOriginal sources: ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "61d914b046503893509abb3b2e73248a56704dc73b4a807c7491ac414b7dbede",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of total labor force"
+    }
+  },
+  {
+    "id": "SL.UEM.1524.ZS",
+    "provider": "WB",
+    "name": "Jugendarbeitslosigkeit, ILO-Modellschätzung",
+    "category": "Arbeitsmarkt",
+    "unit": "% der Erwerbsbevölkerung 15–24",
+    "definition": "Unemployment, youth total (% of total labor force ages 15-24) (modeled ILO estimate). Youth unemployment refers to the share of the labor force ages 15-24 without work but available for and seeking employment.\nOriginal sources: ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "1af8ab4296a98cd5a16d7c2927acaa72a35f83b502837aa1f5b2e3f48adf6807",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of total labor force ages 15-24"
+    }
+  },
+  {
+    "id": "SL.EMP.TOTL.SP.ZS",
+    "provider": "WB",
+    "name": "Beschäftigungsquote ab 15, ILO-Modellschätzung",
+    "category": "Arbeitsmarkt",
+    "unit": "% der Bevölkerung ab 15",
+    "definition": "Employment to population ratio, 15+, total (%) (modeled ILO estimate). Employment to population ratio is the proportion of a country's population that is employed.\nOriginal sources: ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "e71f2e09ea069f8764a3d34267e5a786c02601ab3efe33bedced020dfeea93ab",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of total population ages 15+"
+    }
+  },
+  {
+    "id": "SL.TLF.CACT.ZS",
+    "provider": "WB",
+    "name": "Erwerbsquote ab 15, ILO-Modellschätzung",
+    "category": "Arbeitsmarkt",
+    "unit": "% der Bevölkerung ab 15",
+    "definition": "Labor force participation rate, total (% of total population ages 15+) (modeled ILO estimate). Labor force participation rate is the proportion of the population ages 15 and older that is economically active: all people who supply labor for the production of goods and services during a specified period.\nOriginal sources: ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "032d31e3a80a3854fb26cc59abcd31f30965d4653639db074ad9af57a1e4edbd",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of total population ages 15+"
+    }
+  },
+  {
+    "id": "SL.TLF.TOTL.IN",
+    "provider": "WB",
+    "name": "Erwerbsbevölkerung",
+    "category": "Arbeitsmarkt",
+    "unit": "Personen",
+    "definition": "Labor force, total. Labor force comprises people ages 15 and older who supply labor for the production of goods and services during a specified period. It includes people who are currently employed and people who are unemployed but seeking work as well as first-time job-seekers. Not everyone who works is included, however. Unpaid workers, family workers, and students are often omitted, and some countries do not count members of the armed forces. Labor force size tends to vary during the year as seasonal workers enter and leave.\nOriginal sources: International Labour Organization (ILO), type: estimates based on external database;\nUnited Nations (UN), publisher: UN Population Division;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "a98525c076c8bef485faf05302814d6a8318b7838d50ea1c46534be1dcc587c5",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Persons"
+    }
+  },
+  {
+    "id": "SL.GDP.PCAP.EM.KD",
+    "provider": "WB",
+    "name": "BIP je Erwerbstätigen, kaufkraftbereinigt",
+    "category": "Arbeitsmarkt",
+    "unit": "Internationale Dollar (konstant 2021)",
+    "definition": "GDP per person employed (constant 2021 PPP $). GDP per person employed is gross domestic product (GDP) divided by total employment in the economy. Purchasing power parity (PPP) GDP is GDP converted to 2021 constant international dollars using PPP rates. An international dollar has the same purchasing power over GDP that a U.S. dollar has in the United States.\nOriginal sources: Staff estimates, World Bank (WB), note: Estimates are based on employment, population, GDP, and PPP data obtained from International Labour Organization, United Nations Population Division, Eurostat, OECD, and World Bank., type: estimates based on external database;\nInternational Labour Organization (ILO);\nUnited Nations (UN), publisher: UN Population Division;\nEurostat (ESTAT);\nOrganisation for Economic Co-operation and Development (OECD);\nWorld Development Indicators database, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2021,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "d78aeff05f83e4916cd95acb414a831778d7aa5e143d0e9a4afd3b0b6ac29285",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2021 PPP $"
+    }
+  },
+  {
+    "id": "SL.TLF.PART.ZS",
+    "provider": "WB",
+    "name": "Teilzeitbeschäftigungsquote",
+    "category": "Arbeitsmarkt",
+    "unit": "%",
+    "definition": "Part time employment, total (% of total employment). Part-time employment rate represents the percentage of employment that is part time. Part time employment in this series is based on a common definition of less than 35 actual weekly hours worked.\nOriginal sources: Wages and Working Time Statistics database (COND), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: September 28, 2026",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA"],
+    "metadataHash": "e53114f315d4ae5165384f54d763aae36f65f4e686f1050e7f95773227bf7b3a",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of total employment"
+    }
+  },
+  {
+    "id": "SI.POV.GINI",
+    "provider": "WB",
+    "name": "Gini-Index der Einkommensverteilung",
+    "category": "Einkommen und Lebensstandard",
+    "unit": "Index (0–100)",
+    "definition": "Gini index. Gini index measures the extent to which the distribution of income (or, in some cases, consumption expenditure) among individuals or households within an economy deviates from a perfectly equal distribution. A Lorenz curve plots the cumulative percentages of total income received against the cumulative number of recipients, starting with the poorest individual or household. The Gini index measures the area between the Lorenz curve and a hypothetical line of absolute equality, expressed as a percentage of the maximum area under the line. Thus a Gini index of 0 represents perfect equality, while an index of 100 implies perfect inequality.\nOriginal sources: World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "d313b9da77e62b4eeb2ab055ac8f743084aad5b5b362ecec2ba06446d406cf3d",
+    "semantics": "index",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "SI.DST.10TH.10",
+    "provider": "WB",
+    "name": "Einkommensanteil der reichsten 10 %",
+    "category": "Einkommen und Lebensstandard",
+    "unit": "%",
+    "definition": "Income share held by highest 10%. Percentage share of income or consumption is the share that accrues to subgroups of population indicated by deciles or quintiles.\nOriginal sources: World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "315722f366301e1de36eb4663adc3fc3dd764542820fe596532ad49d0a491e56",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "SI.DST.FRST.20",
+    "provider": "WB",
+    "name": "Einkommensanteil der ärmsten 20 %",
+    "category": "Einkommen und Lebensstandard",
+    "unit": "%",
+    "definition": "Income share held by lowest 20%. Percentage share of income or consumption is the share that accrues to subgroups of population indicated by deciles or quintiles. Percentage shares by quintile may not sum to 100 because of rounding.\nOriginal sources: World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "240347d52842a023b2055de2678a9ec33beecbdc2c8b2b5e2557739ded44de85",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "NY.ADJ.NNTY.PC.KD",
+    "provider": "WB",
+    "name": "Bereinigtes Nettonationaleinkommen je Einwohner",
+    "category": "Einkommen und Lebensstandard",
+    "unit": "USD je Person (konstant 2015)",
+    "definition": "Adjusted net national income per capita (constant 2015 US$). Adjusted net national income is GNI minus consumption of fixed capital and natural resources depletion. The core indicator has been divided by the general population to achieve a per capita estimate. This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015.  This indicator is expressed in United States dollars.\nOriginal sources: Staff estimates, World Bank (WB);\nThe Changing Wealth of Nations: Measuring Sustainable Development in the New Millennium, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2015,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "e86e1903c7cb9ec500839e805342ba421854c464255dd67c0366cc919c544ef3",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2015 US$"
+    }
+  },
+  {
+    "id": "NE.CON.PRVT.PC.KD",
+    "provider": "WB",
+    "name": "Privater Konsum je Einwohner, real",
+    "category": "Einkommen und Lebensstandard",
+    "unit": "USD je Person (konstant 2015)",
+    "definition": "Households and NPISHs Final consumption expenditure per capita (constant 2015 US$). This field includes expenditure on goods and services by the Household and NPISH sector for the direct satisfaction of human needs or wants, whether individual or collective. The core indicator has been divided by the general population to achieve a per capita estimate.This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.\nOriginal sources: Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": 2015,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "29fcf44e6a04f7aa9380fa2ccdeeda1292bf177155fed5431a456df68956dc72",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "constant 2015 US$"
+    }
+  },
+  {
+    "id": "GC.DOD.TOTL.GD.ZS",
+    "provider": "WB",
+    "name": "Bruttoschulden der Zentralregierung",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "definition": "Central government debt, total (% of GDP). Debt is the entire stock of direct government fixed-term contractual obligations to others outstanding on a particular date. It includes domestic and foreign liabilities such as currency and money deposits, securities other than shares, and loans. It is the gross amount of government liabilities reduced by the amount of equity and financial derivatives held by the government. Because debt is a stock rather than a flow, it is measured as of a given date, usually the last day of the fiscal year. Central government is the part of general government that includes all administrative departments of the national executive, legislative, and judicial functions, other central agencies and those non-market producers controlled by the central government, whose competence extends normally over the whole economic territory. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Government Finance Statistics Yearbook and data files, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["ES", "US", "GB", "CA"],
+    "metadataHash": "a7520791f6ae01b880ed0e61f58e40456e29c011d41b8a025e34110249d73029",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "GC.XPN.TOTL.GD.ZS",
+    "provider": "WB",
+    "name": "Aufwendungen der Zentralregierung",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "definition": "Expense (% of GDP). Expense is a decrease in net worth resulting from a transaction. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Government Finance Statistics Yearbook and data files, International Monetary Fund (IMF);\nWorld Development Indicators, World Bank (WB);\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "5b67f7ae5f7a962bf4012af2a7d04847d26058d8d45de4ddac98c37718365088",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "GC.REV.XGRT.GD.ZS",
+    "provider": "WB",
+    "name": "Einnahmen der Zentralregierung ohne Zuschüsse",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "definition": "Revenue, excluding grants (% of GDP). Revenue is an increase in net worth resulting from a transaction. Grants are excluded from this figure. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Government Finance Statistics Yearbook and data files, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA"],
+    "metadataHash": "d65439efbdb5e7ad570921f73e78538db80db40c9392428823450a09b3939a6d",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "GC.TAX.TOTL.GD.ZS",
+    "provider": "WB",
+    "name": "Steuereinnahmen der Zentralregierung",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "definition": "Tax revenue (% of GDP). Taxes are compulsory, unrequited payments, in cash or in kind, made by institutional\n\n\n\n\nunits to government units. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: Government Finance Statistics Yearbook and data files, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA"],
+    "metadataHash": "06f94b784208ff3aff1ea5e5f5cbda04b772968cd09fbe86df99a3d4d18b3a71",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "GC.XPN.INTP.RV.ZS",
+    "provider": "WB",
+    "name": "Zinszahlungen der Zentralregierung",
+    "category": "Staatsfinanzen",
+    "unit": "% der Einnahmen",
+    "definition": "Interest payments (% of revenue). Interest payments include interest payments on government debt (including long-term bonds, long-term loans, and other debt instruments) to domestic and foreign residents. This indicator is expressed as a percentage of revenue which includes all transactions that add to the amount of economic value of a unit or sector.\nOriginal sources: Government Finance Statistics Yearbook and data files, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA"],
+    "metadataHash": "3e2a8a1429b739459e83a3e2c9246302b05667840360a049be98f336ecc1a958",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "FS.AST.PRVT.GD.ZS",
+    "provider": "WB",
+    "name": "Inländische Kredite an den Privatsektor",
+    "category": "Geld und Finanzierung",
+    "unit": "% des BIP",
+    "definition": "Domestic credit to private sector (% of GDP). Domestic credit to private sector refers to financial resources provided to the private sector by financial corporations, such as through loans, purchases of nonequity securities, and trade credits and other accounts receivable, that establish a claim for repayment. For some countries these claims include credit to public enterprises. The financial corporations include monetary authorities and deposit money banks, as well as other financial corporations where data are available (including corporations that do not accept transferable deposits but do incur such liabilities as time and savings deposits). Examples of other financial corporations are finance and leasing companies, money lenders, insurance corporations, pension funds, and foreign exchange companies. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: International Financial Statistics database, International Monetary Fund (IMF);\nWorld Development Indicators Database, World Bank (WB);\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "JP"],
+    "metadataHash": "3372e30fb3c757614415b62487296e2ee04a7c66162c000289e58855c295f29c",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "FM.LBL.BMNY.GD.ZS",
+    "provider": "WB",
+    "name": "Breite Geldmenge",
+    "category": "Geld und Finanzierung",
+    "unit": "% des BIP",
+    "definition": "Broad money (% of GDP). Broad money is the sum of all liquid financial instruments held by money-holding sectors that are widely accepted in an economy as a medium of exchange, plus those that can be converted into a medium of exchange at short notice at, or close to, their full nominal value. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.\nOriginal sources: International Financial Statistics database, International Monetary Fund (IMF);\nWorld Development Indicators Database, World Bank (WB);\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["US", "PL", "GB", "JP"],
+    "metadataHash": "9857504c66a0b1cff2cd87217e03a8b2ea614e62f85eaa7303557688803eb21d",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "FR.INR.LEND",
+    "provider": "WB",
+    "name": "Kreditzins",
+    "category": "Geld und Finanzierung",
+    "unit": "% pro Jahr",
+    "definition": "Lending interest rate (%). Lending rate is the bank rate that usually meets the short- and medium-term financing needs of the private sector. This rate is normally differentiated according to creditworthiness of borrowers and objectives of financing. The terms and conditions attached to these rates differ by country, however, limiting their comparability.\nOriginal sources: International Financial Statistics database, International Monetary Fund (IMF)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["US", "IT", "NL", "GB", "CA", "JP"],
+    "metadataHash": "05e9fce59a1ba03e051a719ec6233e471d44ff2a6537a82295d13f8f46278614",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "%"
+    }
+  },
+  {
+    "id": "SP.POP.TOTL",
+    "provider": "WB",
+    "name": "Bevölkerung, Jahresmitte",
+    "category": "Bevölkerung",
+    "unit": "Personen",
+    "definition": "Population, total. Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.\nOriginal sources: World Population Prospects, United Nations (UN), uri: https://population.un.org/wpp/, publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs), uri: https://unstats.un.org/home/nso_sites/, publisher: National Statistical Offices;\nEurostat: Demographic Statistics, Eurostat (ESTAT), uri: https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly, publisher: Eurostat;\nPopulation and Vital Statistics Report (various years), United Nations (UN), uri: https://unstats.un.org, publisher: UN Statistics Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "c595eea0e1b5fa54f674a5d70e4f7e1d2431c5105f162bf51e7ff97762ef39fb",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Unit"
+    }
+  },
+  {
+    "id": "SP.POP.GROW",
+    "provider": "WB",
+    "name": "Bevölkerungswachstum",
+    "category": "Bevölkerung",
+    "unit": "% pro Jahr",
+    "definition": "Population growth (annual %). Annual population growth rate for year t is the exponential rate of growth of midyear population from year t-1 to t, expressed as a percentage. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship.\nOriginal sources: World Population Prospects, United Nations (UN), note: Derived from total population, publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs), note: Derived from total population;\nDemographic Statistics, Eurostat (ESTAT), note: Derived from total population;\nPopulation and Vital Statistics Report (various years), United Nations (UN), note: Derived from total population, publisher: UN Statistical Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "525f22935eab1fa9d91941b74f835baf4803bf8ba1eb69b23d8b59268b76ea5b",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Percentage"
+    }
+  },
+  {
+    "id": "SP.DYN.TFRT.IN",
+    "provider": "WB",
+    "name": "Zusammengefasste Geburtenziffer",
+    "category": "Bevölkerung",
+    "unit": "Kinder je Frau",
+    "definition": "Fertility rate, total (births per woman). Total fertility rate represents the number of children that would be born to a woman if she were to live to the end of her childbearing years and bear children in accordance with age-specific fertility rates of the specified year.\nOriginal sources: World Population Prospects, United Nations (UN), publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs);\nDemographic Statistics, Eurostat (ESTAT)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "086824fff5bb3d86f4e3bb6087f10d85af3780c2e4c4e6fde9e223b5a59d15f3",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Births per woman"
+    }
+  },
+  {
+    "id": "SP.DYN.CBRT.IN",
+    "provider": "WB",
+    "name": "Rohe Geburtenziffer",
+    "category": "Bevölkerung",
+    "unit": "Geburten je 1.000 Personen",
+    "definition": "Birth rate, crude (per 1,000 people). Crude birth rate indicates the number of live births occurring during the year, per 1,000 population estimated at midyear. Subtracting the crude death rate from the crude birth rate provides the rate of natural increase, which is equal to the rate of population change in the absence of migration.\nOriginal sources: World Population Prospects, United Nations (UN), publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs);\nDemographic Statistics, Eurostat (ESTAT);\nPopulation and Vital Statistics Report (various years), United Nations (UN), publisher: UN Statistical Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "19d3b11c467163efea540f38f187e48c7750abd0a6d8999e2593da24211e416a",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Per 1000 people"
+    }
+  },
+  {
+    "id": "SP.DYN.CDRT.IN",
+    "provider": "WB",
+    "name": "Rohe Sterbeziffer",
+    "category": "Bevölkerung",
+    "unit": "Sterbefälle je 1.000 Personen",
+    "definition": "Death rate, crude (per 1,000 people). Crude death rate indicates the number of deaths occurring during the year, per 1,000 population estimated at midyear. Subtracting the crude death rate from the crude birth rate provides the rate of natural increase, which is equal to the rate of population change in the absence of migration.\nOriginal sources: World Population Prospects, United Nations (UN), publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs);\nDemographic Statistics, Eurostat (ESTAT);\nPopulation and Vital Statistics Report (various years), United Nations (UN), publisher: UN Statistical Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "15ab5013ac58906d5d7654fecb4ddae8c03fbb7f762f8d2a311f123685009fbf",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Per 1000 people"
+    }
+  },
+  {
+    "id": "SM.POP.NETM",
+    "provider": "WB",
+    "name": "Nettomigration",
+    "category": "Bevölkerung",
+    "unit": "Personen",
+    "definition": "Net migration. Net migration is the net total of migrants during the period, that is, the number of immigrants minus the number of emigrants, including both citizens and noncitizens.\nOriginal sources: World Population Prospects, United Nations (UN), publisher: UN Population Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "df1b73739d09342052893768f1e76a762f5c79115c998a4e5371aaa160fe4588",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Unit"
+    }
+  },
+  {
+    "id": "SP.POP.65UP.TO.ZS",
+    "provider": "WB",
+    "name": "Bevölkerungsanteil ab 65 Jahren",
+    "category": "Bevölkerung",
+    "unit": "%",
+    "definition": "Population ages 65 and above (% of total population). Population ages 65 and above as a percentage of the total population. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship.\nOriginal sources: World Population Prospects, United Nations (UN), publisher: UN Population Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "4200b85fbd310d5e269a2bdcc16e79013f9045194032431e7715e8b43a0a5087",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Percentage"
+    }
+  },
+  {
+    "id": "SP.URB.TOTL.IN.ZS",
+    "provider": "WB",
+    "name": "Anteil der städtischen Bevölkerung",
+    "category": "Wohnen",
+    "unit": "%",
+    "definition": "Urban population (% of total population). Urban population refers to people living in urban areas as defined by national statistical offices. The data are collected and smoothed by United Nations Population Division.\nOriginal sources: World Urbanization Prospects, United Nations (UN), uri: https://population.un.org/wup/, note: United Nations Population Division's World Urbanization Prospects, National definitions, publisher: UN Population Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "0a33881d075a94d161ede8bbc11bb6c16234f9d2cad88887b0de7d8ec09d28c4",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Percentage"
+    }
+  },
+  {
+    "id": "EN.POP.DNST",
+    "provider": "WB",
+    "name": "Bevölkerungsdichte",
+    "category": "Wohnen",
+    "unit": "Personen je km² Landfläche",
+    "definition": "Population density (people per sq. km of land area). Population density is midyear population divided by land area in square kilometers. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship--except for refugees not permanently settled in the country of asylum, who are generally considered part of the population of their country of origin. Land area is a country's total area, excluding area under inland water bodies, national claims to continental shelf, and exclusive economic zones. In most cases the definition of inland water bodies includes major rivers and lakes.\nOriginal sources: FAO population estimates, Food and Agriculture Organization of the United Nations (FAO), publisher: Food and Agriculture Organization of the United Nations (FAO);\nWorld Bank population estimates, World Bank (WB), publisher: World Bank (WB)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "a6b2c9974f99c2070ef3d4278c60fe4bce7e5ea695a2ae948520c28276d04c67",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "people per square kilometer of land area"
+    }
+  },
+  {
+    "id": "SE.TER.ENRR",
+    "provider": "WB",
+    "name": "Bruttoeinschulungsquote im Tertiärbereich",
+    "category": "Bildung und Gesundheit",
+    "unit": "%",
+    "definition": "School enrollment, tertiary (% gross). Gross enrollment ratio is the ratio of total enrollment, regardless of age, to the population of the age group that officially corresponds to the level of education shown. Tertiary education, whether or not to an advanced research qualification, normally requires, as a minimum condition of admission, the successful completion of education at the secondary level.\nOriginal sources: Data API, UN Educational, Scientific and Cultural Organization (UNESCO), uri: https://databrowser.uis.unesco.org/resources, note: The data are obtained through the UIS API.  Detailed documentation is available at: https://api.uis.unesco.org/api/public/documentation/, publisher: UNESCO Institute for Statistics (UIS), type: Bulk file (csv), date accessed: 2026-03-19, date published: 2026-02",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "a539bafdc91aedcbfdf19b14d0a8a3af9c199b218b3e051a221bb3aecbe8ceb1",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of population in the 5-year age group immediately following upper secondary education"
+    }
+  },
+  {
+    "id": "SE.XPD.TOTL.GD.ZS",
+    "provider": "WB",
+    "name": "Öffentliche Bildungsausgaben",
+    "category": "Bildung und Gesundheit",
+    "unit": "% des BIP",
+    "definition": "Government expenditure on education, total (% of GDP). General government expenditure on education (current, capital, and transfers) is expressed as a percentage of GDP. It includes expenditure funded by transfers from international sources to government. General government usually refers to local, regional and central governments.\nOriginal sources: Data API, UN Educational, Scientific and Cultural Organization (UNESCO), uri: https://databrowser.uis.unesco.org/resources, note: The data are obtained through the UIS API.  Detailed documentation is available at: https://api.uis.unesco.org/api/public/documentation/, publisher: UNESCO Institute for Statistics (UIS), date accessed: 2026-03-19, date published: 2026-02",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "01368f3d17e983cf462541535c6de35e0bb4847414c4535bbb88e8584bdfe27f",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% of GDP"
+    }
+  },
+  {
+    "id": "SH.XPD.CHEX.GD.ZS",
+    "provider": "WB",
+    "name": "Laufende Gesundheitsausgaben",
+    "category": "Bildung und Gesundheit",
+    "unit": "% des BIP",
+    "definition": "Current health expenditure (% of GDP). Level of current health expenditure expressed as a percentage of GDP.  Estimates of current health expenditures include healthcare goods and services consumed during each year. This indicator does not include capital health expenditures such as buildings, machinery, IT and stocks of vaccines for emergency or outbreaks.\nOriginal sources: Global Health Expenditure Database, updated December 12th, 2025, World Health Organization (WHO), uri: https://apps.who.int/nha/database",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "bbc5279ebbcb5e791be16798a4905d30ef792c0f5d20bffbc1e42daa9b01438e",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Percentage"
+    }
+  },
+  {
+    "id": "SH.XPD.CHEX.PC.CD",
+    "provider": "WB",
+    "name": "Gesundheitsausgaben je Einwohner",
+    "category": "Bildung und Gesundheit",
+    "unit": "USD je Person (laufend)",
+    "definition": "Current health expenditure per capita (current US$). Current expenditures on health per capita in current US dollars. Estimates of current health expenditures include healthcare goods and services consumed during each year.\nOriginal sources: Global Health Expenditure Database, updated December 12th, 2025, World Health Organization (WHO), uri: http://apps.who.int/nha/database",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "cb155564923216829a9bfd7dee2a8f3bd4e5cc114a12c4545b83c1469a88a1b9",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Current US$"
+    }
+  },
+  {
+    "id": "SP.DYN.LE00.IN",
+    "provider": "WB",
+    "name": "Lebenserwartung bei Geburt",
+    "category": "Bildung und Gesundheit",
+    "unit": "Jahre",
+    "definition": "Life expectancy at birth, total (years). Life expectancy at birth indicates the number of years a newborn infant would live if prevailing patterns of mortality at the time of its birth were to stay the same throughout its life.\nOriginal sources: World Population Prospects, United Nations (UN), uri: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs), note: Derived from male and female life expectancy at birth from sources such as statistical databases and publications from national statistical offices.;\nDemographic Statistics, Eurostat (ESTAT), note: Derived from male and female life expectancy at birth from sources such as Eurostat: Demographic Statistics.",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "14f6dea1eae27f9ec70f7223659639582ae79ce57965442c65b1d8ea73be8c54",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Years"
+    }
+  },
+  {
+    "id": "SP.DYN.IMRT.IN",
+    "provider": "WB",
+    "name": "Säuglingssterblichkeit",
+    "category": "Bildung und Gesundheit",
+    "unit": "Todesfälle je 1.000 Lebendgeburten",
+    "definition": "Mortality rate, infant (per 1,000 live births). Infant mortality rate is the number of infants dying before reaching one year of age, per 1,000 live births in a given year.\nOriginal sources: UN Inter-agency Group for Child Mortality Estimation, UN Children's Fund (UNICEF), uri: www.childmortality.org;\nWorld Health Organization (WHO), uri: www.childmortality.org, note: UN Inter-agency Group for Child Mortality Estimation;\nWorld Bank (WB), uri: www.childmortality.org, note: UN Inter-agency Group for Child Mortality Estimation;\nUnited Nations (UN), uri: www.childmortality.org, note: UN Inter-agency Group for Child Mortality Estimation, publisher: UN Population Division",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "1617a85a600b2c1927dfb002421f9748e180341a0fab8e77c55fe34e2b0def58",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Per 1000 live births"
+    }
+  },
+  {
+    "id": "SH.MED.BEDS.ZS",
+    "provider": "WB",
+    "name": "Krankenhausbetten",
+    "category": "Bildung und Gesundheit",
+    "unit": "Betten je 1.000 Personen",
+    "definition": "Hospital beds (per 1,000 people). Hospital beds include inpatient beds available in public, private, general, and specialized hospitals and rehabilitation centers. In most cases beds for both acute and chronic care are included.\nOriginal sources: WHO data, supplemented by country data, World Health Organization (WHO)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "bc2b804ff1b7b89a86428d61c8b39c762d89722094b06679dffd5afa9706d453",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Per 1000 people"
+    }
+  },
+  {
+    "id": "SH.MED.PHYS.ZS",
+    "provider": "WB",
+    "name": "Ärztedichte",
+    "category": "Bildung und Gesundheit",
+    "unit": "Ärzte je 1.000 Personen",
+    "definition": "Physicians (per 1,000 people). Physicians include generalist and specialist medical practitioners.\nOriginal sources: Global Health Workforce Statistics, World Health Organization (WHO);\nOrganisation for Economic Co-operation and Development (OECD);\nCountry data",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "9731fa54ebbddd4122e73e6efdf0fa7faf0da098272ccd058f0884c6ab76d2c9",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "Per 1000 people"
+    }
+  },
+  {
+    "id": "EG.FEC.RNEW.ZS",
+    "provider": "WB",
+    "name": "Erneuerbare Energien am Endenergieverbrauch",
+    "category": "Energie und Umwelt",
+    "unit": "%",
+    "definition": "Renewable energy consumption (% of total final energy consumption). Renewable energy consumption is the share of renewable energy in total final energy consumption.\nOriginal sources: IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "2aa218ac7a1f636e7673e361acc5359399905362109b34019f3f42881e12bc4b",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% (share) of final energy consumption"
+    }
+  },
+  {
+    "id": "EG.USE.PCAP.KG.OE",
+    "provider": "WB",
+    "name": "Primärenergieverbrauch je Einwohner",
+    "category": "Energie und Umwelt",
+    "unit": "kg Öläquivalent je Person",
+    "definition": "Energy use (kg of oil equivalent per capita). Energy use refers to use of primary energy before transformation to other end-use fuels, which is equal to indigenous production plus imports and stock changes, minus exports and fuels supplied to ships and aircraft engaged in international transport.\nOriginal sources: IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "7043cbb2eb43118012c8d0a579816cc4f3244ed5e2c7dace75506068e837c4b4",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "kg of oil equivalent per capita"
+    }
+  },
+  {
+    "id": "EG.USE.ELEC.KH.PC",
+    "provider": "WB",
+    "name": "Stromverbrauch je Einwohner",
+    "category": "Energie und Umwelt",
+    "unit": "kWh je Person",
+    "definition": "Electric power consumption (kWh per capita). Electric power consumption measures the production of power plants and combined heat and power plants less transmission, distribution, and transformation losses and own use by heat and power plants.\nOriginal sources: IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "6287357027ae52f830b774d233f9eb57f078819b2930b5347c878310990d17d7",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "kilowatt-hour (kWh) per capita"
+    }
+  },
+  {
+    "id": "EG.IMP.CONS.ZS",
+    "provider": "WB",
+    "name": "Nettoenergieimporte",
+    "category": "Energie und Umwelt",
+    "unit": "% des Energieverbrauchs",
+    "definition": "Energy imports, net (% of energy use). Net energy imports are estimated as gross imports less gross exports, both measured in tons of oil equivalents (toe). A negative value indicates that the country is a net exporter. Energy use refers to use of primary energy before transformation to other end-use fuels, which is equal to indigenous production plus imports and stock changes, minus exports and fuels supplied to ships and aircraft engaged in international transport.\nOriginal sources: IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "89f3deaf0c3edd993443e3bb96af7ec49fe1aa83bb1fd1105e864fe8ce96dca0",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% (share) of energy use"
+    }
+  },
+  {
+    "id": "EG.ELC.RNEW.ZS",
+    "provider": "WB",
+    "name": "Erneuerbare Stromerzeugung",
+    "category": "Energie und Umwelt",
+    "unit": "% der Stromerzeugung",
+    "definition": "Renewable electricity output (% of total electricity output). Renewable electricity is the share of electricity generated by renewable power plants in total electricity generated by all types of plants.\nOriginal sources: IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "66c1d6e2a0e4bce9091da30c88ebd587b804e7a6156f2ef68770802b6cbb6d7b",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% (share) of electricity output"
+    }
+  },
+  {
+    "id": "AG.LND.FRST.ZS",
+    "provider": "WB",
+    "name": "Waldfläche",
+    "category": "Energie und Umwelt",
+    "unit": "% der Landfläche",
+    "definition": "Forest area (% of land area). Forest area (% of land area) is the share of total land area that is under natural or planted stands of trees of at least 5 meters in situ, whether productive or not, and excludes tree stands in agricultural production systems (for example, in fruit plantations and agroforestry systems) and trees in urban parks and gardens.\nOriginal sources: FAOSTAT, Food and Agriculture Organization of the United Nations (FAO), uri: https://www.fao.org/faostat/en/#data/RL, publisher: Food and Agriculture Organization of the United Nations (FAO)",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "ee5e4b7072e6147be9a1b2888a91e1319ebd7c3844b1b5e043e63a8ed22e2f5c",
+    "semantics": "rate",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "% (share) of land area"
+    }
+  },
+  {
+    "id": "EN.GHG.ALL.PC.CE.AR5",
+    "provider": "WB",
+    "name": "Treibhausgasemissionen je Einwohner",
+    "category": "Energie und Umwelt",
+    "unit": "t CO₂-Äquivalent je Person",
+    "definition": "Total greenhouse gas emissions excluding LULUCF per capita (t CO2e/capita). Total annual emissions of the six greenhouse gases (GHG) covered by the Kyoto Protocol (carbon dioxide (CO2), methane (CH4), nitrous oxide (N2O), hydrofluorocarbons (HFCs), perfluorocarbons (PFCs), and sulphurhexafluoride (SF6)) from the energy, industry, waste, and agriculture sectors, standardized to carbon dioxide equivalent values divided by the economy's population. This measure excludes GHG fluxes caused by Land Use Change and Forestry (LULUCF), as these fluxes have larger uncertainties.\nOriginal sources: EDGAR (Emissions Database for Global Atmospheric Research) Community GHG Database, Joint Research Centre (JRC) - European Commission, uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: JRC European Commission, date published: 2024;\nInternational Energy Agency (IEA), uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: JRC European Commission, date published: 2024",
+    "method": "WDI, jährliche Originalreihe. Nationale Definitionen und Schätzverfahren gemäß Originalbeschreibung; nicht automatisch mit Eurostat/BLS gleichsetzen. Keine Saisonbereinigung ausgewiesen. Werte über zehn Nachkommastellen werden half-even gerundet; unveränderter Originalbeleg bleibt erhalten. Historie ab erster Aufnahme, keine vollständige historische Revisionsdatenbank.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "regions": ["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"],
+    "metadataHash": "585b86c1805e7713e6a959413fd899fc607ede477f8af1e6e9f34de699f79dc9",
+    "semantics": "unreviewed",
+    "rights": {
+      "License_Type": "CC BY-4.0",
+      "License_URL": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+      "Unitofmeasure": "t CO2e/capita"
+    }
+  },
+  {
+    "id": "hpi-level",
+    "provider": "ESTAT",
+    "name": "Wohnimmobilienpreise, Jahresdurchschnitt",
+    "category": "Wohnen",
+    "unit": "Index (2015 = 100)",
+    "dataset": "prc_hpi_a",
+    "dimensions": {
+      "freq": "A",
+      "purchase": "TOTAL",
+      "unit": "I15_A_AVG"
+    },
+    "baseYear": 2015,
+    "semantics": "index",
+    "definition": "Transaktionspreise neuer und bestehender Wohnimmobilien; nominaler Index, keine Mieten und keine reale Preisentwicklung. Jahresdurchschnitt, 2015=100.",
+    "method": "Transaktionspreise neuer und bestehender Wohnimmobilien; nominaler Index, keine Mieten und keine reale Preisentwicklung. Jahresdurchschnitt, 2015=100. Quelle Eurostat; deutsche Erläuterung durch Wirtschaft, keine amtliche Übersetzung. Keine automatischen Nenner-/Aggregationsrollen freigegeben.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "regions": ["DE", "ES", "FR", "IT", "NL", "PL"]
+  },
+  {
+    "id": "housing-cost",
+    "provider": "ESTAT",
+    "name": "Wohnkostenüberlastung",
+    "category": "Wohnen",
+    "unit": "% der Bevölkerung",
+    "dataset": "ilc_lvho07a",
+    "dimensions": {
+      "freq": "A",
+      "unit": "PC",
+      "rskpovth": "TOTAL",
+      "age": "TOTAL",
+      "sex": "T"
+    },
+    "baseYear": null,
+    "semantics": "rate",
+    "definition": "Bevölkerung in Haushalten, deren gesamte Wohnkosten mehr als 40 % des verfügbaren Haushaltseinkommens betragen; EU-SILC, alle Altersgruppen und Geschlechter. Brüche und nationale Erhebungsmethoden beachten.",
+    "method": "Bevölkerung in Haushalten, deren gesamte Wohnkosten mehr als 40 % des verfügbaren Haushaltseinkommens betragen; EU-SILC, alle Altersgruppen und Geschlechter. Brüche und nationale Erhebungsmethoden beachten. Quelle Eurostat; deutsche Erläuterung durch Wirtschaft, keine amtliche Übersetzung. Keine automatischen Nenner-/Aggregationsrollen freigegeben.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "regions": ["DE", "ES", "FR", "IT", "NL", "PL"]
+  },
+  {
+    "id": "home-ownership",
+    "provider": "ESTAT",
+    "name": "Bevölkerung in selbstgenutztem Wohneigentum",
+    "category": "Wohnen",
+    "unit": "% der Bevölkerung",
+    "dataset": "ilc_lvho02",
+    "dimensions": {
+      "freq": "A",
+      "rskpovth": "TOTAL",
+      "hhcomp": "TOTAL",
+      "tenure": "OWN",
+      "unit": "PC"
+    },
+    "baseYear": null,
+    "semantics": "rate",
+    "definition": "Anteil der Bevölkerung in Eigentümerhaushalten, mit oder ohne ausstehende Hypothek. Keine Quote der Immobilien oder Haushalte; EU-SILC.",
+    "method": "Anteil der Bevölkerung in Eigentümerhaushalten, mit oder ohne ausstehende Hypothek. Keine Quote der Immobilien oder Haushalte; EU-SILC. Quelle Eurostat; deutsche Erläuterung durch Wirtschaft, keine amtliche Übersetzung. Keine automatischen Nenner-/Aggregationsrollen freigegeben.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "regions": ["DE", "ES", "FR", "IT", "NL", "PL"]
+  },
+  {
+    "id": "government-debt",
+    "provider": "ESTAT",
+    "name": "Gesamtstaatlicher Bruttoschuldenstand",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "dataset": "gov_10dd_edpt1",
+    "dimensions": {
+      "freq": "A",
+      "unit": "PC_GDP",
+      "sector": "S13",
+      "na_item": "GD"
+    },
+    "baseYear": null,
+    "semantics": "rate",
+    "definition": "Konsolidierter gesamtstaatlicher Bruttoschuldenstand am Jahresende nach Maastricht/EDP, Sektor S13, im Verhältnis zum BIP. Nicht identisch mit WDI-Schulden nur der Zentralregierung.",
+    "method": "Konsolidierter gesamtstaatlicher Bruttoschuldenstand am Jahresende nach Maastricht/EDP, Sektor S13, im Verhältnis zum BIP. Nicht identisch mit WDI-Schulden nur der Zentralregierung. Quelle Eurostat; deutsche Erläuterung durch Wirtschaft, keine amtliche Übersetzung. Keine automatischen Nenner-/Aggregationsrollen freigegeben.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "regions": ["DE", "ES", "FR", "IT", "NL", "PL"]
+  },
+  {
+    "id": "government-balance",
+    "provider": "ESTAT",
+    "name": "Gesamtstaatlicher Finanzierungssaldo",
+    "category": "Staatsfinanzen",
+    "unit": "% des BIP",
+    "dataset": "gov_10dd_edpt1",
+    "dimensions": {
+      "freq": "A",
+      "unit": "PC_GDP",
+      "sector": "S13",
+      "na_item": "B9"
+    },
+    "baseYear": null,
+    "semantics": "rate",
+    "definition": "Gesamtstaatlicher Finanzierungssaldo B9 nach ESA/EDP, Sektor S13. Positiv = Überschuss, negativ = Defizit.",
+    "method": "Gesamtstaatlicher Finanzierungssaldo B9 nach ESA/EDP, Sektor S13. Positiv = Überschuss, negativ = Defizit. Quelle Eurostat; deutsche Erläuterung durch Wirtschaft, keine amtliche Übersetzung. Keine automatischen Nenner-/Aggregationsrollen freigegeben.",
+    "frequency": "Y",
+    "adjustment": "unadjusted",
+    "regions": ["DE", "ES", "FR", "IT", "NL", "PL"]
+  },
+  {
+    "id": "eur-usd",
+    "provider": "ECB",
+    "name": "Euro / US-Dollar",
+    "category": "Geld und Finanzierung",
+    "unit": "USD je EUR",
+    "definition": "Monatlicher Durchschnitt der EZB-Referenzkurse. Ein Euro in US-Dollar; kein Kurs zum Monatsende.",
+    "method": "Monatlicher Durchschnitt der EZB-Referenzkurse. Ein Euro in US-Dollar; kein Kurs zum Monatsende. Deutsche Erläuterung durch Wirtschaft. Quellenwerte über zehn Nachkommastellen werden half-even gerundet; Originalbelege bleiben erhalten. prepared ist Abrufzeit und kein Veröffentlichungsdatum.",
+    "frequency": "M",
+    "adjustment": "unadjusted",
+    "baseYear": null,
+    "semantics": "rate",
+    "regions": ["EA_CHANGING"],
+    "flow": "EXR",
+    "key": "M.USD.EUR.SP00.A",
+    "attributes": {
+      "COLLECTION": "A",
+      "UNIT": "USD",
+      "UNIT_MULT": "0"
+    }
+  },
+  {
+    "id": "m3",
+    "provider": "ECB",
+    "name": "Geldmenge M3 im Euroraum",
+    "category": "Geld und Finanzierung",
+    "unit": "Millionen EUR",
+    "definition": "Monatlicher Bestand am Periodenende, saison- und arbeitstäglich bereinigt. Euroraum mit wechselnder Zusammensetzung (U2), kein konstanter EA20/EA21-Raum; M3 ist nicht US-M2.",
+    "method": "Monatlicher Bestand am Periodenende, saison- und arbeitstäglich bereinigt. Euroraum mit wechselnder Zusammensetzung (U2), kein konstanter EA20/EA21-Raum; M3 ist nicht US-M2. Deutsche Erläuterung durch Wirtschaft. Quellenwerte über zehn Nachkommastellen werden half-even gerundet; Originalbelege bleiben erhalten. prepared ist Abrufzeit und kein Veröffentlichungsdatum.",
+    "frequency": "M",
+    "adjustment": "seasonally_adjusted",
+    "baseYear": null,
+    "semantics": "unreviewed",
+    "regions": ["EA_CHANGING"],
+    "flow": "BSI",
+    "key": "M.U2.Y.V.M30.X.1.U2.2300.Z01.E",
+    "attributes": {
+      "COLLECTION": "E",
+      "UNIT": "EUR",
+      "UNIT_MULT": "6"
+    }
+  }
+]

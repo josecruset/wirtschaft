@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ComparisonChart } from "./ComparisonChart";
+import { publicCatalog } from "./publicCatalog";
 import {
   AnalysisChart,
   type AnalysisRequest,
@@ -125,11 +126,7 @@ export function PilotDashboard() {
   const setRange = yearly ? setAnnual : setMonthly;
   const catalog = useQuery({
     queryKey: ["pilot-catalog"],
-    queryFn: ({ signal }) =>
-      requestJson<{ items: Series[]; nextCursor: string | null }>(
-        "/series?limit=100",
-        signal,
-      ),
+    queryFn: async ({ signal }) => ({ items: await publicCatalog(signal) }),
   });
   const result = useQuery({
     queryKey: ["pilot", view, region, range, catalog.data],
@@ -173,7 +170,7 @@ export function PilotDashboard() {
         <a href="/pilot" className="brand">
           Wirtschaft<span>Amtliche Daten · Pilot-Dashboard</span>
         </a>
-        <a href="/">Freien Explorer öffnen →</a>
+        <a href="/explorer">Freien Explorer öffnen →</a>
       </header>
       <div className="intro">
         <p className="eyebrow">Deutschland · Spanien · USA</p>
@@ -296,7 +293,7 @@ export function PilotDashboard() {
           und BLS verantworten diese Darstellung nicht. US-Daten stammen direkt
           von BLS.
         </p>
-        <a href="/">
+        <a href="/explorer">
           Weitere Reihen, eigene Vergleiche und Analysen im Explorer →
         </a>
       </footer>

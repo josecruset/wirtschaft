@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-// Reviewed invoker-only PUBLIC baseline from migrations 0001-0010. Changes require review.
+// Reviewed invoker-only PUBLIC baseline from migrations 0001-0011. Changes require review.
 // Hash covers body, argument/result types, language and execution/security attributes.
 const publicRoutines = {
   append_observation:
@@ -21,7 +21,7 @@ const publicRoutines = {
   protect_import_job:
     "491013c011ee14ba081a056abce0fcb586e71d6057ac453b95db8c2d82064788",
   protect_official_publication:
-    "e3c90d59884ef72bbafe24952a40f2fd0d473f445039342ffa6b1a571221a324",
+    "cfa6665a0d75b07f4d017e165fdae0bfbe31713b3efec41e6e0d1d35269fd5bf",
   reject_observation_mutation:
     "813028f99a0d6fcf999b5cfe7a2f76d267149ad9b962c122d69738caacdf2165",
   touch_updated_at:

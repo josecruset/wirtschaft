@@ -409,6 +409,8 @@ test("official source review, runtime denial and retained audit rollback guard f
         /separate schema operator/,
       );
       await client.query("RESET ROLE");
+      await rollback(ctx.url, "0012_catalog_constraint_form.sql");
+      await rollback(ctx.url, "0011_reviewed_catalog.sql");
       await assert.rejects(
         rollback(ctx.url, "0010_official_families.sql"),
         /Retained official family audit/,

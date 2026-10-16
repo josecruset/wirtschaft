@@ -96,6 +96,8 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
       );
+      await rollback(url, "0012_catalog_constraint_form.sql");
+      await rollback(url, "0011_reviewed_catalog.sql");
       await rollback(url, "0010_official_families.sql");
       await rollback(url, "0009_cross_analysis.sql");
       assert.equal(
@@ -140,7 +142,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 10);
+      assert.equal(await migrate(url), 12);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },

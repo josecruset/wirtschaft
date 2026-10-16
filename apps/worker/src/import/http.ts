@@ -50,7 +50,16 @@ export async function retrieve(
       await response.body?.cancel().catch(() => undefined);
       throw new ImportError("http_status");
     }
-    if (!response.headers.get("content-type")?.includes("application/json")) {
+    const contentType = response.headers
+      .get("content-type")
+      ?.split(";", 1)[0]
+      ?.trim()
+      .toLowerCase();
+    if (
+      !["application/json", "application/vnd.sdmx.data+json"].includes(
+        contentType ?? "",
+      )
+    ) {
       await response.body?.cancel().catch(() => undefined);
       throw new ImportError("http_content_type");
     }
