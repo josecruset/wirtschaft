@@ -1,3 +1,4 @@
+import { AccountManagement } from "./AccountManagement";
 import { useEffect, useState, type FormEvent } from "react";
 type User = {
   id: string;
@@ -133,7 +134,7 @@ export function Account({
         setMessage("Passwort geändert. Melden Sie sich erneut an.");
       } else
         setMessage(
-          "Anfrage angenommen. Falls die Voraussetzungen erfüllt sind, erhalten Sie bei eingerichteter E-Mail-Zustellung einen Link. Prüfen Sie auch Ihren Spam-Ordner.",
+          "Anfrage angenommen. Falls die Voraussetzungen erfüllt sind, senden wir Ihnen einen Link. Prüfen Sie auch Ihren Spam-Ordner. Falls nach einigen Minuten nichts ankommt, können Sie über E-Mail erneut bestätigen bzw. Passwort vergessen einen neuen Link anfordern.",
         );
     } catch {
       setMessage(
@@ -188,8 +189,50 @@ export function Account({
       <p>
         Öffentliche Statistiken können Sie jederzeit ohne Konto vergleichen.
       </p>
+      <details id="kontohinweise">
+        <summary>Kontohinweise und Speichergrenzen</summary>
+        <p>
+          Die Registrierung ist kostenlos. Ihre E-Mail-Adresse wird für
+          Bestätigung und Passwortzurücksetzung verwendet; diese Nachrichten
+          werden über den genehmigten Gmail-Versand von Google versendet.
+          Persönliche Dashboards, Formeln und Exporte sind zunächst privat.
+        </p>
+        <p>
+          Sie können Ihre Kontodaten herunterladen und mit Ihrem aktuellen
+          Passwort das Konto schließen sowie die Löschung beantragen. Die
+          Schließung sperrt sofort Anmeldung und sämtliche Freigaben. Der
+          Betreiber bearbeitet den Löschantrag innerhalb von 30 Tagen und
+          bestätigt die tatsächliche Löschung getrennt. Amtliche Originaldaten
+          bleiben erhalten; persönliche Analysebelege werden nicht pauschal
+          dauerhaft aufbewahrt.
+        </p>
+        <p>
+          Verschlüsselte Versandinhalte werden nach Versand, endgültigem Fehler
+          oder Linkablauf entfernt, anonyme Versandbelege nach sieben Tagen.
+          Kopien beim Mailanbieter und Empfänger unterliegen deren Aufbewahrung.
+        </p>
+        <p>
+          Pro Konto: zehn aktive Dashboards, zwanzig aktive Formeln, jeweils
+          höchstens 1.000 aktuelle und archivierte Einträge insgesamt. Dazu
+          getrennt zwanzig unveränderliche Datenmanifeste, fünfzig Revisionen je
+          Dashboard, zwanzig Versionen je Formel und fünf aktive Freigabelinks
+          je Dashboard. Löschen gibt aktive Plätze frei; historische Belege
+          werden dabei nicht automatisch gelöscht. Der gebündelte Kontoexport im
+          Browser umfasst bis zu 64 MiB; größere vollständige Exporte werden
+          beim Betreiber angefordert.
+        </p>
+      </details>
       {user ? (
         <div>
+          <AccountManagement
+            getCsrf={csrf}
+            onClosed={() => {
+              setUser(null);
+              setMessage(
+                "Konto geschlossen und Löschantrag erfasst. Die vollständige Datenlöschung wird gesondert bestätigt.",
+              );
+            }}
+          />
           <p>
             Angemeldet als <strong>{user.username}</strong> · E-Mail bestätigt
           </p>

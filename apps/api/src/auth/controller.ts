@@ -24,6 +24,9 @@ import { ProblemResponse } from "../health.controller";
 import { AuthService, type AuthRequest, type AuthResponse } from "./service";
 import {
   AcceptedDto,
+  AccountExportRequestDto,
+  AccountExportPageDto,
+  AccountCloseDto,
   EmailDto,
   EmptyAuthDto,
   LoginDto,
@@ -122,6 +125,30 @@ export class AuthController {
       )
     )
       throw new UnsupportedMediaTypeException();
+  }
+  @Post("export-account")
+  @HttpCode(200)
+  @docs(
+    () => AccountExportRequestDto,
+    () => AccountExportPageDto,
+    200,
+    "export_own_account",
+    true,
+  )
+  exportAccount(@Body() b: unknown, @Req() r: AuthRequest) {
+    this.check(r);
+    return this.auth.exportAccount(b, r);
+  }
+  @Post("close-account")
+  @HttpCode(204)
+  @docs(() => AccountCloseDto, undefined, 204, "close_own_account", true)
+  closeAccount(
+    @Body() b: unknown,
+    @Req() r: AuthRequest,
+    @Res({ passthrough: true }) response: AuthResponse,
+  ) {
+    this.check(r);
+    return this.auth.closeAccount(b, r, response);
   }
   @Post("register")
   @HttpCode(202)

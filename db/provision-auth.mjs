@@ -8,6 +8,13 @@ export const AUTH_FUNCTIONS = [
   "auth_rotate_session(text,text,text,text)",
   "auth_revoke_sessions(text,text,boolean)",
   "auth_consume_token(text,text,text)",
+  "auth_mail_register(text,text,text,text,text)",
+  "auth_mail_issue(text,text,text,text)",
+  "auth_mail_claim(uuid)",
+  "auth_mail_finish(uuid,uuid,boolean,text)",
+  "auth_mail_stats()",
+  "auth_account_export(text,text,text)",
+  "auth_close_account(text,text,text)",
 ];
 export async function provisionAuth(connectionString, user, password) {
   if (

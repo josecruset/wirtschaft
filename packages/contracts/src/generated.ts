@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/auth/export-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Separate authentication capability pool; no public-statistics privilege changes. Exact configured Origin/Host required for JSON POSTs. Sessions require verified active accounts; all identifiers/errors are enumeration-safe. Auth has independent 60/min global, 2-concurrent and 5/5min keyed-identifier limits. */
+        post: operations["export_own_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/close-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Separate authentication capability pool; no public-statistics privilege changes. Exact configured Origin/Host required for JSON POSTs. Sessions require verified active accounts; all identifiers/errors are enumeration-safe. Auth has independent 60/min global, 2-concurrent and 5/5min keyed-identifier limits. */
+        post: operations["close_own_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -608,6 +642,22 @@ export interface components {
             code?: string;
             detail?: string;
         };
+        AccountExportRequestDto: {
+            /** @enum {string} */
+            section: "account" | "dashboards" | "dashboard_revisions" | "shares" | "formulas" | "formula_versions" | "manifests";
+            /** Format: uuid */
+            cursor?: string;
+        };
+        AccountExportPageDto: {
+            section: string;
+            items: {
+                [key: string]: unknown;
+            }[];
+            nextCursor: string | null;
+        };
+        AccountCloseDto: {
+            password: string;
+        };
         RegisterDto: {
             /** @description Trimmed NFKC-normalized ASCII username; case-insensitive unique. */
             username: string;
@@ -889,6 +939,9 @@ export interface components {
         };
         DashboardUsageDto: {
             dashboards: number;
+            archivedDashboards: number;
+            /** @enum {number} */
+            dashboardHistoryLimit: 1000;
             /** @enum {number} */
             dashboardLimit: 10;
             manifests: number;
@@ -1131,6 +1184,9 @@ export interface components {
                 formulas: number;
                 /** @enum {integer} */
                 formulaLimit: 20;
+                archivedFormulas: number;
+                /** @enum {integer} */
+                formulaHistoryLimit: 1000;
                 /** @enum {integer} */
                 versionLimit: 20;
             };
@@ -1450,6 +1506,220 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    export_own_account: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session-bound CSRF value read from the host-only CSRF cookie; not an authentication bearer. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountExportRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountExportPageDto"];
+                };
+            };
+            /** @description Invalid input or expired/consumed one-time token */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Invalid/unverified/disabled credentials or inactive session (generic) */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Origin/Host/CSRF rejected */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Body over 16 KiB */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description JSON required; compressed input rejected */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Independent authentication resource/backoff limit */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Authentication capability database/mail configuration unavailable */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    close_own_account: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Session-bound CSRF value read from the host-only CSRF cookie; not an authentication bearer. */
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountCloseDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid input or expired/consumed one-time token */
+            400: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Invalid/unverified/disabled credentials or inactive session (generic) */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Origin/Host/CSRF rejected */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Body over 16 KiB */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description JSON required; compressed input rejected */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Independent authentication resource/backoff limit */
+            429: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Sanitized failure */
+            500: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+            /** @description Authentication capability database/mail configuration unavailable */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     register_user: {
         parameters: {
             query?: never;

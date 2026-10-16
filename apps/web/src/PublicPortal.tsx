@@ -1,3 +1,4 @@
+import { indicatorName, indicatorNote } from "./indicatorNotes";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ComparisonChart } from "./ComparisonChart";
@@ -64,7 +65,8 @@ export function matchingIndicators(
     if (filters.frequency && s.frequency !== filters.frequency) continue;
     if (filters.country && s.region.code !== filters.country) continue;
     const haystack = [
-      s.indicator.name,
+      indicatorName(s.indicator),
+      indicatorNote(s.indicator),
       s.indicator.code,
       s.indicator.definition,
       s.region.name,
@@ -111,8 +113,11 @@ function MetricChart({
     <section className="public-metric">
       <div className="section-heading">
         <h2>
-          {series.find((s) => s.indicator.code === code)?.indicator.name ??
-            code}
+          {series.find((s) => s.indicator.code === code)
+            ? indicatorName(
+                series.find((s) => s.indicator.code === code)!.indicator,
+              )
+            : code}
         </h2>
         <span className="muted">{chosen[0]?.unit}</span>
       </div>
@@ -243,14 +248,35 @@ export function PublicPortal() {
         <div>
           <fieldset>
             <legend>Länder vergleichen</legend>
-            {["DE", "ES", "US", "FR", "IT", "NL", "PL", "GB", "CA", "JP"]
+            {[
+              ...new Set([
+                "DE",
+                "ES",
+                "US",
+                "FR",
+                "IT",
+                "NL",
+                "PL",
+                "GB",
+                "CA",
+                "JP",
+                ...areas.map((a) => a.code),
+              ]),
+            ]
               .filter((c) => areas.some((a) => a.code === c))
               .map((c) => (
                 <label key={c}>
                   <input
                     type="checkbox"
                     checked={countries.includes(c)}
-                    disabled={!countries.includes(c) && countries.length >= 8}
+                    disabled={
+                      (!countries.includes(c) && countries.length >= 8) ||
+                      !series.some(
+                        (s) =>
+                          codes.includes(s.indicator.code) &&
+                          s.region.code === c,
+                      )
+                    }
                     onChange={(e) =>
                       setCountries((old) =>
                         e.target.checked
@@ -259,7 +285,7 @@ export function PublicPortal() {
                       )
                     }
                   />
-                  {
+                  {(
                     {
                       DE: "Deutschland",
                       ES: "Spanien",
@@ -271,8 +297,8 @@ export function PublicPortal() {
                       GB: "Großbritannien",
                       CA: "Kanada",
                       JP: "Japan",
-                    }[c]
-                  }
+                    } as Record<string, string>
+                  )[c] ?? areas.find((a) => a.code === c)?.name}
                 </label>
               ))}
           </fieldset>
@@ -400,7 +426,7 @@ export function PublicPortal() {
             return (
               <article key={s.indicator.code} className="indicator-card">
                 <p className="eyebrow">{categoryLabel(s.indicator.category)}</p>
-                <h3>{s.indicator.name}</h3>
+                <h3>{indicatorName(s.indicator)}</h3>
                 <p>
                   {s.unit} ·{" "}
                   {s.frequency === "annual" ? "jährlich" : "monatlich"}
@@ -418,7 +444,17 @@ export function PublicPortal() {
                 <button
                   onClick={() => {
                     setCustom(s.indicator.code);
-                    const available = group.map((s) => s.region.code);
+                    const available = [...group]
+                      .sort((a, b) =>
+                        String(b.lastAvailable ?? "").localeCompare(
+                          String(a.lastAvailable ?? ""),
+                        ),
+                      )
+                      .filter(
+                        (r) =>
+                          r.lastAvailable && r.lastAvailable >= "2016-01-01",
+                      )
+                      .map((s) => s.region.code);
                     setCountries(
                       ["DE", "ES", ...available]
                         .filter(
@@ -448,7 +484,11 @@ export function PublicPortal() {
                 </a>
                 <details>
                   <summary>Definition, Quelle und Datenabdeckung</summary>
-                  <p>{s.indicator.definition}</p>
+                  <p>{indicatorNote(s.indicator)}</p>
+                  <p className="muted">
+                    Deutsche Erläuterung: Wirtschaft. Amtliche
+                    Originaldefinition: {s.indicator.definition}
+                  </p>
                   <p>{s.methodology}</p>
                   <ul>
                     {group.map((r) => (

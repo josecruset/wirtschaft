@@ -100,7 +100,9 @@ async function harness(ctx, run, options = {}) {
       if (result) {
         const allowed =
           response.status === 200
-            ? ["id", "username", "email", "emailVerified", "expiresAt"]
+            ? path === "/auth/export-account"
+              ? ["section", "items", "nextCursor"]
+              : ["id", "username", "email", "emailVerified", "expiresAt"]
             : response.status === 202
               ? ["status"]
               : ["type", "title", "status"];
@@ -713,4 +715,119 @@ test("real HTTP auth capacity is independent; malformed/media/size abuse fails b
       },
       { maximum: 4 },
     ),
+  ));
+
+test("owner export excludes credentials and other owners; closure requires password and CSRF and immediately invalidates sessions, tokens and public shares", async () =>
+  withDatabase(async (ctx) =>
+    harness(ctx, async (h) => {
+      await h.verified("alice");
+      await h.verified("bob");
+      const a = await h.login("alice"),
+        b = await h.login("bob");
+      const alice = (await h.request("/users/me", undefined, a)).body,
+        bob = (await h.request("/users/me", undefined, b)).body;
+      const aid = (
+        await ctx.client.query(
+          "INSERT INTO dashboard(owner_user_id,title,visibility) VALUES($1,'Alice private','public') RETURNING id",
+          [alice.id],
+        )
+      ).rows[0].id;
+      await ctx.client.query(
+        "INSERT INTO dashboard(owner_user_id,title) VALUES($1,'Bob private')",
+        [bob.id],
+      );
+      assert.equal(
+        (await h.request("/auth/export-account", { section: "account" }))
+          .status,
+        401,
+      );
+      assert.equal(
+        (
+          await h.request("/auth/export-account", { section: "account" }, a, {
+            "X-CSRF-Token": "bad",
+          })
+        ).status,
+        403,
+      );
+      assert.equal(
+        (await h.request("/auth/export-account", { section: "passwords" }, a))
+          .status,
+        400,
+      );
+      const account = await h.request(
+        "/auth/export-account",
+        { section: "account" },
+        a,
+      );
+      assert.equal(account.status, 200);
+      assert.equal(account.body.items[0].username, "alice");
+      assert.ok(
+        !/password|token_hash|csrfHash|argon2/i.test(
+          JSON.stringify(account.body),
+        ),
+      );
+      const exports = await h.request(
+        "/auth/export-account",
+        { section: "dashboards" },
+        a,
+      );
+      assert.equal(exports.status, 200);
+      assert.equal(exports.body.items.length, 1);
+      assert.equal(exports.body.items[0].id, aid);
+      assert.ok(!JSON.stringify(exports.body).includes("Bob private"));
+      assert.equal(
+        (await h.request("/auth/close-account", { password: NEW_PASSWORD }, a))
+          .status,
+        401,
+      );
+      assert.equal(
+        (
+          await h.request("/auth/close-account", { password: PASSWORD }, a, {
+            "X-CSRF-Token": "bad",
+          })
+        ).status,
+        403,
+      );
+      assert.equal(
+        (await h.request("/auth/close-account", { password: PASSWORD }, a))
+          .status,
+        204,
+      );
+      assert.equal((await h.request("/users/me", undefined, a)).status, 401);
+      assert.equal((await h.request("/users/me", undefined, b)).status, 200);
+      assert.equal(
+        (
+          await h.request("/auth/login", {
+            identity: "alice",
+            password: PASSWORD,
+          })
+        ).status,
+        401,
+      );
+      const state = (
+        await ctx.client.query(
+          "SELECT account_status,closed_at FROM app_user WHERE id=$1",
+          [alice.id],
+        )
+      ).rows[0];
+      assert.equal(state.account_status, "disabled");
+      assert.ok(state.closed_at);
+      // Retained personal evidence is unchanged. Closure is a deletion request, not a claim of erasure.
+      assert.equal(
+        (
+          await ctx.client.query("SELECT title FROM dashboard WHERE id=$1", [
+            aid,
+          ])
+        ).rows[0].title,
+        "Alice private",
+      );
+      assert.equal(
+        (await h.request("/auth/export-account", { section: "dashboards" }, a))
+          .status,
+        401,
+      );
+      await assert.rejects(h.database.pool.query("SELECT * FROM dashboard"), {
+        code: "42501",
+      });
+    }),
   ));

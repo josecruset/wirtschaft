@@ -5,6 +5,7 @@ export interface AuthMail {
   purpose: "verify_email" | "reset_password";
   link: string;
   expiresAt: number;
+  messageId?: string;
 }
 export interface MailProvider {
   send(message: AuthMail): Promise<void>;
@@ -45,7 +46,7 @@ export function configuredMail(config: AuthConfig): MailProvider | undefined {
     port: smtp.port,
     secure: smtp.secure,
     requireTLS: true,
-    tls: { rejectUnauthorized: true },
+    tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
     auth: smtp.user ? { user: smtp.user, pass: smtp.pass! } : undefined,
     connectionTimeout: 5000,
     greetingTimeout: 5000,
@@ -57,8 +58,9 @@ export function configuredMail(config: AuthConfig): MailProvider | undefined {
   });
   return {
     send: async (m) => {
-      await transport.sendMail({
+      const result = await transport.sendMail({
         from: smtp.from,
+        ...(m.messageId ? { messageId: `<${m.messageId}>` } : {}),
         to: m.to,
         subject:
           m.purpose === "verify_email"
@@ -66,6 +68,12 @@ export function configuredMail(config: AuthConfig): MailProvider | undefined {
             : "Wirtschaft: Passwort zurücksetzen",
         text: `Öffnen Sie den Link und bestätigen Sie die Aktion selbst:\n${m.link}\nWenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail.`,
       });
+      if (
+        !result.accepted.some(
+          (address) => String(address).toLowerCase() === m.to.toLowerCase(),
+        )
+      )
+        throw new Error("SMTP recipient not accepted");
     },
     close: () => transport.close(),
   };

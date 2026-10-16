@@ -28,6 +28,7 @@ model app_user {
   display_name        String?               @db.VarChar(120)
   role                String                @default("user")
   account_status      String                @default("active")
+  closed_at           DateTime? @db.Timestamptz(6)
   email_verified_at   DateTime?             @db.Timestamptz(6)
   created_at          DateTime              @default(now()) @db.Timestamptz(6)
   updated_at          DateTime              @default(now()) @db.Timestamptz(6)
@@ -49,6 +50,7 @@ model auth_one_time_token {
   expires_at  DateTime  @db.Timestamptz(6)
   consumed_at DateTime? @db.Timestamptz(6)
   app_user    app_user  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  auth_mail_outbox auth_mail_outbox?
 
   @@index([user_id, purpose], map: "auth_one_time_token_user_idx")
 }
@@ -440,4 +442,22 @@ model series_semantics {
  source_fingerprint String @db.Char(64)
  series_id String @id @db.Uuid
  metadata Json
+}
+
+/// Authentication mail ciphertext is short lived; recipients and raw tokens are never columns.
+model auth_mail_outbox {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ purpose String
+ token_hash String? @unique @db.Char(64)
+ ciphertext String?
+ expires_at DateTime @db.Timestamptz(6)
+ state String @default("queued")
+ attempts Int @default(0)
+ next_attempt_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+ lease_id String? @db.Uuid
+ lease_until DateTime? @db.Timestamptz(6)
+ finished_at DateTime? @db.Timestamptz(6)
+ created_at DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+ error_code String?
+ auth_one_time_token auth_one_time_token? @relation(fields:[token_hash],references:[token_hash],onDelete:SetNull,onUpdate:NoAction)
 }

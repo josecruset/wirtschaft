@@ -6,7 +6,7 @@ import { withDatabase, users, runtimeRole } from "./helpers.mjs";
 test("Prisma maps all 23 migrated domain tables/columns and enforces owner RLS inside transactions", async () => {
   await withDatabase(async (context) => {
     const { client, schema, url } = context;
-    assert.equal(Prisma.dmmf.datamodel.models.length, 26);
+    assert.equal(Prisma.dmmf.datamodel.models.length, 27);
     for (const model of Prisma.dmmf.datamodel.models) {
       const columns = (
         await client.query(

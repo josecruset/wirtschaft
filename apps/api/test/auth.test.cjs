@@ -1,4 +1,7 @@
 const { test } = require("node:test");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { setImmediate } = require("node:timers");
 const assert = require("node:assert/strict");
 const { AuthService } = require("../dist/auth/service");
@@ -156,6 +159,9 @@ test("private mail sink is bounded, expiring and destructive; provider failure s
   assert.equal(dispatcher.failures, 1);
   dispatcher.close();
   sink.close();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wirtschaft-mail-test-"));
+  const key = path.join(dir, "outbox-key");
+  fs.writeFileSync(key, "a".repeat(64), { mode: 0o600 });
   const cfg = authConfig({
     AUTH_MODE: "https",
     AUTH_PUBLIC_ORIGIN: "https://example.invalid",
@@ -163,7 +169,9 @@ test("private mail sink is bounded, expiring and destructive; provider failure s
     AUTH_SMTP_HOST: "mail.example.invalid",
     AUTH_SMTP_FROM: "no-reply@example.invalid",
     AUTH_SMTP_PORT: "587",
+    AUTH_OUTBOX_KEY_FILE: key,
   });
   assert.equal(cfg.smtp.secure, false);
   assert.equal(cfg.smtp.port, 587);
+  fs.rmSync(dir, { recursive: true });
 });

@@ -69,3 +69,33 @@ export class UserSessionDto {
   @ApiProperty({ type: Boolean }) emailVerified!: boolean;
   @ApiProperty({ type: String, format: "date-time" }) expiresAt!: string;
 }
+
+export class AccountExportRequestDto {
+  @ApiProperty({
+    enum: [
+      "account",
+      "dashboards",
+      "dashboard_revisions",
+      "shares",
+      "formulas",
+      "formula_versions",
+      "manifests",
+    ],
+  })
+  section!: string;
+  @ApiProperty({ required: false, type: String, format: "uuid" })
+  cursor?: string;
+}
+export class AccountExportPageDto {
+  @ApiProperty() section!: string;
+  @ApiProperty({
+    type: "array",
+    items: { type: "object", additionalProperties: true },
+  })
+  items!: Record<string, unknown>[];
+  @ApiProperty({ type: String, nullable: true }) nextCursor!: string | null;
+}
+export class AccountCloseDto {
+  @ApiProperty({ minLength: 12, maxLength: 128, writeOnly: true })
+  password!: string;
+}

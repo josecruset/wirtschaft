@@ -219,9 +219,11 @@ export function Formulas({
       </p>
       {list && (
         <p>
-          Speicher: {list.usage.formulas}/20 Formeln · maximal 20
-          unveränderliche Versionen je Formel. Löschen gibt Revisionsbelege
-          nicht frei.
+          Speicher: {list.usage.formulas}/20 aktive Formeln ·{" "}
+          {list.usage.archivedFormulas} archiviert (maximal{" "}
+          {list.usage.formulaHistoryLimit} insgesamt) · maximal 20
+          unveränderliche Versionen je Formel. Löschen gibt einen aktiven Platz
+          frei; historische Belege bleiben erhalten.
         </p>
       )}
       <div className="dashboard-list">

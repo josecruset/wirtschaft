@@ -219,6 +219,7 @@ test("anonymous HTTP catalog stays empty until explicit publication; guessed/pri
           "auth_one_time_token",
           "formula",
           "dashboard",
+          "auth_mail_outbox",
           "import_job",
           "import_payload",
           "observation_lineage",

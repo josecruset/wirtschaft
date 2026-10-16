@@ -68,11 +68,12 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
           [schema],
         )
       ).rows.map((row) => row.tablename);
-      assert.equal(actual.length, 26);
+      assert.equal(actual.length, 27);
       assert.deepEqual(
         actual,
         [
           ...expected,
+          "auth_mail_outbox",
           "import_job",
           "import_payload",
           "observation_lineage",
@@ -96,6 +97,8 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         rollback(url, "0001_domain.sql"),
         /exactly the latest/,
       );
+      await rollback(url, "0014_account_controls.sql");
+      await rollback(url, "0013_auth_mail_outbox.sql");
       await rollback(url, "0012_catalog_constraint_form.sql");
       await rollback(url, "0011_reviewed_catalog.sql");
       await rollback(url, "0010_official_families.sql");
@@ -142,7 +145,7 @@ test("all 18 draft tables migrate, rerun, rollback and reapply deterministically
         ).rows[0].n,
         1,
       );
-      assert.equal(await migrate(url), 12);
+      assert.equal(await migrate(url), 14);
       assert.deepEqual(await snapshot(), before);
     },
     { seed: false, bootstrapLedger: true },

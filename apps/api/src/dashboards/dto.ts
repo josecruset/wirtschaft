@@ -64,6 +64,8 @@ export class DashboardSummaryDto {
 }
 export class DashboardUsageDto {
   @ApiProperty() dashboards!: number;
+  @ApiProperty() archivedDashboards!: number;
+  @ApiProperty({ enum: [1000] }) dashboardHistoryLimit!: number;
   @ApiProperty({ enum: [10] }) dashboardLimit!: number;
   @ApiProperty() manifests!: number;
   @ApiProperty({ enum: [20] }) manifestLimit!: number;
