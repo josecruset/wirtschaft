@@ -1,6 +1,50 @@
 * {
   box-sizing: border-box;
 }
+.pilot .intro {
+  max-width: 1000px;
+  padding-bottom: 12px;
+}
+.pilot .intro h1 {
+  max-width: 30ch;
+}
+.pilot-topics {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 12px 0 20px;
+}
+.pilot-topics button {
+  margin: 0;
+}
+.pilot-controls {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 30px;
+  margin-bottom: 20px;
+}
+.pilot-controls p {
+  margin-bottom: 0;
+}
+.pilot .chart {
+  height: 420px;
+}
+.pilot .table-scroll {
+  max-height: 320px;
+  overflow: auto;
+}
+.pilot footer {
+  padding: 24px 0;
+  color: #536a73;
+  font-size: 0.85rem;
+}
+@media (max-width: 760px) {
+  .pilot-controls {
+    grid-template-columns: 1fr;
+  }
+  .pilot .masthead {
+    flex-wrap: wrap;
+  }
+}
 :root {
   font-family: Inter, system-ui, sans-serif;
   color: #142b36;
