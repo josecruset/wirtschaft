@@ -83,7 +83,7 @@ Duplicati for **03:00 Europe/Madrid**. The own Duplicati job uses required/after
 hooks, JSON results and a 10-minute script timeout. Those timeout settings do not
 repair the two blockers. Installed files, units, jobs and schedules were only
 read. Other job definitions and container state were captured as hashes/metadata
-for comparison; no secrets were exported.
+for comparison; no secrets were exported. During the follow-up inspection an unrelated portal container was externally replaced. This is recorded as an observed difference, not claimed as unchanged or investigated beyond container metadata. No action in this task changed that service.
 
 ### Recommended temporary containment — approval required, not executed
 

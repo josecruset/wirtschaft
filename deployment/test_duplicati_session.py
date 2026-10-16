@@ -15,7 +15,7 @@ class DuplicatiSessionIntegration(unittest.TestCase):
     def test_required_hook_option_is_returned_to_exact_after_operation(self):
         with tempfile.TemporaryDirectory(prefix='wirtschaft-duplicati-session-') as temp:
             root = pathlib.Path(temp).resolve()
-            for name in ['project', 'project/run', 'project/evidence', 'backups', 'backups/ready', 'backups/local', 'offsite', 'catalog']:
+            for name in ['project', 'project/run', 'project/evidence', 'backups', 'backups/ready', 'backups/local', 'offsite', 'catalog', 'tmp']:
                 (root / name).mkdir(mode=0o700)
             name = '20261016T003500Z-aaaaaaaa.wbackup'
             p = root / 'backups/ready' / name
@@ -37,6 +37,7 @@ s=m.Maintenance('/fixture/project','/fixture/backups')
             after.write_text(common + "job=os.environ['DUPLICATI__backup_name']\nassert job.startswith('Wirtschaft-Staging:')\nr=json.loads(pathlib.Path(os.environ['DUPLICATI__RESULTFILE']).read_text())\ns.confirm(r,os.environ['DUPLICATI__PARSED_RESULT'],job.split(':')[1])\n")
             before.chmod(0o700); after.chmod(0o700)
             command = ['docker', 'run', '--rm', '--platform', 'linux/amd64', '--network', 'none',
+                       '-e', 'TMPDIR=/fixture/tmp', '-e', 'HOME=/fixture',
                        '--user', str(os.getuid()) + ':' + str(os.getgid()),
                        '-v', str(root) + ':/fixture', '-v', str(HERE) + ':/code:ro',
                        '--entrypoint', '/app/duplicati/duplicati-cli', IMAGE,
