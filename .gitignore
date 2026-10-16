@@ -15,3 +15,7 @@ playwright-report/
 *.wbackup
 *.key
 *.pem
+
+# Operator Python test bytecode
+__pycache__/
+*.pyc

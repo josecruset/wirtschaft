@@ -104,7 +104,7 @@ pnpm openapi:check
 
 The 18-table domain foundation, Prisma mapping and schema corrections are documented in [the schema review](docs/schema-review.md). The API uses a separately provisioned NOSUPERUSER/NOBYPASSRLS read-only login and refuses bootstrap credentials. Migration/initialization and opt-in importer credentials remain separate; see [public API provisioning](docs/public-api.md). Account authentication is implemented; [immutable owner-scoped observation manifests](docs/observation-manifests.md) supply backend hooks for future saved dashboards. Official-data import is opt-in; startup never imports.
 
-See [the manual deployment procedure](docs/bootstrap-operations.md) and [the approved staging specification](docs/deployment-staging.md). No real staging inspection or deployment has been performed. Existing product/architecture documents remain specifications for subsequent issues.
+See [the manual deployment procedure](docs/bootstrap-operations.md) and [the approved staging specification](docs/deployment-staging.md). For operator-only artifact rotation and storage alarms see [backup maintenance](docs/backup-maintenance.md). Actual environment state belongs in the owner’s private operations report; repository configuration alone is not deployment evidence. Existing product/architecture documents remain specifications for subsequent issues.
 
 ## Database development
 
