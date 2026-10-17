@@ -81,3 +81,31 @@ test("failed login uses generic verification guidance and does not retry", async
   await screen.findByText(/Anmeldung fehlgeschlagen/);
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+test("registration explains gateway failures and keeps entered values for retry", async () => {
+  const fetch = vi.fn(async (path: string) => ({
+    ok: false,
+    status: path.endsWith("/register") ? 502 : 401,
+  }));
+  vi.stubGlobal("fetch", fetch);
+  window.history.replaceState(null, "", "/explorer#konto");
+  render(<Account />);
+  fireEvent.click(screen.getByRole("button", { name: "Registrieren" }));
+  fireEvent.change(screen.getByLabelText("Benutzername"), {
+    target: { value: "alice" },
+  });
+  fireEvent.change(screen.getByLabelText("E-Mail"), {
+    target: { value: "alice@example.invalid" },
+  });
+  fireEvent.change(screen.getByLabelText("Passwort"), {
+    target: { value: "Synthetic-Password-2026" },
+  });
+  fireEvent.submit(screen.getByLabelText("Passwort").closest("form")!);
+  await screen.findByText(/Kontodienst derzeit nicht verfügbar/);
+  expect(screen.getByLabelText("Benutzername")).toHaveValue("alice");
+  expect(screen.getByLabelText("E-Mail")).toHaveValue("alice@example.invalid");
+  expect(screen.getByLabelText("Passwort")).toHaveValue(
+    "Synthetic-Password-2026",
+  );
+  expect(fetch).toHaveBeenCalledTimes(2);
+});

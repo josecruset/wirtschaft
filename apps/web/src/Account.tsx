@@ -109,13 +109,15 @@ export function Account({
         setMessage(
           r.status === 429
             ? `Zu viele Versuche. Bitte warten Sie ${r.headers.get("Retry-After") ?? "60"} Sekunden.`
-            : r.status === 503
-              ? "Kontodienst derzeit nicht verfügbar. Statistiken bleiben ohne Anmeldung zugänglich."
+            : r.status >= 500
+              ? "Kontodienst derzeit nicht verfügbar. Bitte versuchen Sie es später erneut. Ihre Eingaben bleiben erhalten."
               : r.status === 401
                 ? "Anmeldung fehlgeschlagen. Prüfen Sie Ihre Zugangsdaten und bestätigen Sie Ihre E-Mail."
-                : "Aktion fehlgeschlagen. Prüfen Sie Ihre Eingaben oder fordern Sie einen neuen Link an.",
+                : r.status === 400 && path === "register"
+                  ? "Prüfen Sie Ihre Registrierung: Benutzername mit 3–40 Buchstaben, Ziffern, Unterstrich oder Bindestrich, gültige E-Mail und Passwort mit 12–128 Zeichen."
+                  : "Aktion fehlgeschlagen. Prüfen Sie Ihre Eingaben oder fordern Sie einen neuen Link an.",
         );
-        return;
+        return false;
       }
       if (path === "login" || path === "refresh") {
         const data: unknown = await r.json();
@@ -136,10 +138,12 @@ export function Account({
         setMessage(
           "Anfrage angenommen. Falls die Voraussetzungen erfüllt sind, senden wir Ihnen einen Link. Prüfen Sie auch Ihren Spam-Ordner. Falls nach einigen Minuten nichts ankommt, können Sie über E-Mail erneut bestätigen bzw. Passwort vergessen einen neuen Link anfordern.",
         );
+      return true;
     } catch {
       setMessage(
-        "Kontodienst derzeit nicht erreichbar. Bitte erneut versuchen.",
+        "Kontodienst derzeit nicht erreichbar. Bitte erneut versuchen. Ihre Eingaben bleiben erhalten.",
       );
+      return false;
     } finally {
       setBusy(false);
     }
@@ -163,8 +167,9 @@ export function Account({
             : mode === "reset-password"
               ? { token, password: read("password") }
               : { email: read("email") };
-    void action(mode, body);
-    form.reset();
+    void action(mode, body).then((succeeded) => {
+      if (succeeded) form.reset();
+    });
   }
   const titles: Record<Mode, string> = {
     login: "Anmelden",
