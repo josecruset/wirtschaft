@@ -183,6 +183,7 @@ export function PublicPortal() {
           <a href="#katalog">Datenkatalog</a>
           <a href="/explorer">Eigene Analyse</a>
           <a href="/explorer#konto">Konto</a>
+          <a href="/personal">Mein Datenbereich</a>
         </nav>
       </header>
       <div className="intro">

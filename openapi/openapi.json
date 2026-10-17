@@ -9232,6 +9232,59 @@
           "Authentication"
         ]
       }
+    },
+    "/private/statistics": {
+      "get": {
+        "description": "Protected operator-provisioned personal ifo snapshot. Exact verified owner UUID and current active session required on every read. Never part of public catalog, manifests, formulas, dashboards or sharing. PMI entries are metadata only: blocked, no observations. Missing configuration or foreign owner returns 404. No query parameters. No-store, independent 60 requests/min capacity.",
+        "operationId": "read_private_statistics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateStatisticsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query parameters are not accepted"
+          },
+          "401": {
+            "description": "No active verified session"
+          },
+          "403": {
+            "description": "Invalid Host"
+          },
+          "404": {
+            "description": "Missing or inaccessible private snapshot"
+          },
+          "429": {
+            "description": "Private request budget exhausted"
+          }
+        },
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Private statistics"
+        ]
+      }
     }
   },
   "components": {
@@ -13338,6 +13391,184 @@
         },
         "required": [
           "password"
+        ],
+        "additionalProperties": false
+      },
+      "PrivateSourceDto": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "file",
+          "url",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "PrivatePointDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          },
+          "value": {
+            "type": "string",
+            "description": "Original decimal text; never rounded in storage."
+          }
+        },
+        "required": [
+          "month",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PrivateSeriesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "climate",
+              "sectors",
+              "employment",
+              "exports"
+            ]
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "column": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivatePointDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "group",
+          "sheet",
+          "column",
+          "source",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "BlockedPrivateSeriesDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "blocked_rights"
+            ]
+          },
+          "imported": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "status",
+          "imported",
+          "enabled",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "PrivateStatisticsDto": {
+        "type": "object",
+        "properties": {
+          "publisher": {
+            "type": "string"
+          },
+          "fileVintage": {
+            "type": "string"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "snapshotSha256": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivateSourceDto"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivateSeriesDto"
+            }
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedPrivateSeriesDto"
+            }
+          }
+        },
+        "required": [
+          "publisher",
+          "fileVintage",
+          "retrievedAt",
+          "purpose",
+          "snapshotSha256",
+          "sources",
+          "series",
+          "blocked"
         ],
         "additionalProperties": false
       }

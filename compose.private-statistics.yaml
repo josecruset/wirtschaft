@@ -1,0 +1,10 @@
+# Optional owner-only snapshot. No source values or owner identity belong in Git/images.
+# Compose after the existing mail/catalog overrides; existing API secrets are retained.
+services:
+  api:
+    environment:
+      PRIVATE_STATISTICS_FILE: /run/secrets/private_statistics
+    secrets: [private_statistics]
+secrets:
+  private_statistics:
+    file: "${SECRET_DIR:?Set protected secret directory}/private-statistics.json"

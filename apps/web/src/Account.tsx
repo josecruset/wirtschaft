@@ -229,6 +229,9 @@ export function Account({
       </details>
       {user ? (
         <div>
+          <p>
+            <a href="/personal">Mein privater Datenbereich →</a>
+          </p>
           <AccountManagement
             getCsrf={csrf}
             onClosed={() => {

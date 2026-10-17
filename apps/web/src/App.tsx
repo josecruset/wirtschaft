@@ -1,3 +1,4 @@
+import { PrivateStatistics } from "./PrivateStatistics";
 import { CrossExplorer } from "./CrossExplorer";
 import { PilotDashboard } from "./PilotDashboard";
 import { PublicPortal } from "./PublicPortal";
@@ -71,6 +72,8 @@ export function App() {
       {window.location.pathname === "/" &&
       !/^#(?:verify|reset)=/.test(window.location.hash) ? (
         <PublicPortal />
+      ) : window.location.pathname === "/personal" ? (
+        <PrivateStatistics />
       ) : window.location.pathname === "/pilot" ? (
         <PilotDashboard />
       ) : (
