@@ -241,18 +241,19 @@ function PrivateContent({ userId }: { userId: string }) {
       </div>
       {!validRange && <p role="alert">„Von“ muss vor „Bis“ liegen.</p>}
       <p>
-        Monatsreihen aus den ifo-Originaldateien. Indizes (2015 = 100) und
-        Salden in Prozentpunkten werden getrennt dargestellt. Lücken werden
-        nicht aufgefüllt. Originalwerte bleiben unverändert; die Diagramme
-        verwenden Zahlen nur für die Darstellung. Es handelt sich um
-        Umfrageindikatoren, keine gemessenen Produktionswachstumsraten.
+        Alle neun Monatsreihen sind laut Kopfzeilen der ifo-Originaldateien
+        saisonbereinigt. Indizes (2015 = 100) und Salden in Prozentpunkten
+        werden getrennt dargestellt. Lücken werden nicht aufgefüllt.
+        Originalwerte bleiben unverändert; die Diagramme verwenden Zahlen nur
+        für die Darstellung. Es handelt sich um Umfrageindikatoren, keine
+        gemessenen Produktionswachstumsraten.
       </p>
       {groups.map(([id, title]) => {
         const series = data.series.filter((s) => s.group === id);
         return (
           <section className="private-panel" key={id}>
             <h2>{title}</h2>
-            <p>{series[0]?.unit} · Deutschland · monatlich</p>
+            <p>{series[0]?.unit} · Deutschland · monatlich · saisonbereinigt</p>
             {validRange && <IfoChart series={series} from={from} to={to} />}
             <div className="private-latest">
               {series.map((s) => {
