@@ -157,10 +157,28 @@ class ProducerTests(ProducerFixture):
 
     def test_success_publishes_only_after_confirmed_resume(self):
         calls, mock = self.fixture_call('api\n')
-        with mock: self.producer.run(acceptance=True)
+        observed = []
+        def hint(*args, **kwargs):
+            with self.producer.lock():
+                observed.append(args[0])
+            return subprocess.CompletedProcess(args[0], 0)
+        with mock, patch.object(p.subprocess, 'run', side_effect=hint):
+            self.producer.run(acceptance=True)
         self.assertEqual(read_json(self.root / 'evidence/latest-backup.json')['resumedServices'], ['api'])
         self.assertFalse(self.producer.state.exists())
         self.assertEqual(len(list((self.backups / 'ready').iterdir())), 1)
+        self.assertEqual(observed, [['systemctl', 'start', '--no-block',
+                                     'wirtschaft-offsite-dispatch.service']])
+
+    def test_successful_fallback_backup_dispatches_after_publication(self):
+        calls, mock = self.fixture_call('worker\n')
+        with mock, patch.object(self.producer, 'in_window', return_value=True), \
+             patch.object(p.subprocess, 'run') as dispatch_hint:
+            self.producer.run(fallback=True)
+        self.assertTrue(read_json(self.root / 'evidence/latest-backup.json')['verified'])
+        self.assertEqual(len(list((self.backups / 'ready').iterdir())), 1)
+        dispatch_hint.assert_called_once()
+        self.assertIn('wirtschaft-offsite-dispatch.service', dispatch_hint.call_args.args[0])
 
 
 class SignalRegressionTests(ProducerFixture):
