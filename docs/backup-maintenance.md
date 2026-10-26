@@ -67,6 +67,56 @@ then the reservation is removed and rotation may proceed. Missing IDs, fresh
 replays and swapped results are refused. Protected manifests remain for audit.
 Do not print environments, raw result logs or settings: they may contain secrets.
 
+### Event-driven run of the dedicated job
+
+After the producer has verified the encrypted archive, atomically published its
+SHA-256/release marker and recovered its previously running writers, it releases
+the common producer lock and asks systemd to start
+`wirtschaft-offsite-dispatch.service`. A skipped fallback does not publish a new
+artifact and does not send this event. The enabled
+`wirtschaft-offsite-dispatch.timer` also reconciles the latest verified marker on
+boot and every five minutes, covering a host restart or a failed systemd hint.
+
+`deployment/offsite_dispatch.py` accepts only a marker that matches the protected
+`ready` inventory and binds its state to artifact name, SHA-256 and release
+commit. It checks the Duplicati server is running, confirms that ID `3` still
+names `Wirtschaft-Staging`, and uses the documented `duplicati-server-util
+run 3` command inside the existing `duplicati` container. It never reads or
+writes Duplicati's SQLite database. The utility call is serialized; a running
+or queued Duplicati task defers dispatch. `offsite-dispatch.json` and the
+append-only, mode-0600 `offsite-dispatch.log` persist attempts and outcomes.
+Failures use at most six submissions, with delays of 1 minute, 5 minutes,
+15 minutes, 30 minutes and 1 hour between attempts; exhaustion stops submissions.
+A restart reconciles the same artifact and its retry deadline. Repeated events for an
+already submitted artifact do not submit again until the retry deadline, and a
+matching entry in `offsite-receipts.json` is the only state that marks the
+offsite operation confirmed. Local production success is reported separately.
+
+The timer's age alarm remains authoritative: a missing offsite receipt warns
+after 26 hours and becomes critical after 28 hours. The local backup is normally
+published at 02:35 Europe/Madrid and dispatch starts after the producer releases
+its lock, so the existing 45-minute required-hook freshness check remains
+sufficient. No freshness check is disabled or widened.
+
+For the approved cutover, install the two new `wirtschaft-offsite-dispatch.*`
+units and `offsite_dispatch.py` in the versioned backup directory. In the
+Duplicati UI, disable the schedule for **only** `Wirtschaft-Staging` (ID 3),
+leaving the job, target, encryption, retention, filters and hooks intact; then
+enable only the new dispatch timer. Confirm its first controlled invocation
+against Duplicati's status and verify that it references job 3. Verify IDs 1, 2,
+4 and 5 retain their previous schedules, options and enabled states. Run one real
+end-to-end operation only after separate release approval: verify the producer's
+`verified` marker and SHA-256, observe a Duplicati `Success` with no
+warnings/errors, then confirm the matching file and timestamp appear in
+`offsite-receipts.json` and the age monitor returns to healthy. A local marker or
+ServerUtil queue response is not offsite proof.
+
+Rollback after a failed cutover: disable only the new dispatch timer, resolve
+any `offsite-active.json` reservation using the existing offline reconciliation
+procedure, and restore the previous schedule for ID 3 in the UI. Keep its hooks,
+archives, receipts, encryption and retention intact. Do not alter other jobs or
+remove an active reservation while Duplicati may still be reading its source.
+
 Failed, timed-out, malformed and orphan sessions remain reserved; no clock/PID
 heuristic releases them. The monitor alarms on reservations older than two hours.
 Offline reconciliation requires quiescing the own scheduler, proving all related
@@ -137,8 +187,9 @@ receipt confirmation is a separate acceptance step.
 
 ```sh
 python3 -m unittest discover -s deployment -p 'test_backup_*.py' -v
+python3 -m unittest deployment.test_offsite_dispatch -v
 node --test scripts/backup-maintenance.test.mjs
-systemd-analyze verify deployment/wirtschaft-backup.service deployment/wirtschaft-backup-fallback.service deployment/wirtschaft-backup-storage.service deployment/wirtschaft-backup-storage.timer
+systemd-analyze verify deployment/wirtschaft-backup.service deployment/wirtschaft-backup-fallback.service deployment/wirtschaft-backup-storage.service deployment/wirtschaft-backup-storage.timer deployment/wirtschaft-offsite-dispatch.service deployment/wirtschaft-offsite-dispatch.timer
 ```
 
 Tests exercise actual fixture file moves/deletions, missing receipts, last-good

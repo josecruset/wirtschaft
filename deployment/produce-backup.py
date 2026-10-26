@@ -38,6 +38,7 @@ class Producer:
         self.recovering = False
         self.spawning = False
         self.owner = os.environ.get('INVOCATION_ID') or uuid.uuid4().hex
+        self.published = False
 
     def on_signal(self, number, frame):
         self.interrupted = True
@@ -264,6 +265,7 @@ class Producer:
                 'commit': e['RELEASE_SHA'], 'createdAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 'verified': True, 'mode': 'stopped-own-writers-exported-mvcc', 'resumedServices': resume}
         atomic_json(self.root / 'evidence/latest-backup.json', meta)
+        self.published = True
         print(json.dumps({'produced': ready.name, 'sha256': digest, 'resumedServices': resume}))
 
     @staticmethod
@@ -276,6 +278,19 @@ class Producer:
                 self.resume()
             else:
                 self.produce(acceptance, fallback)
+        # Start the event consumer only after releasing the producer lock, so
+        # Duplicati's required hook can reserve the verified artifact.
+        if self.published:
+            try:
+                subprocess.run(['systemctl', 'start', '--no-block',
+                                'wirtschaft-offsite-dispatch.service'],
+                               check=True, timeout=10, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL)
+            except (OSError, subprocess.SubprocessError):
+                # The persistent timer reconciles latest-backup.json after a
+                # transient systemd failure or host restart.
+                print('Offsite dispatch hint unavailable; persistent retry remains queued',
+                      file=sys.stderr)
 
 
 def main():

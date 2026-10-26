@@ -1,0 +1,14 @@
+[Unit]
+Description=Dispatch a verified Wirtschaft backup to its dedicated Duplicati job
+After=docker.service
+Requires=docker.service
+OnFailure=wirtschaft-backup-alert.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /srv/wirtschaft/bin/offsite_dispatch.py
+TimeoutStartSec=90
+Nice=10
+IOSchedulingClass=idle
