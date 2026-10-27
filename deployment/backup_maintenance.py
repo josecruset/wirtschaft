@@ -164,7 +164,11 @@ class Maintenance:
             return self._rotate(receipts)
 
     def _rotate(self, receipts):
-        """Caller holds the common lock; reservation must also be absent."""
+        """Validate protected state without moving or deleting any archive.
+
+        Rotation remains disabled until it is separately approved. Successful
+        offsite receipts never authorize changes to the local archive set.
+        """
         self.assert_idle()
         latest, marker = self.latest()
         ready, local = self.inventory(self.ready), self.inventory(self.local)
@@ -172,37 +176,8 @@ class Maintenance:
             raise ValueError("latest missing or changed")
         if set(ready) & set(local):
             raise ValueError("ambiguous duplicate artifact")
-        moved, deleted = [], []
-        for name, signature in ready.items():
-            if name == latest or receipts["files"].get(name) != signature:
-                continue
-            # Private, same-filesystem directories and common producer lock;
-            # never overwrite any existing destination.
-            destination = self.local / name
-            if destination.exists() or destination.is_symlink():
-                raise ValueError("rotation collision")
-            os.rename(self.ready / name, destination)
-            sync_dir(self.ready)
-            sync_dir(self.local)
-            local[name] = signature
-            moved.append(name)
-        # Current ready archive plus six local snapshots: seven in total.
-        # Never delete unconfirmed files, even when the budget is exceeded.
-        confirmed = {k for k, v in local.items() if receipts["files"].get(k) == v}
-        keep = set(sorted(confirmed, reverse=True)[:6])
-        for name, signature in local.items():
-            if name not in keep and receipts["files"].get(name) == signature:
-                secure(self.local / name)
-                (self.local / name).unlink()
-                deleted.append(name)
-        sync_dir(self.local)
-        present = set(self.inventory(self.ready)) | set(self.inventory(self.local))
-        receipts["files"] = {k: v for k, v in receipts["files"].items() if k in present}
-        atomic_json(self.evidence / "offsite-receipts.json", receipts)
-        result = {"at": now().isoformat(), "moved": moved, "deleted": deleted,
-                  "protectedLatest": latest}
-        atomic_json(self.evidence / "last-rotation.json", result)
-        return result
+        return {"at": now().isoformat(), "moved": [], "deleted": [],
+                "protectedLatest": latest, "rotationDisabled": True}
 
     def prepare(self):
         with self.lock():
