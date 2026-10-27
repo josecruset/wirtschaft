@@ -40,12 +40,12 @@ class RotationTests(unittest.TestCase):
         self.sid = session["id"]
         return session
 
-    def test_confirmed_rotation_retains_latest_and_six_previous(self):
+    def test_confirmed_receipts_never_move_or_delete_archives(self):
         result = self.service.rotate({"files": dict(self.files)})
-        self.assertEqual(list(self.service.ready.iterdir()), [self.service.ready / self.latest])
-        self.assertEqual(len(list(self.service.local.iterdir())), 6)
-        self.assertEqual(len(result["deleted"]), 3)
-        self.assertNotIn(self.latest, result["deleted"])
+        self.assertEqual(len(list(self.service.ready.iterdir())), 10)
+        self.assertEqual(list(self.service.local.iterdir()), [])
+        self.assertEqual(result["moved"] + result["deleted"], [])
+        self.assertTrue(result["rotationDisabled"])
 
     def test_no_receipt_no_move_or_delete_even_over_limit(self):
         result = self.service.rotate({"files": {}})
@@ -91,13 +91,14 @@ class RotationTests(unittest.TestCase):
         d.update(changes)
         return {"Data": d, "Exception": None}
 
-    def test_real_success_receipt_then_idempotent_rotation(self):
+    def test_real_success_receipt_preserves_all_archives(self):
         self.prepare()
         self.service.confirm(self.result(), "Success", self.sid)
-        self.assertEqual(len(list(self.service.local.iterdir())), 6)
+        self.assertEqual(len(list(self.service.local.iterdir())), 0)
+        self.assertEqual(len(list(self.service.ready.iterdir())), 10)
         result = self.prepare()
-        self.assertEqual(len(result["files"]), 1)
-        self.assertEqual(len(self.service.receipts()["files"]), 7)
+        self.assertEqual(len(result["files"]), 10)
+        self.assertEqual(len(self.service.receipts()["files"]), 10)
 
     def test_dry_run_warning_interrupted_and_replayed_result_do_not_authorize_deletion(self):
         self.prepare()
