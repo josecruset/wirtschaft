@@ -1,4 +1,4 @@
-# Wirtschaft backup rotation and storage alarms
+# Wirtschaft backups and storage alarms
 
 These explicitly operated host tools supplement the reviewed encrypted backup
 producer. They do not migrate the database, import data, restart the shared proxy,
@@ -15,29 +15,19 @@ unexpected names, changed hashes, missing latest markers and unsafe permissions
 stop maintenance. Production CLI roots are fixed; `/source` is the sole supported
 prefix for execution inside the existing Duplicati container.
 
-Only `ready` is a Duplicati source. After a proven successful offsite backup,
-older confirmed archives move atomically to `local`, outside that source. At
-steady state `ready` contains the current archive and `local` retains six previous
-confirmed snapshots: seven captures total (normally seven nights). Older local
-files may be removed only with a matching filename, size and SHA256 receipt. The
-current verified archive is never removed. Unconfirmed or changed files are
-retained and capacity alarms take precedence over destructive cleanup. Failed
-backups do not authorize rotation or deletion. Rotation cannot overlap the
-producer; both use its project-specific lock and check a durable active-transfer reservation. See [the P1 correction and staging containment report](pr34-p1-review.md) before installing this revision.
-
-Before a backup, already confirmed old files are removed from the source, so
-daily Duplicati versions stop accumulating all historical source archives.
-Existing offsite retention remains `1W:1D,4W:1W,12M:1M`. It applies to backup
-versions; at most an extra capture can still occur in a version when an older
-unconfirmed archive must first be transferred. This is an infrastructure backup
-policy, not an implementation of account erasure or legal retention under #23.
+Only `ready` is a Duplicati source. Automatic local archive rotation and deletion
+are disabled. Successful receipts prove offsite transfer only; they do not
+authorize moving or removing local archives. All archives remain in `ready`, and
+capacity alarms take precedence. Any rotation requires a separate approved change.
+Existing Duplicati version retention remains `1W:1D,4W:1W,12M:1M`; it is
+independent of local archive handling.
 
 ## Duplicati integration: only the Wirtschaft job
 
 Keep the existing required preflight, including freshness, release, SHA256 and
 full authenticated archive verification. Append the maintenance `before` action
-to that same required hook. This ensures a preparation/rotation failure also
-prevents the transfer. Keep the ordinary before hook as the own no-op; never
+to that same required hook. This ensures a preparation failure also prevents the
+transfer. Keep the ordinary before hook as the own no-op; never
 inherit general scripts that stop other services.
 
 Set **only this job's** `run-script-after` to its own shell wrapper invoking:
@@ -58,12 +48,12 @@ the after-script path before the required hook, so changing that path in hook
 output would not bind a session; the supported option dictionary is intentional.
 
 All source files remain reserved between hook processes. New preparation,
-producer capture/publication, rotation and restore-bootstrap are refused while
+producer capture/publication and restore-bootstrap are refused while
 a session is active. The after hook requires the exact active ID, a real,
 non-interrupted, non-dry-run `Success` with zero warnings/errors, matching complete
 file inventory and filesystem identities, operation/source/target and timestamps.
 Receipts and once-only session/result consumption are one atomic ledger write;
-then the reservation is removed and rotation may proceed. Missing IDs, fresh
+then the reservation is removed. Rotation remains disabled. Missing IDs, fresh
 replays and swapped results are refused. Protected manifests remain for audit.
 Do not print environments, raw result logs or settings: they may contain secrets.
 
