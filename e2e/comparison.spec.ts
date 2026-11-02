@@ -36,7 +36,7 @@ test("anonymous published DE/ES journey: filters, line/table, provenance, compat
     page.getByRole("table").getByText("110.0000000000", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("table").getByText(/suppressed/)).toBeVisible();
-  await expect(page.locator(".chart svg")).toBeVisible();
+  await expect(page.locator(".comparison-result .chart svg")).toBeVisible();
   const correlation = page.getByRole("region", {
     name: "Korrelation kompatibler Reihen",
   });
@@ -67,8 +67,12 @@ test("anonymous published DE/ES journey: filters, line/table, provenance, compat
     path: `test-results/comparison-${info.project.name}.png`,
     fullPage: info.project.name === "desktop",
   });
-  await page.locator(".chart").hover({ position: { x: 75, y: 120 } });
-  await expect(page.locator(".chart")).toContainText("Germany: 100.0000000000");
+  await page
+    .locator(".comparison-result .chart")
+    .hover({ position: { x: 75, y: 120 } });
+  await expect(page.locator(".comparison-result .chart")).toContainText(
+    "Germany: 100.0000000000",
+  );
   await page
     .getByRole("combobox", { name: "Darstellung", exact: true })
     .selectOption("index");

@@ -26,6 +26,14 @@ function mockApi({ empty = false, status = 200 } = {}) {
         headers: new Headers(),
         json: async () => ({ status: 401 }),
       };
+    // The independent homepage feature has its own success/error tests.
+    if (path.includes("/observations?"))
+      return {
+        ok: false,
+        status: 404,
+        headers: new Headers(),
+        json: async () => ({ status: 404 }),
+      };
     const route = path.split("?")[0]!;
     const body = route.endsWith("/indicators")
       ? { items: empty ? [] : [indicator], nextCursor: null }

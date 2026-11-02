@@ -1,3 +1,4 @@
+import { DailyChart } from "./DailyChart";
 import { CrossExplorer } from "./CrossExplorer";
 import type { AnalysisRequest } from "./AnalysisChart";
 import { CorrelationPanel } from "./CorrelationPanel";
@@ -135,6 +136,7 @@ export function Explorer() {
           Reihe behält ihre Definition, Quelle und Revision.
         </p>
       </div>
+      <DailyChart />
       <div
         className={
           workflow === "analysis" ? "workspace cross-workspace" : "workspace"

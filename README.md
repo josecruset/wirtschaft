@@ -38,6 +38,11 @@ Do not use `down -v` on persistent data. The worker reports `mode: idle` and imp
 
 ## Workspace and contracts
 
+The homepage includes a [daily rotating chart](docs/daily-homepage-chart.md) from
+the published catalog, with original values, attribution and expandable revision
+details. Selection changes at midnight in Europe/Madrid; no new import or
+publication is performed.
+
 | Path                                            | Purpose                                                                                                       |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `apps/api`                                      | NestJS public catalog/observations API; restricted DB role, readiness and generated OpenAPI; sanitized errors |
