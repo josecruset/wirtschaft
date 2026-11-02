@@ -101,6 +101,11 @@ test("homepage automatically shows the daily chart, keeps exact source data and 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  expect(
+    await page
+      .locator(".catalog-stats")
+      .evaluate((e) => e.scrollWidth <= e.clientWidth),
+  ).toBe(true);
   await daily
     .getByRole("button", { name: "Originalwerte und Quellen schließen" })
     .click();
