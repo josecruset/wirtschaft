@@ -1,5 +1,6 @@
 // Synthetic wire fixtures for UI tests only; never imported by the application.
 import type { Comparison, Series } from "./comparison";
+import type { Observations } from "./daily-chart";
 export const indicator = {
   id: "00000000-0000-4000-8000-000000000003",
   code: "HICP_TOTAL",
@@ -88,3 +89,15 @@ export const fixtureComparison: Comparison = {
     })),
   })),
 };
+
+export function fixtureObservations(series = fixtureSeries[0]!): Observations {
+  return {
+    series,
+    snapshotAt: fixtureComparison.snapshotAt,
+    nextCursor: null,
+    warnings: fixtureComparison.warnings,
+    observations: fixtureComparison.periods.map((p) => ({
+      ...p.values[0]!.observation!,
+    })),
+  };
+}
