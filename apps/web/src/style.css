@@ -682,6 +682,7 @@ footer {
   margin-bottom: 28px;
   border-top: 4px solid #0f766e;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .daily-chart h2 {
   font-size: clamp(1.4rem, 2.8vw, 2.2rem);

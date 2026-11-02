@@ -33,6 +33,14 @@ test("homepage automatically shows the daily chart, keeps exact source data and 
     if (path.endsWith("/observations")) {
       const series = seriesCatalog.find((s) => path.includes(s.id))!;
       const data = fixtureObservations(series);
+      data.series = {
+        ...data.series,
+        dataset: {
+          ...data.series.dataset,
+          attribution:
+            "Source: World Bank — World Development Indicators, https://data.worldbank.org/indicator/SH.XPD.CHEX.PC.CD. Original measurements; consult the linked source license and methodology.",
+        },
+      };
       // More periods exercise a visible trend and an explicit missing value.
       data.observations = Array.from({ length: 24 }, (_, i) => {
         const year = 2023 + Math.floor(i / 12);
