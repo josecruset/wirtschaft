@@ -3,11 +3,13 @@
 }
 .catalog-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin: 0 0 28px;
 }
 .catalog-stats > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: white;
   border: 1px solid #cedcdd;
   border-radius: 12px;
@@ -676,4 +678,41 @@ footer {
 }
 .public-portal .catalog-stats > div {
   padding: 12px 20px;
+}
+
+.daily-chart {
+  margin-bottom: 28px;
+  border-top: 4px solid #0f766e;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.daily-chart h2 {
+  font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.daily-chart-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.daily-chart-value {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 700;
+  margin: 4px 0 12px;
+  overflow-wrap: anywhere;
+}
+.daily-chart-value span {
+  font-size: 1rem;
+  font-weight: 400;
+}
+.daily-chart-explore {
+  display: inline-block;
+  margin: 12px;
+}
+.daily-chart .comparison-result {
+  border: 0;
+  padding: 0;
 }

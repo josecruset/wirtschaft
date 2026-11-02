@@ -1,3 +1,4 @@
+import { DailyChart } from "./DailyChart";
 import { indicatorName, indicatorNote } from "./indicatorNotes";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -195,6 +196,7 @@ export function PublicPortal() {
           Diagrammen.
         </p>
       </div>
+      <DailyChart />
       <div className="catalog-stats" aria-label="Tatsächlicher Datenbestand">
         <div>
           <strong>{definitions || "…"}</strong>Kennzahlendefinitionen

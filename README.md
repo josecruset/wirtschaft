@@ -36,6 +36,8 @@ docker compose --env-file .env down
 
 Do not use `down -v` on persistent data. The worker reports `mode: idle` and imports only through the explicit operator CLI and accepts no HTTP jobs.
 
+The homepage includes a [daily rotating chart](docs/daily-homepage-chart.md) of published series, with source attribution and original values.
+
 ## Workspace and contracts
 
 | Path                                            | Purpose                                                                                                       |
