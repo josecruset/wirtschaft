@@ -83,25 +83,16 @@ export function chartOption(result: Comparison) {
     })),
   };
 }
-export function ComparisonChart({
+export function SeriesPlot({
   result,
-  chartType,
-  onWindowChange,
-  compact = false,
+  label = "Liniendiagramm der ausgewählten Reihen; Lücken bleiben unverbunden. Exakte Werte in der Datentabelle.",
 }: {
   result: Comparison;
-  chartType: "line" | "table";
-  compact?: boolean;
-  onWindowChange?: (offset: number) => void;
+  label?: string;
 }) {
-  const titleId = useId();
   const element = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
   useEffect(() => {
-    onWindowChange?.(page * 24);
-  }, [page, onWindowChange]);
-  useEffect(() => {
-    if (chartType !== "line" || !element.current) return;
+    if (!element.current) return;
     const chart = init(element.current, undefined, { renderer: "svg" });
     chart.setOption(chartOption(result));
     const resize = () => chart.resize();
@@ -116,22 +107,48 @@ export function ComparisonChart({
       window.removeEventListener("resize", resize);
       chart.dispose();
     };
-  }, [result, chartType]);
+  }, [result]);
+  return <div className="chart" ref={element} role="img" aria-label={label} />;
+}
+export function ComparisonChart({
+  result,
+  chartType,
+  onWindowChange,
+  compact = false,
+}: {
+  result: Comparison;
+  chartType: "line" | "table";
+  compact?: boolean;
+  onWindowChange?: (offset: number) => void;
+}) {
+  const titleId = useId();
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    onWindowChange?.(page * 24);
+  }, [page, onWindowChange]);
   const pageCount = Math.max(1, Math.ceil(result.periods.length / 24));
   const currentPage = Math.min(page, pageCount - 1);
   return (
     <section className="comparison-result" aria-labelledby={titleId}>
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Öffentlicher Vergleich</p>
+          <p className="eyebrow">
+            {result.series.length === 1
+              ? "Veröffentlichte Zeitreihe"
+              : "Öffentlicher Vergleich"}
+          </p>
           <h2 id={titleId}>
             {result.mode === "index"
               ? `Gemeinsame Indexbasis · ${displayDate(result.basePeriod!)}`
-              : "Gemessene Index- und Kennzahlenniveaus"}
+              : result.series.length === 1
+                ? "Originalwerte der Zeitreihe"
+                : "Gemessene Index- und Kennzahlenniveaus"}
           </h2>
         </div>
         <span className="badge">
-          {result.series.length} Reihen · {result.periods.length} Perioden
+          {result.series.length}{" "}
+          {result.series.length === 1 ? "Reihe" : "Reihen"} ·{" "}
+          {result.periods.length} Perioden
         </span>
       </div>
       <p>
@@ -147,14 +164,7 @@ export function ComparisonChart({
           Datenstand ändern.
         </p>
       )}
-      {chartType === "line" && (
-        <div
-          className="chart"
-          ref={element}
-          role="img"
-          aria-label="Liniendiagramm der ausgewählten Reihen; Lücken bleiben unverbunden. Exakte Werte in der Datentabelle."
-        />
-      )}
+      {chartType === "line" && <SeriesPlot result={result} />}
       <p className="muted">
         Die Grafik verwendet gerundete Darstellungszahlen. Die Tabelle bewahrt
         exakte Dezimalwerte. Lücken werden weder interpoliert noch durch Null

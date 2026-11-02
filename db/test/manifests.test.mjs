@@ -391,7 +391,7 @@ test("restricted roles: no public/auth direct manifest access, no raw/private im
         ).status,
         404,
       );
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 37);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 38);
     await h.client.query(`GRANT SELECT ON observation_manifest TO ${h.role}`);
     await assert.rejects(h.privateDb.assertRole());
     await h.client.query(

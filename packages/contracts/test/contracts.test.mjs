@@ -50,6 +50,7 @@ test("generated public contract preserves health and exact decimal/revision meta
       "/api/v1/auth/request-password-reset",
       "/api/v1/auth/reset-password",
       "/api/v1/users/me",
+      "/api/v1/private/statistics",
       "/api/v1/dashboards",
       "/api/v1/dashboards/{id}",
       "/api/v1/dashboards/{id}/revisions",

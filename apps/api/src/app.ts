@@ -1,3 +1,6 @@
+import { PrivateStatisticsController } from "./private-statistics/controller";
+import { PrivateStatisticsService } from "./private-statistics/service";
+import { privateStatisticsLimits } from "./private-statistics/limits";
 import { CrossAnalysisController } from "./cross-analysis/controller";
 import { CrossAnalysisService } from "./cross-analysis/service";
 import { analysisSchemas } from "./cross-analysis/openapi";
@@ -100,6 +103,7 @@ export async function createApp(
   database?: Pick<DatabaseService, "ready">,
   options: {
     globalRequestsPerMinute?: number;
+    privateStatisticsFile?: string;
     authService?: AuthService;
     authRequestsPerMinute?: number;
     manifestDatabase?: ManifestDatabase;
@@ -112,6 +116,7 @@ export async function createApp(
   const document = { render: (): unknown => undefined };
   @Module({
     controllers: [
+      PrivateStatisticsController,
       AuthController,
       AccountController,
       HealthController,
@@ -124,6 +129,16 @@ export async function createApp(
       DashboardReadController,
     ],
     providers: [
+      {
+        provide: PrivateStatisticsService,
+        inject: [AuthService],
+        useFactory: (auth: AuthService) =>
+          new PrivateStatisticsService(
+            auth,
+            options.privateStatisticsFile ??
+              process.env.PRIVATE_STATISTICS_FILE,
+          ),
+      },
       StatisticsService,
       {
         provide: CrossAnalysisService,
@@ -217,6 +232,7 @@ export async function createApp(
   });
   app.setGlobalPrefix("api/v1");
   app.use(helmet());
+  app.use(privateStatisticsLimits());
   app.use(publicLimits(options.globalRequestsPerMinute));
   app.use(authLimits(options.authRequestsPerMinute));
   app.use(formulaLimits(options.formulaRequestsPerMinute));

@@ -810,7 +810,7 @@ test("formula capabilities: private immutable versions, IDOR, pinned correction 
 test("owner dashboard CRUD, exact multi-chart revisions, duplicate/layout saves and immutable composite provenance", () =>
   harness(async (h) => {
     assert.deepEqual(DASHBOARD_SIGNATURES, DASHBOARD_FUNCTIONS);
-    assert.equal(Object.keys(createDocument(h.app).paths).length, 37);
+    assert.equal(Object.keys(createDocument(h.app).paths).length, 38);
     const d = await h.create(),
       second = await h.create("Second");
     let s = await h.save(d, [h.tile(), { ...h.tile(), chartType: "table" }]);
