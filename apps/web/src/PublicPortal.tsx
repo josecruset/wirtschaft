@@ -329,8 +329,6 @@ export function PublicPortal() {
           </small>
         </div>
       </section>
-      {catalog.isFetching && <p role="status">Datenkatalog wird geladen …</p>}
-      {catalog.error && <p role="alert">{catalog.error.message}</p>}
       {!!series.length &&
         codes.map((code) => (
           <MetricChart
@@ -355,185 +353,231 @@ export function PublicPortal() {
             <p className="eyebrow">Selbst entdecken</p>
             <h2>Der Datenkatalog</h2>
           </div>
-          <span>{matches.length} Kennzahlendefinitionen gefunden</span>
+          {catalog.isSuccess && (
+            <span role="status">
+              {matches.length} Kennzahlendefinitionen gefunden
+            </span>
+          )}
         </div>
-        <div className="catalog-filter-grid">
-          <label>
-            Kennzahl suchen
-            <input
-              type="search"
-              value={q}
-              maxLength={200}
-              placeholder="z. B. Schulden, Wohnen, Lebenserwartung"
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </label>
-          <label>
-            Thema
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
+        {catalog.isPending && <p role="status">Datenkatalog wird geladen …</p>}
+        {catalog.isError && (
+          <div>
+            <p role="alert">Der Datenkatalog konnte nicht geladen werden.</p>
+            <button
+              disabled={catalog.isFetching}
+              onClick={() => void catalog.refetch()}
             >
-              <option value="">Alle Themen</option>
-              {[
-                ...new Set(
-                  series.map((s) => categoryLabel(s.indicator.category)),
-                ),
-              ]
-                .sort()
-                .map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Quelle
-            <select value={source} onChange={(e) => setSource(e.target.value)}>
-              <option value="">Alle Quellen</option>
-              {[...new Set(series.map((s) => s.dataset.source.name))]
-                .sort()
-                .map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Frequenz
-            <select
-              value={frequency}
-              onChange={(e) => setFrequency(e.target.value)}
-            >
-              <option value="">Alle Frequenzen</option>
-              <option value="annual">Jährlich</option>
-              <option value="monthly">Monatlich</option>
-            </select>
-          </label>
-          <label>
-            Verfügbar für
-            <select
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-            >
-              <option value="">Alle Länder und Gebiete</option>
-              {areas.map((a) => (
-                <option key={a.code} value={a.code}>
-                  {a.name} ({a.code})
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="indicator-grid">
-          {matches.map((group) => {
-            const s = group[0]!;
-            return (
-              <article key={s.indicator.code} className="indicator-card">
-                <p className="eyebrow">{categoryLabel(s.indicator.category)}</p>
-                <h3>{indicatorName(s.indicator)}</h3>
-                <p>
-                  {s.unit} ·{" "}
-                  {s.frequency === "annual" ? "jährlich" : "monatlich"}
-                </p>
-                <p className="muted">
-                  {s.dataset.source.name}
-                  <br />
-                  {group.length} Gebiete · Messwerte bis{" "}
-                  {group
-                    .map((r) => r.lastAvailable ?? "")
+              Katalog erneut laden
+            </button>
+          </div>
+        )}
+        {catalog.isSuccess && (
+          <>
+            <div className="catalog-filter-grid">
+              <label>
+                Kennzahl suchen
+                <input
+                  type="search"
+                  value={q}
+                  maxLength={200}
+                  placeholder="z. B. Schulden, Wohnen, Lebenserwartung"
+                  onChange={(e) => setQ(e.target.value)}
+                />
+              </label>
+              <label>
+                Thema
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value="">Alle Themen</option>
+                  {[
+                    ...new Set(
+                      series.map((s) => categoryLabel(s.indicator.category)),
+                    ),
+                  ]
                     .sort()
-                    .at(-1)
-                    ?.slice(0, 7) || "unbekannt"}
-                </p>
-                <button
-                  onClick={() => {
-                    setCustom(s.indicator.code);
-                    const available = [...group]
-                      .sort((a, b) =>
-                        String(b.lastAvailable ?? "").localeCompare(
-                          String(a.lastAvailable ?? ""),
-                        ),
-                      )
-                      .filter(
-                        (r) =>
-                          r.lastAvailable && r.lastAvailable >= "2016-01-01",
-                      )
-                      .map((s) => s.region.code);
-                    setCountries(
-                      ["DE", "ES", ...available]
-                        .filter(
-                          (c, i, all) =>
-                            available.includes(c) && all.indexOf(c) === i,
-                        )
-                        .slice(0, 2),
-                    );
-                    setFrom(
-                      s.frequency === "monthly" ? "2017-01-01" : "2016-01-01",
-                    );
-                    setTo(
-                      s.frequency === "monthly" ? "2026-10-01" : "2026-01-01",
-                    );
-                    document
-                      .getElementById("public-chart-start")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                >
-                  Diagramm anzeigen
-                </button>
-                {" · "}
-                <a
-                  href={`/explorer?indicator=${encodeURIComponent(s.indicator.id)}`}
-                >
-                  Freie Analyse →
-                </a>
-                <details>
-                  <summary>Definition, Quelle und Datenabdeckung</summary>
-                  <p>{indicatorNote(s.indicator)}</p>
-                  <p className="muted">
-                    Deutsche Erläuterung: Wirtschaft. Amtliche
-                    Originaldefinition: {s.indicator.definition}
-                  </p>
-                  <p>{s.methodology}</p>
-                  <ul>
-                    {group.map((r) => (
-                      <li key={r.id}>
-                        {r.region.name}: {r.firstAvailable?.slice(0, 4) ?? "?"}–
-                        {r.lastAvailable?.slice(0, 4) ?? "?"}
-                      </li>
+                    .map((t) => (
+                      <option key={t}>{t}</option>
                     ))}
-                  </ul>
-                  <p>
-                    Abruf:{" "}
-                    {s.dataset.lastImportedAt
-                      ? new Date(s.dataset.lastImportedAt).toLocaleString(
-                          "de-DE",
-                        )
-                      : "nicht angegeben"}
-                  </p>
-                  <a
-                    href={s.dataset.sourceUrl ?? s.dataset.source.url ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
+                </select>
+              </label>
+              <label>
+                Quelle
+                <select
+                  value={source}
+                  onChange={(e) => setSource(e.target.value)}
+                >
+                  <option value="">Alle Quellen</option>
+                  {[...new Set(series.map((s) => s.dataset.source.name))]
+                    .sort()
+                    .map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Frequenz
+                <select
+                  value={frequency}
+                  onChange={(e) => setFrequency(e.target.value)}
+                >
+                  <option value="">Alle Frequenzen</option>
+                  <option value="annual">Jährlich</option>
+                  <option value="monthly">Monatlich</option>
+                </select>
+              </label>
+              <label>
+                Verfügbar für
+                <select
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  <option value="">Alle Länder und Gebiete</option>
+                  {areas.map((a) => (
+                    <option key={a.code} value={a.code}>
+                      {a.name} ({a.code})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="indicator-grid">
+              {matches.map((group) => {
+                const s = group[0]!;
+                return (
+                  <article key={s.indicator.code} className="indicator-card">
+                    <p className="eyebrow">
+                      {categoryLabel(s.indicator.category)}
+                    </p>
+                    <h3>{indicatorName(s.indicator)}</h3>
+                    <p>
+                      {s.unit} ·{" "}
+                      {s.frequency === "annual" ? "jährlich" : "monatlich"}
+                    </p>
+                    <p className="muted">
+                      {s.dataset.source.name}
+                      <br />
+                      {group.length} Gebiete · Messwerte bis{" "}
+                      {group
+                        .map((r) => r.lastAvailable ?? "")
+                        .sort()
+                        .at(-1)
+                        ?.slice(0, 7) || "unbekannt"}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setCustom(s.indicator.code);
+                        const available = [...group]
+                          .sort((a, b) =>
+                            String(b.lastAvailable ?? "").localeCompare(
+                              String(a.lastAvailable ?? ""),
+                            ),
+                          )
+                          .filter(
+                            (r) =>
+                              r.lastAvailable &&
+                              r.lastAvailable >= "2016-01-01",
+                          )
+                          .map((s) => s.region.code);
+                        setCountries(
+                          ["DE", "ES", ...available]
+                            .filter(
+                              (c, i, all) =>
+                                available.includes(c) && all.indexOf(c) === i,
+                            )
+                            .slice(0, 2),
+                        );
+                        setFrom(
+                          s.frequency === "monthly"
+                            ? "2017-01-01"
+                            : "2016-01-01",
+                        );
+                        setTo(
+                          s.frequency === "monthly"
+                            ? "2026-10-01"
+                            : "2026-01-01",
+                        );
+                        document
+                          .getElementById("public-chart-start")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                    >
+                      Diagramm anzeigen
+                    </button>
+                    {" · "}
+                    <a
+                      href={`/explorer?indicator=${encodeURIComponent(s.indicator.id)}`}
+                    >
+                      Freie Analyse →
+                    </a>
+                    <details>
+                      <summary>Definition, Quelle und Datenabdeckung</summary>
+                      <p>{indicatorNote(s.indicator)}</p>
+                      <p className="muted">
+                        Deutsche Erläuterung: Wirtschaft. Amtliche
+                        Originaldefinition: {s.indicator.definition}
+                      </p>
+                      <p>{s.methodology}</p>
+                      <ul>
+                        {group.map((r) => (
+                          <li key={r.id}>
+                            {r.region.name}:{" "}
+                            {r.firstAvailable?.slice(0, 4) ?? "?"}–
+                            {r.lastAvailable?.slice(0, 4) ?? "?"}
+                          </li>
+                        ))}
+                      </ul>
+                      <p>
+                        Abruf:{" "}
+                        {s.dataset.lastImportedAt
+                          ? new Date(s.dataset.lastImportedAt).toLocaleString(
+                              "de-DE",
+                            )
+                          : "nicht angegeben"}
+                      </p>
+                      <a
+                        href={
+                          s.dataset.sourceUrl ?? s.dataset.source.url ?? "#"
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Originalquelle
+                      </a>
+                      {" · "}
+                      <a
+                        href={s.dataset.licenseUrl ?? "#"}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Nutzungsbedingungen
+                      </a>
+                    </details>
+                  </article>
+                );
+              })}
+            </div>
+            {!matches.length &&
+              (series.length ? (
+                <div>
+                  <p>Keine Kennzahl für diese Filter.</p>
+                  <button
+                    onClick={() => {
+                      setQ("");
+                      setCategory("");
+                      setSource("");
+                      setFrequency("");
+                      setCountry("");
+                    }}
                   >
-                    Originalquelle
-                  </a>
-                  {" · "}
-                  <a
-                    href={s.dataset.licenseUrl ?? "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Nutzungsbedingungen
-                  </a>
-                </details>
-              </article>
-            );
-          })}
-        </div>
-        {!matches.length && !catalog.isFetching && (
-          <p>
-            Keine Kennzahl für diese Filter. Versuchen Sie ein anderes Thema
-            oder Land.
-          </p>
+                    Filter zurücksetzen
+                  </button>
+                </div>
+              ) : (
+                <p>Derzeit sind keine Kennzahlen veröffentlicht.</p>
+              ))}
+          </>
         )}
       </section>
       <footer>

@@ -4,6 +4,19 @@ import { requestJson, type Comparison, type Series } from "./comparison";
 export type Observations = components["schemas"]["ObservationsResponseDto"];
 export const DAILY_CHART_TIME_ZONE = "Europe/Madrid";
 const DAY = 86_400_000;
+const DAILY_REGIONS = [
+  "DE",
+  "ES",
+  "US",
+  "FR",
+  "IT",
+  "NL",
+  "PL",
+  "GB",
+  "CA",
+  "JP",
+];
+const CANDIDATE_LIMIT = "32";
 
 export function chartDay(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -18,7 +31,11 @@ export function chartDay(now = new Date()): string {
 }
 
 // Stable, interleaved indicators give topics a turn before regional variants.
-export function dailySeries(series: Series[], day: string): Series | null {
+export function dailySeries(
+  series: Series[],
+  day: string,
+  intervalInDays = 1,
+): Series | null {
   const groups = new Map<string, Series[]>();
   const unique = new Map(series.map((s) => [s.id, s]));
   for (const s of [...unique.values()].sort((a, b) =>
@@ -41,24 +58,37 @@ export function dailySeries(series: Series[], day: string): Series | null {
   for (let i = 0; buckets.some((bucket) => i < bucket.length); i++) {
     for (const bucket of buckets) if (bucket[i]) rotation.push(bucket[i]!);
   }
-  const index = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY);
-  return rotation.length ? rotation[index % rotation.length]! : null;
+  const index = Math.floor(
+    Date.parse(`${day}T00:00:00Z`) / DAY / intervalInDays,
+  );
+  const count = rotation.length;
+  return count ? rotation[((index % count) + count) % count]! : null;
 }
 
-export async function dailyCatalog(signal: AbortSignal): Promise<Series[]> {
-  const items: Series[] = [];
-  let cursor: string | null = null;
-  // Bound homepage traffic even with a large catalog. Public API only.
-  for (let page = 0; page < 5; page++) {
-    const params = new URLSearchParams({ limit: "200" });
-    if (cursor) params.set("cursor", cursor);
-    const result: { items: Series[]; nextCursor: string | null } =
-      await requestJson(`/series?${params}`, signal);
-    items.push(...result.items);
-    cursor = result.nextCursor;
-    if (!cursor) break;
-  }
-  return items;
+export async function dailyCandidate(
+  day: string,
+  signal: AbortSignal,
+): Promise<Series | null> {
+  const index = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY);
+  const region =
+    DAILY_REGIONS[
+      ((index % DAILY_REGIONS.length) + DAILY_REGIONS.length) %
+        DAILY_REGIONS.length
+    ]!;
+  const regional = new URLSearchParams({ limit: CANDIDATE_LIMIT, region });
+  const { items } = await requestJson<{ items: Series[] }>(
+    `/series?${regional}`,
+    signal,
+  );
+  const candidate = dailySeries(items, day, DAILY_REGIONS.length);
+  if (candidate) return candidate;
+
+  // A smaller deployment may not publish the region scheduled for today.
+  const fallback = await requestJson<{ items: Series[] }>(
+    `/series?limit=${CANDIDATE_LIMIT}`,
+    signal,
+  );
+  return dailySeries(fallback.items, day);
 }
 
 function nextPeriod(start: string, frequency: string) {

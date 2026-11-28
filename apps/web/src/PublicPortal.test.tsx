@@ -89,10 +89,10 @@ test("anonymous landing presents six examples and searchable catalog without req
       .getByRole("navigation", { name: "Beispieldashboards" })
       .querySelectorAll("button"),
   ).toHaveLength(6);
-  fireEvent.change(screen.getByLabelText("Kennzahl suchen"), {
+  fireEvent.change(await screen.findByLabelText("Kennzahl suchen"), {
     target: { value: "Schulden" },
   });
   expect(
-    await screen.findByText(/Keine Kennzahl für diese Filter/),
+    await screen.findByText(/Derzeit sind keine Kennzahlen veröffentlicht/),
   ).toBeInTheDocument();
 });
