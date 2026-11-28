@@ -100,9 +100,9 @@ test("empty public catalog cannot fall back to private dashboards or invented va
   const fetch = mockApi(200, true);
   mount();
   expect(
-    await screen.findByText(/Noch keine veröffentlichten Zeitreihen/),
+    await screen.findByText(/keine veröffentlichte Zeitreihe/),
   ).toBeInTheDocument();
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
 test.each([0, 1])(

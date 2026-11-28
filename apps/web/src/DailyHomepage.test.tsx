@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { fixtureObservations, fixtureSeries, indicator } from "./test-fixtures";
@@ -66,4 +72,45 @@ test("the explorer route retains its own workflow instead of receiving the homep
   );
   expect(await screen.findAllByRole("checkbox")).toHaveLength(2);
   expect(document.querySelector(".daily-chart")).toBeNull();
+});
+
+test("the daily chart renders while the full catalog waits, and the catalog can recover from an error", async () => {
+  const publicApi = mockApi();
+  let failCatalog!: () => void;
+  let attempts = 0;
+  const fetch = vi.fn((path: string) => {
+    if (path !== "/api/v1/series?limit=200") return publicApi(path);
+    if (attempts++) return publicApi(path);
+    return new Promise<Response>((resolve) => {
+      failCatalog = () => resolve(Response.json({}, { status: 503 }));
+    });
+  });
+  vi.stubGlobal("fetch", fetch);
+  render(<App />);
+  const catalog = within(document.querySelector<HTMLElement>("#katalog")!);
+  await screen.findByRole("img", { name: /^Chart des Tages:/ });
+  expect(catalog.getByRole("status")).toHaveTextContent(
+    "Datenkatalog wird geladen",
+  );
+  expect(catalog.queryByText(/0 Kennzahlendefinitionen/)).toBeNull();
+  expect(
+    fetch.mock.calls.filter(([path]) => path === "/api/v1/series?limit=200"),
+  ).toHaveLength(1);
+  failCatalog();
+  expect(await catalog.findByRole("alert")).toHaveTextContent(
+    "konnte nicht geladen werden",
+  );
+  expect(catalog.queryByText(/Keine Kennzahl/)).toBeNull();
+  fireEvent.click(
+    catalog.getByRole("button", { name: "Katalog erneut laden" }),
+  );
+  const search = await catalog.findByRole("searchbox");
+  fireEvent.change(search, { target: { value: "zzzz-no-result" } });
+  expect(catalog.getByRole("status")).toHaveTextContent(
+    "0 Kennzahlendefinitionen gefunden",
+  );
+  fireEvent.click(catalog.getByRole("button", { name: "Filter zurücksetzen" }));
+  expect(catalog.getByRole("status")).toHaveTextContent(
+    "1 Kennzahlendefinitionen gefunden",
+  );
 });

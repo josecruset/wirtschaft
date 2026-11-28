@@ -5,10 +5,9 @@ import { ComparisonChart, SeriesPlot } from "./ComparisonChart";
 import { displayDate, safeUrl } from "./comparison";
 import {
   chartDay,
-  dailyCatalog,
+  dailyCandidate,
   dailyObservations,
   dailyResult,
-  dailySeries,
 } from "./daily-chart";
 
 const frequencyLabels: Record<string, string> = {
@@ -44,11 +43,11 @@ export function DailyChart() {
   const day = useChartDay();
   const [details, setDetails] = useState(false);
   const catalog = useQuery({
-    queryKey: ["daily-chart-catalog", day],
-    queryFn: ({ signal }) => dailyCatalog(signal),
+    queryKey: ["daily-chart-candidate", day],
+    queryFn: ({ signal }) => dailyCandidate(day, signal),
     retry: false,
   });
-  const selected = dailySeries(catalog.data ?? [], day);
+  const selected = catalog.data ?? null;
   const observations = useQuery({
     queryKey: ["daily-chart-observations", day, selected?.id],
     queryFn: ({ signal }) => dailyObservations(selected!, signal),
@@ -99,8 +98,8 @@ export function DailyChart() {
         <p role="status">Chart des Tages wird geladen …</p>
       ) : !selected ? (
         <p role="status">
-          Noch keine veröffentlichten Zeitreihen mit mehreren Perioden für den
-          Tageschart verfügbar.
+          Für die heutige Auswahl ist keine veröffentlichte Zeitreihe mit
+          mehreren Perioden verfügbar.
         </p>
       ) : result && data && latest && measured.length >= 2 ? (
         <>
