@@ -87,14 +87,6 @@ test("anonymous landing presents six examples and searchable catalog without req
       <PublicPortal />
     </QueryClientProvider>,
   );
-  expect(
-    screen.getByRole("heading", { name: "Die Welt in Zahlen verstehen." }),
-  ).toBeInTheDocument();
-  expect(
-    screen
-      .getByRole("navigation", { name: "Beispieldashboards" })
-      .querySelectorAll("button"),
-  ).toHaveLength(6);
   const footer = within(screen.getByRole("contentinfo"));
   expect(footer.getByText(/Autor: José Cruset/)).toBeInTheDocument();
   for (const [name, href] of [
@@ -105,10 +97,18 @@ test("anonymous landing presents six examples and searchable catalog without req
   ]) {
     expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
   }
-  fireEvent.change(screen.getByLabelText("Kennzahl suchen"), {
+  expect(
+    screen.getByRole("heading", { name: "Die Welt in Zahlen verstehen." }),
+  ).toBeInTheDocument();
+  expect(
+    screen
+      .getByRole("navigation", { name: "Beispieldashboards" })
+      .querySelectorAll("button"),
+  ).toHaveLength(6);
+  fireEvent.change(await screen.findByLabelText("Kennzahl suchen"), {
     target: { value: "Schulden" },
   });
   expect(
-    await screen.findByText(/Keine Kennzahl für diese Filter/),
+    await screen.findByText(/Derzeit sind keine Kennzahlen veröffentlicht/),
   ).toBeInTheDocument();
 });

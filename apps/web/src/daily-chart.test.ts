@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
   chartDay,
-  dailyCatalog,
+  dailyCandidate,
   dailyObservations,
   dailyResult,
   dailySeries,
@@ -76,38 +76,51 @@ test("period bounds include the latest date, leap days and bounded long historie
   ).toEqual({ from: "2017-01-01", to: "2027-01-01" });
 });
 
-test("catalog follows opaque cursors, fails on page errors, and bounds request count", async () => {
+test("daily lookup uses one bounded regional page, even if more pages exist", async () => {
   const fetch = vi.fn(async () => ({
     ok: true,
     json: async () => ({
       items: fixtureSeries,
-      nextCursor: "opaque +/=" as string | null,
+      nextCursor: "opaque",
     }),
   }));
   vi.stubGlobal("fetch", fetch);
   const signal = new AbortController().signal;
-  expect(await dailyCatalog(signal)).toHaveLength(10);
-  expect(fetch).toHaveBeenCalledTimes(5);
-  expect(fetch).toHaveBeenNthCalledWith(
-    2,
-    "/api/v1/series?limit=200&cursor=opaque+%2B%2F%3D",
+  expect(await dailyCandidate("2026-11-01", signal)).not.toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).toHaveBeenCalledWith(
+    expect.stringMatching(/^\/api\/v1\/series\?limit=32&region=[A-Z]+$/),
     expect.objectContaining({ signal, cache: "no-store" }),
   );
-  fetch.mockImplementationOnce(async () => ({
+  await dailyCandidate("2026-11-02", signal);
+  expect(fetch.mock.calls[0]).not.toEqual(fetch.mock.calls[1]);
+});
+
+test("a sparse regional page gets one public fallback, but a denied request fails closed", async () => {
+  const fetch = vi.fn(async () => ({
     ok: true,
-    json: async () => ({ items: [], nextCursor: null }),
+    json: async () => ({ items: fixtureSeries }),
   }));
-  expect(await dailyCatalog(signal)).toEqual([]);
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => ({
-      ok: false,
-      status: 403,
-      headers: new Headers(),
-      json: async () => ({}),
-    })),
+  fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ items: [] }) });
+  vi.stubGlobal("fetch", fetch);
+  const signal = new AbortController().signal;
+  expect(await dailyCandidate("2026-11-01", signal)).not.toBeNull();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenLastCalledWith(
+    "/api/v1/series?limit=32",
+    expect.objectContaining({ signal, cache: "no-store" }),
   );
-  await expect(dailyCatalog(signal)).rejects.toMatchObject({ status: 403 });
+  const denied = vi.fn(async () => ({
+    ok: false,
+    status: 403,
+    headers: new Headers(),
+    json: async () => ({}),
+  }));
+  vi.stubGlobal("fetch", denied);
+  await expect(dailyCandidate("2026-11-01", signal)).rejects.toMatchObject({
+    status: 403,
+  });
+  expect(denied).toHaveBeenCalledTimes(1);
 });
 
 test("observations keep original values and explicit gaps, reject truncated pages", async () => {

@@ -12,16 +12,20 @@ of browser time zone. With the same public catalog, reloads select the same seri
 throughout the day. An open page checks the date every 30 seconds and on focus or
 visibility changes. No background job or import is needed.
 
-Only the existing public `/api/v1/series` and observations routes are used. Up to
-five catalog pages of 200 series are considered, in the API's stable ordering.
-Duplicate IDs and series without at least two available periods are excluded.
-Candidates are sorted by ID and interleaved by indicator, then rotated by calendar
-day. This gives different indicators a turn before their regional variants.
-The sequence repeats after all candidates have had a turn. With one candidate it
-necessarily repeats daily; empty catalogs, fewer than two non-null measurements,
-and request failures are explained without invented values. Publication changes
-can change the selection on the next load. There is no claim of editorial ranking,
-statistical significance or daily source updates.
+Only the existing public `/api/v1/series` and observations routes are used.
+The date selects a region from ten commonly covered countries. Within that
+region the chart considers up to 32 series in the API's stable ordering. If
+the regional page has no eligible series, one unfiltered page of up to 32 is
+considered. Duplicate IDs and series without at least two available periods are
+excluded. Candidates are sorted by ID and interleaved by indicator, then selected
+by calendar day. This keeps the daily chart independent of the paginated
+homepage catalog and avoids repeating its full download.
+
+Sparse catalogs may repeat a candidate. Empty selections, fewer than two
+non-null measurements, and request failures are explained without invented
+values. Publication changes can change the selection on the next load.
+There is no claim of editorial ranking, statistical significance or daily
+source updates.
 
 The view shows up to five calendar years ending at the latest available period,
 or ten for annual series. There are at most 2,000 original observations; unexpected
@@ -33,7 +37,7 @@ rate limits and publication controls stay in the API. No database migration,
 API contract change, new dependency, import or publication is involved.
 
 Verification: web unit/component tests cover stable rotation, day changes and DST,
-catalog bounds/pagination, original-value rendering, failures/withdrawal and
+bounded candidate lookup, independent catalog loading and retry, original-value rendering, failures/withdrawal and
 request isolation. The daily-chart Playwright journey checks automatic chart
 rendering, exact values and sources, midnight rotation, and mobile layout using
 synthetic wire fixtures. Existing API tests check denied/forged access. These
