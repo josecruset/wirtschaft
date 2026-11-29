@@ -156,3 +156,87 @@ test("BLS bounded calendar years and unknown families cannot expand source reque
     b.parse(raw, "US", periods).rows,
   );
 });
+
+test("BLS shutdown footnote 9 preserves the sole October 2025 gap and rejects contradictory or changed notes", () => {
+  const adapter = FAMILIES["us-unemployment"];
+  const make = () => ({
+    status: "REQUEST_SUCCEEDED",
+    message: [],
+    Results: {
+      series: [
+        {
+          seriesID: "LNS14000000",
+          data: [
+            {
+              year: "2025",
+              period: "M10",
+              periodName: "October",
+              value: "-",
+              footnotes: [
+                {
+                  code: "9",
+                  text: "Data unavailable due to the 2025 lapse in appropriations.",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  });
+  const parse = (d) => adapter.parse(JSON.stringify(d), "US", ["2025-10"]);
+  const row = parse(make()).rows[0];
+  assert.equal(row.value, null);
+  assert.equal(row.status, "missing");
+  assert.equal(row.flags, "9");
+  assert.match(row.reason, /lapse in appropriations/);
+  for (const mutate of [
+    (r) => (r.value = "4.0"),
+    (r) => (r.period = "M09"),
+    (r) => (r.footnotes[0].text = "changed"),
+    (r) => r.footnotes.push({ code: "P", text: "Preliminary." }),
+    (r) => r.footnotes.push({ ...r.footnotes[0] }),
+  ]) {
+    const d = make();
+    mutate(d.Results.series[0].data[0]);
+    assert.throws(() => parse(d));
+  }
+});
+
+test("BLS population-control footnote 12 retains the January 2026 value and is not provisional", () => {
+  const a = FAMILIES["us-unemployment"];
+  const d = {
+    status: "REQUEST_SUCCEEDED",
+    message: [],
+    Results: {
+      series: [
+        {
+          seriesID: "LNS14000000",
+          data: [
+            {
+              year: "2026",
+              period: "M01",
+              value: "4.3",
+              footnotes: [
+                {
+                  code: "12",
+                  text: "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop.",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  const parse = () => a.parse(JSON.stringify(d), "US", ["2026-01"]).rows[0];
+  assert.equal(parse().value, "4.3");
+  assert.equal(parse().flags, "12");
+  assert.equal(parse().status, "final");
+  assert.match(parse().reason, /population controls/);
+  d.Results.series[0].data[0].value = "-";
+  assert.throws(parse);
+  d.Results.series[0].data[0].value = "4.3";
+  d.Results.series[0].data[0].period = "M02";
+  assert.throws(parse);
+});

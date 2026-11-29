@@ -277,11 +277,30 @@ export const BLS: Family = {
           "unsupported_source_flag",
         );
         if (Object.keys(n).length) {
-          check(
-            n.code === "P" && n.text === "Preliminary.",
-            "unsupported_source_flag",
-          );
-          flags.push("p");
+          if (n.code === "P" && n.text === "Preliminary.") flags.push("p");
+          else if (
+            n.code === "12" &&
+            n.text ===
+              "January 2026 estimates were revised to incorporate updated population controls. For more information, see www.bls.gov/cps/documentation.htm#pop." &&
+            month === "2026-01" &&
+            row.value !== null &&
+            row.value !== "-"
+          ) {
+            // BLS population-control revision note; retain measured value and provenance.
+            flags.push("12");
+          } else {
+            // BLS CPS shutdown note, independently reviewed 2026-10-16:
+            // https://www.bls.gov/cps/methods/2025-federal-government-shutdown-impact-cps.htm
+            check(
+              n.code === "9" &&
+                n.text ===
+                  "Data unavailable due to the 2025 lapse in appropriations." &&
+                month === "2025-10" &&
+                row.value === "-",
+              "unsupported_source_flag",
+            );
+            flags.push("9");
+          }
         }
       }
       const absent = row.value === null || row.value === "-";
@@ -292,7 +311,8 @@ export const BLS: Family = {
             Number(row.value) <= 100),
         "invalid_value",
       );
-      check(!absent || flags.length === 0, "flag_value_conflict");
+      check(new Set(flags).size === flags.length, "unsupported_source_flag");
+      check(!absent || flags.every((f) => f === "9"), "flag_value_conflict");
       // Formatting alone (4.10 vs 4.1) must not manufacture a revision.
       const [whole, fraction] = absent
         ? ["0", ""]
@@ -301,7 +321,7 @@ export const BLS: Family = {
       const canonical = String(BigInt(whole!)) + (tail ? "." + tail : "");
       found.set(month, {
         value: absent ? null : canonical,
-        flags: flags.length ? "p" : "",
+        flags: flags.join(""),
       });
     }
     check(found.size > 0, "empty_source_series");
@@ -311,13 +331,23 @@ export const BLS: Family = {
         const item = found.get(month),
           value = item?.value ?? null,
           flags = item?.flags ?? "",
-          status = value === null ? "missing" : flags ? "provisional" : "final",
+          status =
+            value === null
+              ? "missing"
+              : flags.includes("p")
+                ? "provisional"
+                : "final",
           reason =
             value === null
-              ? "Source value unavailable"
-              : flags
-                ? "Source flags: p"
-                : null;
+              ? flags === "9"
+                ? "BLS footnote 9: Data unavailable due to the 2025 lapse in appropriations."
+                : "Source value unavailable"
+              : flags.includes("12")
+                ? "BLS footnote 12: January 2026 estimates were revised to incorporate updated population controls. See https://www.bls.gov/cps/documentation.htm#pop. Source flags: " +
+                  flags
+                : flags
+                  ? "Source flags: p"
+                  : null;
         return {
           region,
           month,

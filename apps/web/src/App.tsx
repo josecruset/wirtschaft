@@ -1,5 +1,6 @@
 import { DailyChart } from "./DailyChart";
 import { CrossExplorer } from "./CrossExplorer";
+import { PilotDashboard } from "./PilotDashboard";
 import type { AnalysisRequest } from "./AnalysisChart";
 import { CorrelationPanel } from "./CorrelationPanel";
 import { Formulas, type FormulaRequest } from "./Formulas";
@@ -67,7 +68,11 @@ export function App() {
   const [client] = useState(createClient);
   return (
     <QueryClientProvider client={client}>
-      <Explorer />
+      {window.location.pathname === "/pilot" ? (
+        <PilotDashboard />
+      ) : (
+        <Explorer />
+      )}
     </QueryClientProvider>
   );
 }
@@ -124,7 +129,9 @@ export function Explorer() {
         <a href="/" className="brand">
           Wirtschaft<span>Öffentliche Statistik · Explorer</span>
         </a>
-        <span className="badge">Ohne Anmeldung</span>
+        <a href="/pilot" className="badge">
+          Pilot-Dashboard mit amtlichen Daten →
+        </a>
       </header>
       <Account onUserChange={setUserId} />
       <SharedDashboard />
