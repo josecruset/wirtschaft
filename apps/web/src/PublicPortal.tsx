@@ -545,6 +545,15 @@ export function PublicPortal() {
         <a href="/explorer">
           Freier Explorer, Doppelachsen, Scatterplots und eigene Dashboards →
         </a>
+        <p>
+          <a href="https://politik.cruset.com">Politik</a>
+        </p>
+        <p>
+          Autor: José Cruset{" "}
+          <a href="https://www.linkedin.com/in/josecruset/">LinkedIn</a>{" "}
+          <a href="https://x.com/josecruset">X</a>{" "}
+          <a href="https://github.com/josecruset/wirtschaft">GitHub-Repo</a>
+        </p>
       </footer>
     </main>
   );

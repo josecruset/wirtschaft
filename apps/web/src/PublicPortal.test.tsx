@@ -1,5 +1,11 @@
 import { test, expect, vi, afterEach } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PublicPortal, matchingIndicators, examples } from "./PublicPortal";
 import { publicCatalog } from "./publicCatalog";
@@ -89,6 +95,16 @@ test("anonymous landing presents six examples and searchable catalog without req
       .getByRole("navigation", { name: "Beispieldashboards" })
       .querySelectorAll("button"),
   ).toHaveLength(6);
+  const footer = within(screen.getByRole("contentinfo"));
+  expect(footer.getByText(/Autor: José Cruset/)).toBeInTheDocument();
+  for (const [name, href] of [
+    ["Politik", "https://politik.cruset.com"],
+    ["LinkedIn", "https://www.linkedin.com/in/josecruset/"],
+    ["X", "https://x.com/josecruset"],
+    ["GitHub-Repo", "https://github.com/josecruset/wirtschaft"],
+  ]) {
+    expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
+  }
   fireEvent.change(screen.getByLabelText("Kennzahl suchen"), {
     target: { value: "Schulden" },
   });
